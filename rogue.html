@@ -159,11 +159,11 @@ body.touch #map{top:52px}
   <h1 style="font-size:calc(36px*var(--us));letter-spacing:calc(12px*var(--us))">PAUSED</h1>
   <div id="seedLine" title="Click to copy — report this seed to recreate the floor" style="font-size:calc(13px*var(--us));letter-spacing:calc(2px*var(--us));color:#8fa3c8;margin-top:calc(6px*var(--us));cursor:pointer">FLOOR 1 · SEED —</div>
   <div id="pauseOpts">
-    <div class="pbtn" id="optPlayer">PLAYER</div>
     <div class="pbtn" id="optFps">FPS: OFF</div>
     <div class="pbtn" id="optEnemies">ENEMY STATS</div>
     <div class="pbtn" id="optRun">RUN STATS</div>
   </div>
+  <div id="pcWrap"></div>
   <div id="statsWin" class="hidden">
     <div class="sw-title" id="swTitle"></div>
     <div id="swBody"></div>
@@ -1374,7 +1374,7 @@ document.addEventListener('mousemove',e=>{
 function lockPointer(){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{
   if(document.pointerLockElement!==canvas){
-    if(mode==='play'&&!chestOpen){wantPause=true;paused=true;$('pauseOv').classList.remove('hidden');}
+    if(mode==='play'&&!chestOpen){wantPause=true;paused=true;$('pauseOv').classList.remove('hidden');renderPlayerCard();}
   }else{
     paused=false;wantPause=false;$('pauseOv').classList.add('hidden');closeStatsWin();
   }
@@ -1401,7 +1401,7 @@ function openStatsWin(){
   $('pauseOpts').classList.add('hidden');
   $('pauseHint').classList.add('hidden');
 }
-function showPlayerCard(){
+function renderPlayerCard(){
   const dm=player.dmgMul;
   const rows=[
     ['LEVEL','<b>'+player.level+'</b>'],
@@ -1443,9 +1443,7 @@ function showPlayerCard(){
     '</div>'+
     '<div class="pc-col"><div class="pc-head">POWER-UPS \u00b7 '+puCount+'</div>'+puHtml+'</div>'+
   '</div>';
-  $('swTitle').textContent='PLAYER \u2014 FLOOR '+floorNum;
-  $('swBody').innerHTML=html;
-  openStatsWin();
+  $('pcWrap').innerHTML=html;
 }
 function showEnemyStats(){
   const fl=floorNum,hpM=1+0.07*(fl-1),dmgM=1+0.05*(fl-1);
@@ -1495,7 +1493,6 @@ function showRunStats(){
   $('swBody').innerHTML=html;
   openStatsWin();
 }
-$('optPlayer').addEventListener('click',e=>{e.stopPropagation();showPlayerCard();});
 $('optFps').addEventListener('click',e=>{e.stopPropagation();OPTS.fps=!OPTS.fps;saveOpts();applyOpts();});
 $('optEnemies').addEventListener('click',e=>{e.stopPropagation();showEnemyStats();});
 $('optRun').addEventListener('click',e=>{e.stopPropagation();showRunStats();});
@@ -1585,6 +1582,7 @@ $('tPause').addEventListener('touchstart',e=>{
   wantPause=true;paused=true;
   closeStatsWin();
   $('pauseOv').classList.remove('hidden');
+  renderPlayerCard();
 },{passive:false});
 hold(tDash,()=>{tryDash();},()=>{});
 hold(tE,()=>{tryOpenChest();},()=>{});

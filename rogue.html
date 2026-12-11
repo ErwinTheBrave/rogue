@@ -901,6 +901,7 @@ function genLevel(fl,seedOverride){
   // ---- secret chamber: hidden behind a mossy wall cell, opened with E ----
   secretDoors=[];secretPortals=[];secretNear=null;
   secretCells.fill(0);secretSeen.fill(0);secretDoorSet=new Set();
+  mimicSeenFloor=false;golemNestSeenFloor=false; // bestiary: per-floor reveal flags
   if(rng()<0.6){
     // candidate doors: wall cell whose far side is deep, fully untouched
     // bedrock — the whole 2x3 chamber AND its surrounding shell must be
@@ -956,10 +957,13 @@ function genLevel(fl,seedOverride){
       // one reward per chamber: treasure chest, hidden rift, or a golem nest
       const roll=rng();
       if(roll<0.4){
+        door.reward='chest';
         chests.push({x:cx,z:cz,opened:false,ph:rng()*6,secret:true});
       }else if(roll<0.7){
+        door.reward='portal';
         secretPortals.push({x:cx,z:cz,door});
       }else{
+        door.reward='golem';
         spawnEnemy('golem',cx,cz,1+0.07*(fl-1),1+0.05*(fl-1));
       }
       break;
@@ -1065,6 +1069,7 @@ let secretDoors=[],secretPortals=[],secretNear=null;
 const secretCells=new Uint8Array(GW*GH); // chamber cells masked off the minimap until opened
 const secretSeen=new Uint8Array(GW*GH);  // set once a chamber cell is actually visible to the player
 let secretDoorSet=new Set();
+let mimicSeenFloor=false,golemNestSeenFloor=false; // set on reveal — bestiary hides undiscovered mimic / below-minFloor nest golem until then
 const owned={};
 function spawnEnemy(type,x,z,hpMul,dmgMul){
   const t=ETYPES[type];
@@ -1419,6 +1424,7 @@ function revealMimic(c){
   chestNear=null;
   $('chestPrompt').style.display='none';
   runStats.mimics++;
+  mimicSeenFloor=true; // bestiary: mimic now known on this floor
   // wood-splinter + gold-dust burst
   for(let i=0;i<28;i++){
     const a=rng()*6.28,s=0.8+rng()*2.8,gold=i%3===0;
@@ -1436,6 +1442,7 @@ function revealMimic(c){
 function openSecretDoor(d){
   d.opened=true;
   runStats.secretsFound++;
+  if(d.reward==='golem')golemNestSeenFloor=true; // bestiary: nest golem now known on this floor
   grid[d.j*GW+d.i]=0;
   for(const c of d.cells)secretCells[c]=0;
   // also unmask the bedrock ring so the opened chamber reads correctly
@@ -1668,7 +1675,9 @@ function showEnemyStats(){
   let any=false,html='<div class="sw-cards">';
   for(const key in ETYPES){
     const t=ETYPES[key];
-    if(fl<t.minFloor)continue;
+    // below the type's natural minFloor it only shows if a secret-room golem nest was found
+    if(fl<t.minFloor){if(!(key==='golem'&&golemNestSeenFloor))continue;}
+    if(key==='mimic'&&!mimicSeenFloor)continue; // mimic stays hidden until revealed this floor
     any=true;
     const n=alive[key]||0;
     const col='rgb('+t.col.map(c=>Math.round(c*255)).join(',')+')';

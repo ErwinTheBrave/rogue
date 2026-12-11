@@ -1107,6 +1107,7 @@ let hitstop=0,shake=0,fovKick=0,tGlobal=0;
 let transition=null;        // {t,phase}
 let fieldTimer=0;
 
+const BASE_ATK_CD=1/1.5;   // base attack interval s (base 1.5 attacks/sec)
 const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   level:1,xp:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
@@ -1411,7 +1412,7 @@ function renderPlayerCard(){
     ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
     ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
     ['SPD','<b>'+(3.0*player.speedMul).toFixed(2)+'</b>'],
-    ['ATK SPD','<b style="color:#4ade80">'+(1/(0.36*player.atkSpdMul)).toFixed(2)+'</b> ('+(1/0.36).toFixed(2)+')'],
+    ['ATK SPD','<b style="color:#4ade80">'+(1/(BASE_ATK_CD*player.atkSpdMul)).toFixed(2)+'</b> ('+(1/BASE_ATK_CD).toFixed(2)+')'],
     ['ATK SPD MULT','<b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'],
     ['DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>']
   ];
@@ -1601,7 +1602,7 @@ function tryDash(){
 }
 function playerAttack(){
   if(player.atkCd>0)return;
-  player.atkCd=0.36*player.atkSpdMul;player.swingT=0;player.swingKind=(Math.random()*4)|0;sfx('swing');
+  player.atkCd=BASE_ATK_CD*player.atkSpdMul;player.swingT=0;player.swingKind=(Math.random()*4)|0;sfx('swing');
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
   let hitAny=false;
@@ -2450,7 +2451,7 @@ function updateStats(){
     IC.dmg+'DMG MULT <b>\u00d7'+dm.toFixed(2)+'</b><br>'+
     IC.crit+'CRIT <b>'+Math.round((0.10+player.critBonus)*100)+'%</b><br>'+
     IC.spd+'SPD <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
-    IC.as+'ATK SPD <b style="color:#4ade80">'+(1/(0.36*player.atkSpdMul)).toFixed(2)+'</b> ('+(1/0.36).toFixed(2)+')<br>'+
+    IC.as+'ATK SPD <b style="color:#4ade80">'+(1/(BASE_ATK_CD*player.atkSpdMul)).toFixed(2)+'</b> ('+(1/BASE_ATK_CD).toFixed(2)+')<br>'+
     IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>';
   const tags=[];
   if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');

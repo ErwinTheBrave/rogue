@@ -1408,11 +1408,11 @@ function renderPlayerCard(){
     ['LEVEL','<b>'+player.level+'</b>'],
     ['XP',Math.floor(player.xp)+' / '+xpNeed(player.level)],
     ['HP','<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
-    ['DMG','<b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b> ('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')'],
+    ['DMG','<b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')</span>'],
     ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
     ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
     ['SPD','<b>'+(3.0*player.speedMul).toFixed(2)+'</b>'],
-    ['ATK SPD','<b style="color:#4ade80">'+(1/(BASE_ATK_CD*player.atkSpdMul)).toFixed(2)+'</b> ('+(1/BASE_ATK_CD).toFixed(2)+')'],
+    ['ATK SPD','<b style="color:#4ade80">'+(1/(BASE_ATK_CD*player.atkSpdMul)).toFixed(2)+'</b><span style="margin-left:2px">('+(1/BASE_ATK_CD).toFixed(2)+')</span>'],
     ['ATK SPD MULT','<b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'],
     ['DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>']
   ];
@@ -2447,11 +2447,11 @@ function updateStats(){
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
   const dm=player.dmgMul*(rage?1.6:1);
   const IC=SI;
-  const l1=IC.dmg+'DMG <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b> ('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')<br>'+
+  const l1=IC.dmg+'DMG <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')</span><br>'+
     IC.dmg+'DMG MULT <b>\u00d7'+dm.toFixed(2)+'</b><br>'+
     IC.crit+'CRIT <b>'+Math.round((0.10+player.critBonus)*100)+'%</b><br>'+
     IC.spd+'SPD <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
-    IC.as+'ATK SPD <b style="color:#4ade80">'+(1/(BASE_ATK_CD*player.atkSpdMul)).toFixed(2)+'</b> ('+(1/BASE_ATK_CD).toFixed(2)+')<br>'+
+    IC.as+'ATK SPD <b style="color:#4ade80">'+(1/(BASE_ATK_CD*player.atkSpdMul)).toFixed(2)+'</b><span style="margin-left:2px">('+(1/BASE_ATK_CD).toFixed(2)+')</span><br>'+
     IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>';
   const tags=[];
   if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');

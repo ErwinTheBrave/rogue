@@ -1410,9 +1410,9 @@ function renderPlayerCard(){
     ['DMG','<b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b> ('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')'],
     ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
     ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
-    ['SPD','<b>'+(3.3*player.speedMul).toFixed(2)+'</b>'],
+    ['SPD','<b>'+(3.0*player.speedMul).toFixed(2)+'</b>'],
     ['ATK SPD','<b>'+Math.round(100/player.atkSpdMul)+'%</b>'],
-    ['DASH CD','<b>'+(1.1*player.dashCdMul).toFixed(2)+'s</b>']
+    ['DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>']
   ];
   if(player.lifesteal>0)rows.push(['LIFESTEAL','<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.dr>0)rows.push(['ARMOR','<b>-'+Math.round(player.dr*100)+'% dmg</b>']);
@@ -1592,7 +1592,7 @@ hold(tE,()=>{tryOpenChest();},()=>{});
 function tryDash(){
   if(mode!=='play'||paused||wantPause||chestOpen||transition)return;
   if(player.dashCd>0)return;
-  player.dashCd=1.1*player.dashCdMul;player.dashT=0.16;
+  player.dashCd=4.0*player.dashCdMul;player.dashT=0.16;
   fovKick=1;sfx('dash');
   for(let i=0;i<10;i++)
     addP(player.x+(rng()-0.5)*0.4,0.15+rng()*0.5,player.z+(rng()-0.5)*0.4,
@@ -1737,7 +1737,7 @@ function updatePlayer(dt){
   player.moving=ml>0?1:0;
   if(ml>0){mx/=ml;mz/=ml;}
   const rageMv=player.berserk&&player.hp<player.maxhp*0.35;
-  let spd=3.3*player.speedMul*(rageMv?1.25:1);
+  let spd=3.0*player.speedMul*(rageMv?1.25:1);
   if(player.dashT>0){
     const ddx=player.moving?mx:fx,ddz=player.moving?mz:fz;
     moveEnt(player,ddx*9.5*dt,ddz*9.5*dt,0.32);
@@ -2448,7 +2448,7 @@ function updateStats(){
   const l1=IC.dmg+'DMG <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b> ('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')<br>'+
     IC.dmg+'DMG MULT <b>\u00d7'+dm.toFixed(2)+'</b><br>'+
     IC.crit+'CRIT <b>'+Math.round((0.10+player.critBonus)*100)+'%</b><br>'+
-    IC.spd+'SPD <b>'+(3.3*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
+    IC.spd+'SPD <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
     IC.as+'AS <b>'+Math.round(100/player.atkSpdMul)+'%</b>';
   const tags=[];
   if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');
@@ -2470,7 +2470,7 @@ function updateStats(){
 function updateHUD(){
   $('hpbar').style.width=(player.hp/player.maxhp*100)+'%';
   $('hptext').textContent=Math.ceil(player.hp)+' / '+player.maxhp;
-  $('dashbar').style.width=((1-player.dashCd/(1.1*player.dashCdMul))*100)+'%';
+  $('dashbar').style.width=((1-player.dashCd/(4.0*player.dashCdMul))*100)+'%';
   updateStats();
   $('hFloor').textContent=floorNum;
   $('hLevel').textContent=player.level;

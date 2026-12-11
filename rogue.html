@@ -94,18 +94,29 @@ body.touch #map{top:52px}
 .card .rn{font-size:calc(11px*var(--us));letter-spacing:3px;margin-bottom:calc(10px*var(--us))}
 .card .pn{font-size:calc(17px*var(--us));color:#f0ead8;margin-bottom:calc(10px*var(--us));letter-spacing:1px}
 .card .pi{display:block;width:calc(56px*var(--us));height:calc(56px*var(--us));margin:0 auto calc(12px*var(--us)) auto;image-rendering:pixelated}
-#buffs .bi{width:calc(15px*var(--us));height:calc(15px*var(--us));vertical-align:calc(-3px*var(--us));margin-right:calc(6px*var(--us));image-rendering:pixelated}
 .card .pd{font-size:calc(12.5px*var(--us));color:#9a97a8;line-height:1.5}
 .card .pd .si{width:calc(11px*var(--us));height:calc(11px*var(--us));vertical-align:calc(-1.5px*var(--us));margin-right:calc(3px*var(--us))}
 #chestPrompt{position:fixed;left:50%;bottom:23%;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;font-weight:600;font-size:calc(14px*var(--us));line-height:1;font-family:monospace;letter-spacing:3px;color:#ffd94a;text-shadow:0 0 12px rgba(255,200,60,.65);z-index:5;pointer-events:none;display:none}
-/* Bottom-left corner: power-ups stack directly above the stats block as one flex column,
-   so the two can never overlap regardless of font metrics or UI scale */
+/* Bottom-left corner: stats block only — the power-up list lives in the pause menu's player card now */
 #blCorner{position:fixed;left:18px;bottom:calc(14px*var(--us));display:flex;flex-direction:column;align-items:flex-start;transform:scale(var(--us));transform-origin:0 100%;pointer-events:none;z-index:5}
 #stats{font-family:monospace;font-size:calc(11px*var(--us));line-height:1.5;letter-spacing:1px;text-shadow:0 1px 2px #000;color:#8b93a8;white-space:nowrap}
 #stats b{color:#e8c66a;font-weight:normal}
 #stats .si{width:11px;height:11px;vertical-align:-1.5px;margin-right:6px}
 #stats .tags{color:#7ce8ff}
-#buffs{font:calc(11px*var(--us))/1.75 monospace;letter-spacing:1px;text-shadow:0 1px 2px #000;margin-bottom:calc(6px*var(--us))}
+/* Player card (pause menu → PLAYER): stats column + power-up column */
+.pc{display:flex;gap:calc(20px*var(--us));justify-content:center;align-items:flex-start;flex-wrap:wrap;margin-top:calc(18px*var(--us))}
+.pc-col{background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(14px*var(--us)) calc(18px*var(--us));min-width:calc(216px*var(--us));max-width:calc(330px*var(--us));text-align:left}
+.pc-head{color:#e8c66a;font-size:calc(12px*var(--us));letter-spacing:3px;text-align:center;padding-bottom:calc(8px*var(--us));margin-bottom:calc(8px*var(--us));border-bottom:1px solid rgba(232,198,106,.25)}
+.pc-row{display:flex;justify-content:space-between;gap:calc(14px*var(--us));font-size:calc(12px*var(--us));color:#8b93a8;letter-spacing:1px;padding:calc(3.5px*var(--us)) 0;border-top:1px solid rgba(255,255,255,.06)}
+.pc-row:first-of-type{border-top:none}
+.pc-row b{color:#e8c66a;font-weight:normal}
+.pc-tags{margin-top:calc(8px*var(--us));padding-top:calc(8px*var(--us));border-top:1px solid rgba(255,255,255,.1);font-size:calc(11px*var(--us));letter-spacing:1px;color:#7ce8ff;text-align:center}
+.pu-row{display:flex;gap:calc(10px*var(--us));align-items:flex-start;padding:calc(6px*var(--us)) 0;border-top:1px solid rgba(255,255,255,.06)}
+.pu-row:first-of-type{border-top:none}
+.pu-row img{width:calc(26px*var(--us));height:calc(26px*var(--us));image-rendering:pixelated;flex:none;margin-top:calc(1px*var(--us))}
+.pu-name{font-size:calc(12.5px*var(--us));letter-spacing:1px}
+.pu-desc{font-size:calc(10.5px*var(--us));color:#9a97a8;line-height:1.45;margin-top:calc(2px*var(--us))}
+.pu-desc .si{width:calc(10px*var(--us));height:calc(10px*var(--us));vertical-align:calc(-1.5px*var(--us));margin-right:calc(2px*var(--us))}
 </style>
 </head>
 <body>
@@ -115,7 +126,7 @@ body.touch #map{top:52px}
   <div id="dashwrap"><div id="dashbar"></div></div>
   <div id="hpwrap"><div id="hpbar"></div><div id="hptext">100 / 100</div></div>
   <div id="xpwrap"><div id="xpbar"></div><div id="xptext">LV 1 — 0 / 100</div></div>
-  <div id="blCorner"><div id="buffs"></div><div id="stats"><div id="stLine1"></div><div id="stLine2"></div></div></div>
+  <div id="blCorner"><div id="stats"><div id="stLine1"></div><div id="stLine2"></div></div></div>
   <canvas id="map" width="152" height="152"></canvas>
   <div id="xh"></div>
   <div id="toasts"></div>
@@ -148,6 +159,7 @@ body.touch #map{top:52px}
   <h1 style="font-size:calc(36px*var(--us));letter-spacing:calc(12px*var(--us))">PAUSED</h1>
   <div id="seedLine" title="Click to copy — report this seed to recreate the floor" style="font-size:calc(13px*var(--us));letter-spacing:calc(2px*var(--us));color:#8fa3c8;margin-top:calc(6px*var(--us));cursor:pointer">FLOOR 1 · SEED —</div>
   <div id="pauseOpts">
+    <div class="pbtn" id="optPlayer">PLAYER</div>
     <div class="pbtn" id="optFps">FPS: OFF</div>
     <div class="pbtn" id="optEnemies">ENEMY STATS</div>
     <div class="pbtn" id="optRun">RUN STATS</div>
@@ -1107,7 +1119,6 @@ function resetPlayerStats(){
     thorns:0,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   for(const k in owned)delete owned[k];
-  updateBuffs();
 }
 
 /* --------------------- power-ups & rarities ---------------------- */
@@ -1253,15 +1264,6 @@ const POWERUPS=[
   {id:'phx', r:'legendary',        name:'Phoenix Plume',      desc:'Cheat death once per floor: revive at full {hp}HP',  f:()=>{player.revive=true;}},
   {id:'reap', r:'legendary',       name:'Reaper Pact',        desc:'+40% {dmg}damage, +12% {ls}lifesteal, +20% {crit}crit',         f:()=>{player.dmgMul+=0.4;player.lifesteal+=0.12;player.critBonus+=0.20;}},
 ];
-function updateBuffs(){
-  let h='';
-  for(const id in owned){
-    const p=POWERUPS.find(q=>q.id===id);if(!p)continue;
-    const rar=RARITIES.find(r=>r[0]===p.r);
-    h+='<div style="color:'+rar[1]+'"><img class="bi" src="'+puIcon(id)+'">'+p.name+(owned[id]>1?' \u00d7'+owned[id]:'')+'</div>';
-  }
-  $('buffs').innerHTML=h;
-}
 function openChest(c){
   c.opened=true;chestOpen=true;chestNear=null;
   runStats.chests++;
@@ -1290,7 +1292,7 @@ function openChest(c){
       '<div class="rn" style="color:'+cc.rar[1]+'">'+cc.rar[0].toUpperCase()+'</div>'+
       '<div class="pn">'+cc.p.name+'</div><div class="pd">'+dico(cc.p.desc)+'</div>';
     d.addEventListener('click',()=>{
-      cc.p.f();owned[cc.p.id]=(owned[cc.p.id]||0)+1;updateBuffs();
+      cc.p.f();owned[cc.p.id]=(owned[cc.p.id]||0)+1;
       sfx('pickup');
       toast(cc.p.name+'  ·  '+cc.rar[0].toUpperCase(),'gold');
       chestOpen=false;paused=false;
@@ -1399,6 +1401,52 @@ function openStatsWin(){
   $('pauseOpts').classList.add('hidden');
   $('pauseHint').classList.add('hidden');
 }
+function showPlayerCard(){
+  const dm=player.dmgMul;
+  const rows=[
+    ['LEVEL','<b>'+player.level+'</b>'],
+    ['XP',Math.floor(player.xp)+' / '+xpNeed(player.level)],
+    ['HP','<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
+    ['DMG','<b>'+Math.round(22*dm)+'\u2013'+Math.round(30*dm)+'</b>'],
+    ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
+    ['SPD','<b>'+(3.3*player.speedMul).toFixed(2)+'</b>'],
+    ['ATK SPD','<b>'+Math.round(100/player.atkSpdMul)+'%</b>'],
+    ['DASH CD','<b>'+(1.1*player.dashCdMul).toFixed(2)+'s</b>']
+  ];
+  if(player.lifesteal>0)rows.push(['LIFESTEAL','<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
+  if(player.dr>0)rows.push(['ARMOR','<b>-'+Math.round(player.dr*100)+'% dmg</b>']);
+  if(player.thorns>0)rows.push(['THORNS','<b>'+Math.round(player.thorns*100)+'% reflect</b>']);
+  if(player.invulnBonus>0)rows.push(['MERCY','<b>+'+player.invulnBonus.toFixed(1)+'s</b>']);
+  const tags=[];
+  if(player.omni)tags.push('360\u00b0 WHIRLWIND');
+  if(player.slowOnHit)tags.push('CHILL');
+  if(player.burnOnHit)tags.push('BURN');
+  if(player.shockOnHit)tags.push('SHOCK');
+  if(player.berserk)tags.push('BERSERK');
+  if(player.killStack)tags.push('KILL STACK');
+  if(player.revive)tags.push('REVIVE'+(player.reviveUsed?' (used)':''));
+  let puHtml='';
+  let puCount=0;
+  for(const id in owned){
+    const p=POWERUPS.find(q=>q.id===id);if(!p)continue;
+    const rar=RARITIES.find(r=>r[0]===p.r);
+    const n=owned[id];puCount+=n;
+    puHtml+='<div class="pu-row"><img src="'+puIcon(id)+'">'+
+      '<div><div class="pu-name" style="color:'+rar[1]+'">'+p.name+(n>1?' \u00d7'+n:'')+' <span style="opacity:.55;font-size:calc(9.5px*var(--us))">'+p.r.toUpperCase()+'</span></div>'+
+      '<div class="pu-desc">'+dico(p.desc)+'</div></div></div>';
+  }
+  if(!puHtml)puHtml='<div class="sw-empty">NO POWER-UPS YET —<br>OPEN CHESTS TO DRAFT THEM</div>';
+  const html='<div class="pc">'+
+    '<div class="pc-col"><div class="pc-head">THE DELVER</div>'+
+      rows.map(r=>'<div class="pc-row"><span>'+r[0]+'</span>'+r[1]+'</div>').join('')+
+      (tags.length?'<div class="pc-tags">'+tags.join(' \u00b7 ')+'</div>':'')+
+    '</div>'+
+    '<div class="pc-col"><div class="pc-head">POWER-UPS \u00b7 '+puCount+'</div>'+puHtml+'</div>'+
+  '</div>';
+  $('swTitle').textContent='PLAYER \u2014 FLOOR '+floorNum;
+  $('swBody').innerHTML=html;
+  openStatsWin();
+}
 function showEnemyStats(){
   const fl=floorNum,hpM=1+0.07*(fl-1),dmgM=1+0.05*(fl-1);
   const alive={};
@@ -1447,6 +1495,7 @@ function showRunStats(){
   $('swBody').innerHTML=html;
   openStatsWin();
 }
+$('optPlayer').addEventListener('click',e=>{e.stopPropagation();showPlayerCard();});
 $('optFps').addEventListener('click',e=>{e.stopPropagation();OPTS.fps=!OPTS.fps;saveOpts();applyOpts();});
 $('optEnemies').addEventListener('click',e=>{e.stopPropagation();showEnemyStats();});
 $('optRun').addEventListener('click',e=>{e.stopPropagation();showRunStats();});

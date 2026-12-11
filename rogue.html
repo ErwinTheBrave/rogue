@@ -163,6 +163,21 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .eqt-name{font-size:calc(12px*var(--us));letter-spacing:1px;white-space:nowrap}
 .eqt-rar{font-size:calc(9px*var(--us));letter-spacing:2px;opacity:.85;margin:calc(1px*var(--us)) 0 calc(4px*var(--us))}
 .eqt-row{font-size:calc(10.5px*var(--us));color:#aeb6c8;letter-spacing:1px;line-height:1.55;white-space:nowrap}
+/* chest loot: single item card + gold / swap-confirmation prompts */
+.lootcard{width:calc(250px*var(--us));margin:0 auto;padding:calc(22px*var(--us)) calc(18px*var(--us));background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:2px solid #555;border-radius:8px;text-align:center}
+.lootcard .pi{display:block;width:calc(72px*var(--us));height:calc(72px*var(--us));margin:0 auto calc(12px*var(--us)) auto;image-rendering:pixelated}
+.lootcard .pn{font-size:calc(18px*var(--us));color:#f0ead8;letter-spacing:1px;margin-bottom:calc(4px*var(--us))}
+.lootcard .rn{font-size:calc(11px*var(--us));letter-spacing:3px;margin-bottom:calc(12px*var(--us))}
+.lootcard .eqt-row{display:inline-block;margin:0 calc(5px*var(--us)) calc(6px*var(--us));border:1px solid #2c3448;border-radius:4px;padding:calc(3px*var(--us)) calc(8px*var(--us))}
+.lootcard .pd{font-size:calc(12.5px*var(--us));color:#9a97a8;line-height:1.6}
+.lootgold{font-size:calc(16px*var(--us));color:#e8c66a;letter-spacing:2px;margin-top:calc(16px*var(--us))}
+.btnrow{display:flex;gap:calc(18px*var(--us));justify-content:center;margin-top:calc(24px*var(--us))}
+.obtn{padding:calc(13px*var(--us)) calc(26px*var(--us));border:2px solid #5a6275;border-radius:6px;background:rgba(20,24,36,.92);color:#cdd4e2;font-family:monospace;letter-spacing:3px;font-size:calc(13px*var(--us));cursor:pointer;transition:transform .1s ease,border-color .1s ease}
+.obtn:hover{transform:translateY(-2px)}
+.obtn.gold{border-color:#a8862f;color:#ffd94a}
+.obtn.gold:hover{border-color:#ffd94a}
+.obtn.red{border-color:#7a3a3a;color:#ff8a7a}
+.obtn.red:hover{border-color:#c0504a}
 #skGhost{position:fixed;z-index:60;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);margin:0}
 </style>
 </head>
@@ -228,9 +243,19 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
   <div class="blink">CLICK TO TRY AGAIN</div>
 </div>
 <div id="chestOv" class="overlay hidden">
-  <h1 style="font-size:calc(30px*var(--us));letter-spacing:calc(10px*var(--us))">THE CHEST OPENS</h1>
-  <div class="sub">CHOOSE YOUR REWARD</div>
+  <h1 style="font-size:calc(30px*var(--us));letter-spacing:calc(10px*var(--us))">POWER UNLOCKED</h1>
+  <div class="sub">CHOOSE YOUR POWER-UP</div>
   <div id="cards"></div>
+</div>
+<div id="lootOv" class="overlay hidden">
+  <h1 style="font-size:calc(30px*var(--us));letter-spacing:calc(10px*var(--us))">TREASURE FOUND</h1>
+  <div class="sub" id="lootSub"></div>
+  <div id="lootBody"></div>
+</div>
+<div id="lootOv2" class="overlay hidden">
+  <h1 style="font-size:calc(30px*var(--us));letter-spacing:calc(10px*var(--us))">YOU ALREADY CARRY ONE</h1>
+  <div class="sub" id="lootSub2"></div>
+  <div id="lootBody2"></div>
 </div>
 <div id="fpsEl"></div>
 <div id="err"></div>
@@ -1264,6 +1289,25 @@ function recalcEquipment(){
   player.dmgAdd=w?w.dmg[1]-w.dmg[0]:8;
   player.baseAtkSpd=w?w.atkSpd:1.5;
 }
+/* plain-language stat lines for loot cards and swap prompts */
+function itemStatLines(it){
+  const L=[];
+  if(it.dmg)L.push('DMG '+it.dmg[0]+'\u2013'+it.dmg[1]);
+  if(it.atkSpd)L.push('ATK SPD '+it.atkSpd.toFixed(2));
+  if(it.hp)L.push('+'+it.hp+' max HP');
+  if(it.dr)L.push('Take '+Math.round(it.dr*100)+'% less damage');
+  if(it.crit)L.push('+'+Math.round(it.crit*100)+'% crit');
+  if(it.ls)L.push('+'+Math.round(it.ls*100)+'% lifesteal');
+  if(it.spd)L.push('+'+Math.round(it.spd*100)+'% move speed');
+  if(it.aspd)L.push('+'+Math.round(it.aspd*100)+'% attack speed');
+  if(it.dmgPct)L.push('+'+Math.round(it.dmgPct*100)+'% damage');
+  if(it.kb)L.push('+'+Math.round((it.kb-1)*100)+'% knockback');
+  if(it.thorns)L.push('Reflect '+it.thorns+' damage');
+  if(it.invuln)L.push('+'+it.invuln.toFixed(1)+'s mercy after hits');
+  if(it.dashCd)L.push('Dash cooldown \u00d7'+it.dashCd.toFixed(2));
+  if(it.shockOnHit)L.push('Hits unleash a shock burst');
+  return L;
+}
 
 /* --------------------- power-ups & rarities ---------------------- */
 // [id, color, weight(floor)] — rare-tier odds climb with depth
@@ -1275,10 +1319,13 @@ const RARITIES=[
   ['epic',     '#c06aff',fl=>fl>=3?3+1.2*(fl-1):0],
   ['legendary','#ff7a1a',fl=>fl>=4?1+0.6*(fl-1):0]
 ];
-function rollRarity(fl){
-  let tot=0;for(const r of RARITIES)tot+=r[2](fl);
+/* bias: multiplier on the rare-tier weights (power-up drafts use 1, chests use 0.55) */
+function rollRarity(fl,bias){
+  bias=bias||1;
+  const wt=r=>fl<3?r[2](fl):(r[2](fl)*(r[0]==='rare'||r[0]==='epic'||r[0]==='legendary'?bias:1));
+  let tot=0;for(const r of RARITIES)tot+=wt(r);
   let roll=rng()*tot;
-  for(const r of RARITIES){roll-=r[2](fl);if(roll<0)return r;}
+  for(const r of RARITIES){roll-=wt(r);if(roll<0)return r;}
   return RARITIES[0];
 }
 /* ---- power-up icons: procedural 64px pixel art, cached as data URLs ---- */
@@ -1408,13 +1455,11 @@ const POWERUPS=[
   {id:'phx', r:'legendary',        name:'Phoenix Plume',      desc:'Cheat death once per floor: revive at full {hp}HP',  f:()=>{player.revive=true;}},
   {id:'reap', r:'legendary',       name:'Reaper Pact',        desc:'+40% {dmg}damage, +12% {ls}lifesteal, +20% {crit}crit',         f:()=>{player.dmgMul+=0.4;player.lifesteal+=0.12;player.critBonus+=0.20;}},
 ];
-function openChest(c){
-  c.opened=true;chestOpen=true;chestNear=null;
-  runStats.chests++;
+/* ---- power-up draft (now granted on level up) ---- */
+function openDraft(){
+  paused=true;chestOpen=true;chestNear=null;
   $('chestPrompt').style.display='none';
-  paused=true;
   if(document.exitPointerLock)document.exitPointerLock();
-  sfx('chest');
   // draft 3 distinct cards, rarity rolled per floor
   const cards=[],used=new Set();
   let guard=0;
@@ -1441,11 +1486,115 @@ function openChest(c){
       toast(cc.p.name+'  ·  '+cc.rar[0].toUpperCase(),'gold');
       chestOpen=false;paused=false;
       $('chestOv').classList.add('hidden');
+      lastStatsKey='';updateStats();
       lockPointer();
     });
     box.appendChild(d);
   }
+  $('chestOv').querySelector('.sub').textContent='LEVEL '+player.level+' — CHOOSE YOUR POWER-UP';
   $('chestOv').classList.remove('hidden');
+}
+/* ---- chests: gold + one random item (swap prompt if the slot is filled) ---- */
+/* roll an item for the chest: prefer its natural rarity, but any slot may hold any rarity.
+   If nothing of the rolled rarity exists, fall back to a random item instead of nothing. */
+function rollChestItem(){
+  const rar=rollRarity(floorNum,0.55); // chests favour common/uncommon a bit more
+  let pool=Object.keys(ITEMS).filter(id=>ITEMS[id].rarity===rar[0]&&id!=='oldsword');
+  if(!pool.length)pool=Object.keys(ITEMS).filter(id=>id!=='oldsword');
+  return pool.length?pool[Math.floor(rng()*pool.length)]:null;
+}
+function openChest(c){
+  c.opened=true;chestNear=null;
+  runStats.chests++;
+  $('chestPrompt').style.display='none';
+  sfx('chest');
+  const goldAmt=Math.round((18+floorNum*9)*(0.7+rng()*0.6));
+  player.gold+=goldAmt;runStats.gold+=goldAmt;
+  const id=rollChestItem(),it=id?ITEMS[id]:null;
+  chestOpen=true;paused=true;
+  if(document.exitPointerLock)document.exitPointerLock();
+  const col=it?rarCol(it.rarity):'#a8a8b2';
+  $('lootSub').textContent='+'+goldAmt+' GOLD';
+  const body=$('lootBody');body.innerHTML='';
+  const card=document.createElement('div');
+  card.className='lootcard';
+  if(it){
+    card.style.borderColor=col;
+    card.style.boxShadow='0 0 18px '+col+'55';
+    card.innerHTML='<img class="pi" src="'+itemIcon(id)+'">'+
+      '<div class="pn">'+it.name+'</div>'+
+      '<div class="rn" style="color:'+col+'">'+it.rarity.toUpperCase()+' \u00b7 '+it.slot.toUpperCase()+'</div>'+
+      '<div class="pd">'+itemStatLines(it).join('<br>')+'</div>';
+    body.appendChild(card);
+  }else{
+    card.innerHTML='<div class="lootgold">THE CACHE IS EMPTY</div>';
+    body.appendChild(card);
+  }
+  const gl=document.createElement('div');
+  gl.className='lootgold';gl.textContent='+ '+goldAmt+' GOLD';
+  body.appendChild(gl);
+  const row=document.createElement('div');row.className='btnrow';
+  const ok=document.createElement('button');
+  ok.className='obtn gold';ok.textContent='TAKE THE GOLD';
+  ok.addEventListener('click',()=>{
+    chestOpen=false;paused=false;
+    $('lootOv').classList.add('hidden');
+    lastStatsKey='';updateHUD();
+    if(!id)return;
+    if(inventory[it.slot])showSwap(id); // slot occupied — ask before changing
+    else{equipItem(id);toast(it.name+' equipped  \u00b7  +'+goldAmt+' gold','gold');lockPointer();}
+  });
+  row.appendChild(ok);
+  body.appendChild(row);
+  $('lootOv').classList.remove('hidden');
+}
+/* slot already has an item: ask whether to swap */
+function showSwap(newId){
+  const it=ITEMS[newId],cur=ITEMS[inventory[it.slot]];
+  const col=rarCol(it.rarity);
+  $('lootSub2').textContent=it.slot.toUpperCase()+' SLOT';
+  const body=$('lootBody2');body.innerHTML='';
+  const cmp=document.createElement('div');cmp.className='btnrow';
+  cmp.innerHTML='<div class="lootcard"><div class="pn">'+cur.name+'</div>'+
+    '<div class="rn" style="color:'+rarCol(cur.rarity)+'">'+cur.rarity.toUpperCase()+' \u00b7 EQUIPPED</div>'+
+    '<div class="pd">'+itemStatLines(cur).join('<br>')+'</div></div>'+
+    '<div style="align-self:center;color:#7d86a0;font-size:calc(20px*var(--us))">\u2192</div>'+
+    '<div class="lootcard" style="border-color:'+col+';box-shadow:0 0 18px '+col+'55">'+
+    '<img class="pi" src="'+itemIcon(newId)+'">'+
+    '<div class="pn">'+it.name+'</div>'+
+    '<div class="rn" style="color:'+col+'">'+it.rarity.toUpperCase()+' \u00b7 FOUND</div>'+
+    '<div class="pd">'+itemStatLines(it).join('<br>')+'</div></div>';
+  body.appendChild(cmp);
+  const row=document.createElement('div');row.className='btnrow';
+  const keep=document.createElement('button');
+  keep.className='obtn';keep.textContent='KEEP '+cur.name.toUpperCase();
+  keep.addEventListener('click',()=>{
+    $('lootOv2').classList.add('hidden');
+    toast('Kept '+cur.name,'');
+    chestOpen=false;paused=false;
+    lastStatsKey='';updateStats();
+    lockPointer();
+  });
+  const swap=document.createElement('button');
+  swap.className='obtn gold';swap.textContent='EQUIP '+it.name.toUpperCase();
+  swap.addEventListener('click',()=>{
+    $('lootOv2').classList.add('hidden');
+    equipItem(newId);
+    toast(it.name+' equipped \u2014 '+cur.name+' stowed','gold');
+    chestOpen=false;paused=false;
+    lastStatsKey='';updateStats();
+    lockPointer();
+  });
+  row.appendChild(keep);row.appendChild(swap);
+  body.appendChild(row);
+  $('lootOv2').classList.remove('hidden');
+}
+function equipItem(id){
+  const it=ITEMS[id];if(!it)return; // defensive: unknown ids are ignored
+  inventory[it.slot]=id;
+  recalcEquipment();
+  renderPlayerCard();
+  updateHUD();
 }
 function tryOpenChest(){
   if(mode!=='play'||paused||chestOpen||transition)return;
@@ -1610,7 +1759,7 @@ function renderPlayerCard(){
       '<div><div class="pu-name" style="color:'+rar[1]+'">'+p.name+(n>1?' \u00d7'+n:'')+' <span style="opacity:.55;font-size:calc(9.5px*var(--us))">'+p.r.toUpperCase()+'</span></div>'+
       '<div class="pu-desc">'+dico(p.desc)+'</div></div></div>';
   }
-  if(!puHtml)puHtml='<div class="sw-empty">NO POWER-UPS YET —<br>OPEN CHESTS TO DRAFT THEM</div>';
+  if(!puHtml)puHtml='<div class="sw-empty">NO POWER-UPS YET —<br>LEVEL UP TO DRAFT THEM</div>';
   const dashCd=(4.0*player.dashCdMul).toFixed(2);
   let skHtml='';
   for(let i=0;i<5;i++){
@@ -2050,6 +2199,7 @@ function gainXp(n){
     player.dmgMul+=0.03;
     toast('LEVEL UP — level '+player.level+'  ·  +10 max HP · +3% damage','gold');
     sfx('levelup');
+    openDraft();
   }
   lastStatsKey=''; // force stats-line refresh
   updateHUD();     // reflect the new xp bar/level immediately

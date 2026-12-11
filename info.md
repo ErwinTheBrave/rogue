@@ -54,6 +54,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- `1c97a96` DMG row on card+HUD: green post-multiplier range, base range in parens (e.g. 63-77 (35-43))
 - `10675ec` damage split into `player.baseDmg` × `player.dmgMul`; pause card shows BASE DMG + DMG MULT rows; HUD line shows `DMG 22–30 ×mult`
 - `4eba4f6` player card always under pause buttons; drop PLAYER button/window
 - `f17be9c` pause PLAYER card + remove left-side power-up list (+ .gitignore)

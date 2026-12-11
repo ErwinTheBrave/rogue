@@ -26,6 +26,21 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - **Level up:** +10 max HP, +20 HP heal, +3% damage (`player.dmgMul`), gold toast + `levelup` sfx. XP bar above health bar; LV badge in topbar.
 - With these formulas: ~level 10 around floor 8–9, level 12 by floor 10 (regular kills only; mimics/secret golems add bonus).
 
+## Skills system (current design)
+- **6 skills total:** DASH is permanent with a fixed unchangeable key **SHIFT** (existing `tryDash`); 5 slots bound to keyboard **1–5** (`Digit1–5` + `Numpad1–5` → `useSkill(slot)`) and **direct tap on the HUD icons** on touch devices (`body.touch .skl{pointer-events:auto}`, touchstart → `useSkill`/`tryDash`; the old `#tDash` round button still works).
+- **Registry `SKILLS`** (id → {name, glyph, col, cd, desc, cast()}); data-driven — add new skills there and extend `player.skillOrder`. Player owns all 5 from the start:
+  | slot default | id | name | cd | effect |
+  |---|---|---|---|---|
+  | 1 | firanova | Fire Nova | 9s | AoE r3.6 around player, (26+lv×2)×dmgMul falloff to 65%, applies burn 3s |
+  | 2 | frostnova | Frost Nova | 12s | AoE r4.4, (14+lv)×dmgMul, slowT 4s |
+  | 3 | mend | Mend | 18s | heal 25% max HP (+green heal number) |
+  | 4 | whirl | Whirlwind | 8s | 360° r2.6 strike, 1.8× melee dmg |
+  | 5 | chain | Chain Lightning | 11s | nearest enemy ≤10, arcs to ≤4 targets, (20+lv×2)×dmgMul ×0.75/jump; returns false (no CD burn) with no target |
+- **State:** `player.skillOrder` = array of 5 ids (slot i → id), `player.skillCd` = {id: seconds}; both reset in `resetPlayerStats()`. CDs tick in `updatePlayer`. Cooldowns are keyed by skill id, so they follow a skill when slots are swapped.
+- **HUD:** `#skillbar` centered above the health/dash bars (bottom 76px): locked dash cell (» SHIFT, synced to dash cd) + 5 slot cells with glyph, slot number, dark cooldown fill (top-down) and `ready` glow; refreshed each frame in `updateHUD` → `updateSkillbar()`.
+- **Pause menu:** `renderPlayerCard()` appends a full-width SKILLS block **below the stats/power-up columns**: locked DASH·SHIFT chip + 5 chips `[1..5] glyph name`. **Drag-n-drop** (pointer events — works with mouse AND touch) swaps a skill between slots: pointerdown on chip → ghost clone follows pointer, `elementFromPoint` highlights target (`drophl`), pointerup swaps `skillOrder` entries, re-renders card + HUD bar, `pickup` sfx. Interactions inside `.skwrap` stopPropagation so they don't bubble to `pauseOv` (which would resume the game). DnD code: `initSkillDnD/skDragStart/skDragMove/skDragEnd`.
+- Title-screen controls list gained a `1–5 — skills` row.
+
 ## Enemy roster (`ETYPES`, keyed)
 | key | display | hp | dmg | speed | minFloor | notes |
 |---|---|---|---|---|---|---|
@@ -54,6 +69,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- `d09d92c` skills system: dash permanent on SHIFT + 5 slots on keys 1–5/tap; HUD skill bar above health bar (cooldown overlays); pause SKILLS block below stats with drag-n-drop slot swap; title controls row
 - `9a63d6a` base atk spd 1.5 attacks/sec (BASE_ATK_CD=1/1.5 replaces hardcoded 0.36 interval; card+HUD show 1.50 base)
 - `cb5c67a` ATK SPD row: green attacks-per-second (base 2.78 in parens) + separate ATK SPD MULT row, card+HUD
 - `6bd2ab9` base SPD 3.3->3.0, dash CD 1.1s->4.0s (movement, dash, dashbar, card+HUD displays)

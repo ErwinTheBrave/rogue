@@ -81,6 +81,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- `1166a14` pause-menu skill tiles: custom CSS hover tooltip (.sktip) above chip — colored name, description, SLOT/KEY + CD meta; dash tip notes SHIFT is locked; native title attrs removed
 - `79b149c` pause-menu SKILLS chips are square 64px tiles (key badge top-left, glyph centered, name hidden — title tooltip shows name+desc); row is nowrap so all 6 fit on one line
 - (pending) equipment paper-doll: EQUIPMENT card between stats and power-ups columns; SVG person outline + slots at body positions
 - (pending) inventory system: 8 equip slots + ITEMS registry; Old Sword (rhand, 22–30, 1.5 aps, common) always equipped at start; baseDmg/dmgAdd/baseAtkSpd derived from gear

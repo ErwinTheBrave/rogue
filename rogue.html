@@ -168,7 +168,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 <body>
 <canvas id="gl"></canvas>
 <div id="hud">
-  <div id="topbar">FLOOR <b id="hFloor">1</b> &nbsp;·&nbsp; LV <b id="hLevel">1</b> &nbsp;·&nbsp; KILLS <b id="hKills">0</b> &nbsp;·&nbsp; SCORE <b id="hScore">0</b></div>
+  <div id="topbar">FLOOR <b id="hFloor">1</b> &nbsp;·&nbsp; LV <b id="hLevel">1</b> &nbsp;·&nbsp; KILLS <b id="hKills">0</b> &nbsp;·&nbsp; GOLD <b id="hGold">0</b> &nbsp;·&nbsp; SCORE <b id="hScore">0</b></div>
   <div id="skillbar"></div>
   <div id="hpwrap"><div id="hpbar"></div><div id="hptext">100 / 100</div></div>
   <div id="xpwrap"><div id="xpbar"></div><div id="xptext">LV 1 — 0 / 100</div></div>
@@ -1148,14 +1148,14 @@ $('seedLine').addEventListener('click',e=>{
   e.stopPropagation();
   try{navigator.clipboard.writeText(''+curFloorSeed);toast('Seed '+curFloorSeed+' copied','cyan');}catch(err){}
 });
-let runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0};
-function newRunStats(){runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0};}
+let runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0,gold:0};
+function newRunStats(){runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0,gold:0};}
 let hitstop=0,shake=0,fovKick=0,tGlobal=0;
 let transition=null;        // {t,phase}
 let fieldTimer=0;
 
 const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
-  level:1,xp:0,
+  level:1,xp:0,gold:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,thorns:0,
@@ -1533,6 +1533,7 @@ function renderPlayerCard(){
   const rows=[
     ['LEVEL','<b>'+player.level+'</b>'],
     ['XP',Math.floor(player.xp)+' / '+xpNeed(player.level)],
+    ['GOLD','<b style="color:#e8c66a">'+player.gold+'</b>'],
     ['HP','<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
     ['DMG','<span><b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span></span>'],
     ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
@@ -1700,6 +1701,7 @@ function showRunStats(){
   html+='<div class="sw-row"><span class="sw-name">MIMICS</span><span class="sw-num"><b>'+runStats.mimics+'</b></span><span class="sw-tip">ambushed you this run</span></div>';
   html+='<div class="sw-row"><span class="sw-name">POTIONS</span><span class="sw-num"><b>'+runStats.potions+'</b></span><span class="sw-tip">quaffed (+35 HP each)</span></div>';
   html+='<div class="sw-row"><span class="sw-name">CRYSTALS</span><span class="sw-num"><b>'+runStats.crystals+'</b></span><span class="sw-tip">ancient gems (+50 score each)</span></div>';
+  html+='<div class="sw-row"><span class="sw-name">GOLD</span><span class="sw-num"><b>'+runStats.gold+'</b></span><span class="sw-tip">coins looted from kills this run</span></div>';
   html+='<div class="sw-row"><span class="sw-name">SECRETS</span><span class="sw-num"><b>'+runStats.secretsFound+' / '+runStats.secretsMade+'</b></span><span class="sw-tip">chambers opened / generated so far</span></div>';
   $('swTitle').textContent='RUN STATS — FLOOR '+floorNum;
   $('swBody').innerHTML=html;
@@ -2020,9 +2022,14 @@ function damageEnemy(e,dmg,crit,nx,nz){
     kills++;score+=t.score;
     runStats.kills[e.type]=(runStats.kills[e.type]||0)+1;
     if(player.killStack)player.dmgMul+=0.02;
-    gainXp(e.xp||t.xp||0);
-    toast(t.name+' slain  +'+t.score+'  ·  +'+(e.xp||t.xp||0)+' XP','gold');
+    const xpGain=e.xp||t.xp||0;
+    gainXp(xpGain);
+    toast(t.name+' slain  +'+t.score+'  ·  +'+xpGain+' XP','gold');
     shake=Math.min(shake+0.3,1.2);
+    // gold drops: mimics ALWAYS drop 60–80% of their xp reward as coins;
+    // every other enemy has a 50% chance to drop 10–20% of its xp reward
+    if(e.type==='mimic')pickups.push({kind:'gold',amt:Math.max(1,Math.round(xpGain*(0.6+rng()*0.2))),x:e.x+0.15,z:e.z-0.25,ph:0});
+    else if(rng()<0.5)pickups.push({kind:'gold',amt:Math.max(1,Math.round(xpGain*(0.10+rng()*0.10))),x:e.x+0.2,z:e.z+0.2,ph:0});
     if(rng()<0.22||e.type==='golem')pickups.push({kind:'potion',x:e.x,z:e.z,ph:0});
     if(e.type==='golem'&&rng()<0.5)pickups.push({kind:'gem',x:e.x+0.3,z:e.z,ph:0});
     if(e.type==='mimic'){ // it was guarding its own hoard
@@ -2060,7 +2067,7 @@ function damagePlayer(dmg,src){
     player.hp=0;mode='dead';
     document.exitPointerLock&&document.exitPointerLock();
     sfx('die');
-      $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b><br>kills <b>'+kills+'</b> · score <b>'+score+'</b>';
+      $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b><br>kills <b>'+kills+'</b> · gold <b>'+player.gold+'</b> · score <b>'+score+'</b>';
     setTimeout(()=>$('deathOv').classList.remove('hidden'),450);
   }
 }
@@ -2147,6 +2154,11 @@ function updatePlayer(dt){
         sfx('pickup');
         sparkBurst(p.x,0.5,p.z,14,[0.4,1,0.55],1.6,2);
         spawnDmgScreen('+35','heal');
+      }else if(p.kind==='gold'){
+        player.gold+=p.amt;runStats.gold+=p.amt;
+        toast('Gold  +'+p.amt,'gold');
+        sfx('gem');
+        sparkBurst(p.x,0.5,p.z,16,[1,0.82,0.3],1.8,1);
       }else{
         score+=50;sfx('gem');
         runStats.crystals++;
@@ -2555,6 +2567,11 @@ function render(){
           boxAt(0,bobY+0.168,0, 0.178,0.028,0.178,[0.72,0.80,0.88], 0, p.x, p.z);      // glass rim highlight
           boxAt(0,bobY+0.21,0,  0.055,0.09,0.055,[0.78,0.85,0.90], 0, p.x, p.z);       // neck
           boxAt(0,bobY+0.265,0, 0.065,0.04,0.065,[0.52,0.38,0.20], 0, p.x, p.z);       // cork
+        }else if(p.kind==='gold'){
+          // spinning gold coin: bright flat slab slowly turning on the ground
+          const CY=t*2.2;
+          boxAt(0,bobY+0.05,0,  0.20,0.035,0.20, [0.95*glow,0.68*glow,0.16*glow], CY, p.x, p.z); // rim
+          boxAt(0,bobY+0.056,0, 0.13,0.05,0.13,  [1.30*glow,1.00*glow,0.30*glow], CY, p.x, p.z); // face
         }else{
           // elongated hexagonal bipyramid crystal, flat-shaded facets
           const y0=0.16+bobY, r=0.10, ring=[];
@@ -2633,7 +2650,7 @@ function render(){
       // soft glow aura behind the 3D models drawn in the world pass
       const bob=Math.sin(t*3+p.ph)*0.07;
       const glow=0.85+0.15*Math.sin(t*5+p.ph);
-      const tint=p.kind==='potion'?[1.0,0.35,0.35]:[0.35,0.85,1.0];
+      const tint=p.kind==='potion'?[1.0,0.35,0.35]:p.kind==='gold'?[1.0,0.80,0.30]:[0.35,0.85,1.0];
       addS(texRift,p.x,0.28+bob*0.5,p.z,0.62,0.62,tint,0.30*glow);
     }
     // (chests are lit 3D box models in the world pass now — no sprite)
@@ -2831,6 +2848,7 @@ function updateHUD(){
   $('hFloor').textContent=floorNum;
   $('hLevel').textContent=player.level;
   $('hKills').textContent=kills;
+  $('hGold').textContent=player.gold;
   $('hScore').textContent=score;
   $('xpbar').style.width=Math.min(100,player.xp/xpNeed(player.level)*100)+'%';
   $('xptext').textContent='LV '+player.level+' \u2014 '+Math.floor(player.xp)+' / '+xpNeed(player.level);
@@ -2926,7 +2944,7 @@ function startGame(){
   if(urlSeed===null)runSeed=(Math.random()*2147483647)|0;
   newRunStats();
   player.hp=player.maxhp;player.invuln=0;player.atkCd=0;player.swingT=9;
-  player.level=1;player.xp=0;
+  player.level=1;player.xp=0;player.gold=0;
   resetPlayerStats();
   chestOpen=false;chestNear=null;
   $('chestOv').classList.add('hidden');

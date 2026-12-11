@@ -26,6 +26,16 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - **Level up:** +10 max HP, +20 HP heal, +3% damage (`player.dmgMul`), gold toast + `levelup` sfx. XP bar above health bar; LV badge in topbar.
 - With these formulas: ~level 10 around floor 8–9, level 12 by floor 10 (regular kills only; mimics/secret golems add bonus).
 
+## Gold system (current design)
+- **Currency:** `player.gold` (counter, reset to 0 in `startGame`). Displayed in the topbar (`GOLD` between KILLS and SCORE, `#hGold`, updated in `updateHUD`), pause card row (under XP, gold-colored `#e8c66a`), death screen line, and RUN STATS window (`runStats.gold` = total looted this run, reset in `newRunStats`).
+- **Drops (in `damageEnemy` kill branch):** based on the enemy's xp reward `e.xp`:
+  - **Mimic:** ALWAYS drops a gold-coin pickup worth **60–80%** of its xp reward.
+  - **All other enemies:** **50% chance** to drop **10–20%** of their xp reward.
+  - Amount = `max(1, round(xpGain × (lo+rng()×(hi−lo))))`; minimum 1 gold.
+- **Pickup:** `pickups.push({kind:'gold',amt,...})` next to the corpse (mimic coin offset x+0.15/z−0.25, regular x+0.2/z+0.2). Collected within 0.75 like potions/gems: `player.gold+=amt`, `runStats.gold+=amt`, gold toast `Gold +N`, `gem` sfx, gold spark burst.
+- **Rendering:** spinning coin = two flat gold boxes (darker rim 0.20×0.035, brighter face 0.13×0.05) turning via `boxAt` yaw `t*2.2`; gold glow-aura sprite tint `[1.0,0.80,0.30]` (potion=red, gem=cyan).
+- Gold currently has **no spending mechanic** (pure counter) — do NOT add shops/items until asked.
+
 ## Inventory / equipment system (current design)
 - **8 equip slots** (`INV_SLOTS`): `helmet, armor, gloves, boots, lhand, rhand, ring, amulet`. State = `inventory` (slot → item id | null); reset in `resetInventory()` (called from `resetPlayerStats()`).
 - **Item registry `ITEMS`**: `{name, slot, dmg:[min,max], atkSpd, rarity}` — currently ONLY one item:
@@ -81,6 +91,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- `fa2f6d8` gold system: enemies have 50% chance to drop 10–20% of their xp reward as coin pickups; mimics ALWAYS drop 60–80%; topbar/pause-card/death-screen/RUN-STATS display, spinning 3D coin pickup
 - `538c837` skill glyphs bigger at a shared ~60%-of-slot proportion: pause tiles 34->38px/64px slot (+12%), HUD skillbar 19->24px/40px cell (+26%)
 - `13fe285` pause-menu skill tiles: skill glyph 24px->34px (+6px top nudge to clear the key badge, stronger glow)
 - `c189c6f` pause-menu skill tiles: hover highlight in skill color (per-chip `--sc` CSS var) — border glow, lighter bg, 2px lift (.12s transitions); locked dash glows cyan, no lift

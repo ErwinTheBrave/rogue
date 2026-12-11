@@ -35,6 +35,17 @@ body.touch #map{top:52px}
 #xpwrap{position:absolute;left:50%;bottom:calc(50px*var(--us));width:340px;height:10px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#120b1e;border:1px solid #4a3570;box-shadow:0 0 10px #000}
 #xpbar{height:100%;width:0%;background:linear-gradient(180deg,#b06cff,#7a2fe0);transition:width .15s ease-out}
 #xptext{position:absolute;inset:0;text-align:center;font-size:9px;line-height:9px;color:#e6d9ff;text-shadow:0 1px 2px #000;letter-spacing:1px}
+/* Skill bar — sits above the health/dash bars; slot 1–5 + locked dash */
+#skillbar{position:absolute;left:50%;bottom:calc(76px*var(--us));display:flex;gap:calc(6px*var(--us));transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;pointer-events:none}
+.skl{position:relative;width:calc(40px*var(--us));height:calc(40px*var(--us));background:rgba(10,14,24,.82);border:1px solid #2c425e;overflow:hidden}
+.skl .skg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(19px*var(--us));text-shadow:0 0 6px #000}
+.skl .skn{position:absolute;right:3px;bottom:1px;font-size:calc(9px*var(--us));color:#8b93a8;text-shadow:0 1px 2px #000;z-index:2}
+.skl .skcd{position:absolute;left:0;top:0;width:100%;height:0%;background:rgba(3,5,9,.8);z-index:1}
+.skl.ready{border-color:#5a86b8;box-shadow:0 0 8px rgba(90,150,220,.28)}
+.skl.dash{width:calc(66px*var(--us));border-color:rgba(124,212,255,.5)}
+.skl.dash .skn{left:0;right:0;text-align:center;color:#9adcff;font-size:calc(8px*var(--us));letter-spacing:1px}
+body.touch .skl{pointer-events:auto;cursor:pointer}
+body.touch .skl:active{background:rgba(60,90,130,.5)}
 #map{position:absolute;right:18px;top:18px;border:1px solid #2c2c34;background:rgba(0,0,0,.55);image-rendering:pixelated;box-shadow:0 0 14px #000}
 #xh{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;transform:scale(var(--us));background:#fff;box-shadow:0 0 5px #000,0 0 2px #000;transition:transform .07s ease-out,background .07s}
 #xh.hit{transform:scale(calc(2.4*var(--us)));background:#ffd75e}
@@ -117,6 +128,18 @@ body.touch #map{top:52px}
 .pu-name{font-size:calc(12.5px*var(--us));letter-spacing:1px}
 .pu-desc{font-size:calc(10.5px*var(--us));color:#9a97a8;line-height:1.45;margin-top:calc(2px*var(--us))}
 .pu-desc .si{width:calc(10px*var(--us));height:calc(10px*var(--us));vertical-align:calc(-1.5px*var(--us));margin-right:calc(2px*var(--us))}
+/* Pause-menu skills block (below stats): drag chips to swap slots 1–5 */
+.skwrap{width:min(calc(700px*var(--us)),94vw);margin:calc(12px*var(--us)) auto 0;background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(12px*var(--us)) calc(16px*var(--us))}
+.skrow{display:flex;gap:calc(8px*var(--us));flex-wrap:wrap;justify-content:center}
+.skchip{display:flex;align-items:center;gap:calc(8px*var(--us));background:rgba(10,14,24,.85);border:1px solid #2c425e;border-radius:6px;padding:calc(6px*var(--us)) calc(10px*var(--us));cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.skchip .skk{min-width:calc(16px*var(--us));text-align:center;border:1px solid rgba(232,198,106,.5);border-radius:3px;color:#e8c66a;font-size:calc(10px*var(--us));padding:calc(1px*var(--us)) calc(4px*var(--us));letter-spacing:1px}
+.skchip .skg{font-size:calc(15px*var(--us));text-shadow:0 0 6px #000}
+.skchip .skname{font-size:calc(11px*var(--us));letter-spacing:1px;color:#aeb6c8}
+.skchip.locked{cursor:default;border-color:rgba(124,212,255,.5)}
+.skchip.locked .skk{color:#9adcff;border-color:rgba(124,212,255,.5)}
+.skchip.drophl{border-color:#e8c66a;box-shadow:0 0 10px rgba(232,198,106,.4)}
+.skhint{text-align:center;color:#767e94;font-size:calc(10px*var(--us));letter-spacing:1px;margin-top:calc(8px*var(--us))}
+#skGhost{position:fixed;z-index:60;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);margin:0}
 </style>
 </head>
 <body>
@@ -124,6 +147,7 @@ body.touch #map{top:52px}
 <div id="hud">
   <div id="topbar">FLOOR <b id="hFloor">1</b> &nbsp;·&nbsp; LV <b id="hLevel">1</b> &nbsp;·&nbsp; KILLS <b id="hKills">0</b> &nbsp;·&nbsp; SCORE <b id="hScore">0</b></div>
   <div id="dashwrap"><div id="dashbar"></div></div>
+  <div id="skillbar"></div>
   <div id="hpwrap"><div id="hpbar"></div><div id="hptext">100 / 100</div></div>
   <div id="xpwrap"><div id="xpbar"></div><div id="xptext">LV 1 — 0 / 100</div></div>
   <div id="blCorner"><div id="stats"><div id="stLine1"></div><div id="stLine2"></div></div></div>
@@ -150,6 +174,7 @@ body.touch #map{top:52px}
     <span>MOUSE</span><span>look</span>
     <span>LMB</span><span>attack (hold to keep swinging)</span>
     <span>SHIFT</span><span>dash</span>
+    <span>1–5</span><span>skills (tap icons on touch)</span>
     <span>E</span><span>open chests &amp; secret doors</span>
     <span>RIFT</span><span>step into the cyan light to descend</span>
   </div>
@@ -1114,11 +1139,13 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   dx:0,dz:0,
   baseDmg:22,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,thorns:0,
   invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
-  burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false};
+  burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
+  skillOrder:['firanova','frostnova','mend','whirl','chain'],skillCd:{}};
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,
     thorns:0,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
+  player.skillOrder=['firanova','frostnova','mend','whirl','chain'];player.skillCd={};
   for(const k in owned)delete owned[k];
 }
 
@@ -1353,6 +1380,8 @@ let mouseDown=false,wantPause=false;
 addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(e.code==='ShiftLeft'||e.code==='ShiftRight')tryDash();
+  const dsk=/^(?:Digit|Numpad)([1-5])$/.exec(e.code);
+  if(dsk)useSkill(+dsk[1]-1);
   if(e.code==='KeyE')tryOpenChest();
   if(mode==='dead'&&(e.code==='KeyR'||e.code==='Enter'))startGame();
 });
@@ -1439,14 +1468,88 @@ function renderPlayerCard(){
       '<div class="pu-desc">'+dico(p.desc)+'</div></div></div>';
   }
   if(!puHtml)puHtml='<div class="sw-empty">NO POWER-UPS YET —<br>OPEN CHESTS TO DRAFT THEM</div>';
+  let skHtml='';
+  for(let i=0;i<5;i++){
+    const s=SKILLS[player.skillOrder[i]];if(!s)continue;
+    skHtml+='<div class="skchip" data-slot="'+i+'">'+
+      '<span class="skk">'+(i+1)+'</span>'+
+      '<span class="skg" style="color:'+s.col+'">'+s.glyph+'</span>'+
+      '<span class="skname">'+s.name+'</span></div>';
+  }
+  const skillsHtml='<div class="skwrap">'+
+    '<div class="pc-head">SKILLS</div>'+
+    '<div class="skrow">'+
+      '<div class="skchip locked" title="Permanent — key is fixed">'+
+        '<span class="skk">SHIFT</span><span class="skg" style="color:#7cd4ff">\u00bb</span>'+
+        '<span class="skname" style="color:#9adcff">DASH \u00b7 LOCKED</span></div>'+skHtml+
+    '</div>'+
+    '<div class="skhint">DRAG A SKILL ONTO ANOTHER SLOT TO SWAP THEM \u00b7 KEYS 1\u20135 / TAP ON TOUCH</div>'+
+  '</div>';
   const html='<div class="pc">'+
     '<div class="pc-col"><div class="pc-head">THE DELVER</div>'+
       rows.map(r=>'<div class="pc-row"><span>'+r[0]+'</span>'+r[1]+'</div>').join('')+
       (tags.length?'<div class="pc-tags">'+tags.join(' \u00b7 ')+'</div>':'')+
     '</div>'+
     '<div class="pc-col"><div class="pc-head">POWER-UPS \u00b7 '+puCount+'</div>'+puHtml+'</div>'+
-  '</div>';
+  '</div>'+skillsHtml;
   $('pcWrap').innerHTML=html;
+  initSkillDnD();
+}
+/* --- drag-n-drop: swap skill slots 1–5 in the pause menu (mouse + touch) --- */
+let skDnD=null;
+function initSkillDnD(){
+  const wrap=$('pcWrap').querySelector('.skwrap');
+  if(!wrap)return;
+  // never let interactions inside the skills block bubble up to pauseOv (would resume the game)
+  wrap.addEventListener('click',e=>e.stopPropagation());
+  wrap.querySelectorAll('.skchip[data-slot]').forEach(el=>{
+    el.addEventListener('click',e=>e.stopPropagation());
+    el.addEventListener('pointerdown',e=>skDragStart(e,el));
+  });
+}
+function skDragStart(e,el){
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();e.stopPropagation();
+  const ghost=el.cloneNode(true);
+  ghost.id='skGhost';
+  document.body.appendChild(ghost);
+  skDnD={from:+el.dataset.slot,ghost,over:null};
+  skMoveGhost(e);
+  addEventListener('pointermove',skDragMove);
+  addEventListener('pointerup',skDragEnd);
+  addEventListener('pointercancel',skDragEnd);
+}
+function skMoveGhost(e){
+  skDnD.ghost.style.left=e.clientX+'px';
+  skDnD.ghost.style.top=e.clientY+'px';
+}
+function skDragMove(e){
+  if(!skDnD)return;
+  e.preventDefault();
+  skMoveGhost(e);
+  const t=document.elementFromPoint(e.clientX,e.clientY);
+  const chip=t&&t.closest?t.closest('.skchip[data-slot]'):null;
+  if(skDnD.over&&skDnD.over!==chip)skDnD.over.classList.remove('drophl');
+  skDnD.over=(chip&&+chip.dataset.slot!==skDnD.from)?chip:null;
+  if(skDnD.over)skDnD.over.classList.add('drophl');
+}
+function skDragEnd(){
+  if(!skDnD)return;
+  removeEventListener('pointermove',skDragMove);
+  removeEventListener('pointerup',skDragEnd);
+  removeEventListener('pointercancel',skDragEnd);
+  const over=skDnD.over,from=skDnD.from;
+  skDnD.ghost.remove();skDnD=null;
+  if(over){
+    const to=+over.dataset.slot;
+    if(to!==from&&to!==undefined){
+      const o=player.skillOrder;
+      const tmp=o[from];o[from]=o[to];o[to]=tmp;
+      refreshSkillbar();
+      renderPlayerCard();
+      sfx('pickup');
+    }
+  }
 }
 function showEnemyStats(){
   const fl=floorNum,hpM=1+0.07*(fl-1),dmgM=1+0.05*(fl-1);
@@ -1635,6 +1738,150 @@ function playerAttack(){
     setTimeout(()=>$('xh').classList.remove('hit'),90);
   }
 }
+/* ============================== SKILLS ============================ */
+// 6 skills total: DASH is permanent (SHIFT, never rebindable) + 5 slots on keys 1–5.
+// Slot order is player.skillOrder (swappable via drag-n-drop in the pause menu);
+// cooldowns are keyed by skill id, so they follow a skill when its slot changes.
+const SKILLS={
+  firanova:{name:'FIRE NOVA',glyph:'✹',col:'#ff9a4a',cd:9,
+    desc:'Burst of flame around you — damage + burn',
+    cast(){
+      const R=3.6,d=(26+player.level*2)*player.dmgMul;
+      sparkBurst(player.x,0.7,player.z,26,[1,0.55,0.15],5,1.2);
+      let any=false;
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
+        if(dd>R)continue;any=true;
+        damageEnemy(e,d*(1-0.35*dd/R),false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        if(e.state!=='dead')e.burnT=3;
+      }
+      if(any){hitstop=0.05;shake=Math.min(shake+0.35,1);}
+      sfx('cast');
+    }},
+  frostnova:{name:'FROST NOVA',glyph:'❆',col:'#7cd4ff',cd:12,
+    desc:'Chill everything nearby — heavy slow + light damage',
+    cast(){
+      const R=4.4,d=(14+player.level)*player.dmgMul;
+      sparkBurst(player.x,0.7,player.z,30,[0.5,0.85,1],4,0.6);
+      let any=false;
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
+        if(dd>R)continue;any=true;
+        damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        if(e.state!=='dead')e.slowT=4;
+      }
+      if(any)shake=Math.min(shake+0.25,1);
+      sfx('cast');
+    }},
+  mend:{name:'MEND',glyph:'✚',col:'#6dff8f',cd:18,
+    desc:'Restore 25% of max HP',
+    cast(){
+      const h=Math.round(player.maxhp*0.25);
+      player.hp=Math.min(player.maxhp,player.hp+h);
+      for(let i=0;i<16;i++)
+        addP(player.x+(rng()-0.5)*0.6,0.2+rng()*1.2,player.z+(rng()-0.5)*0.6,
+          0,0.6+rng()*0.9,0,0.6,0.07,0.35,1,0.5,0.9,0.5,false);
+      spawnDmgScreen('+'+h,'heal');
+      sfx('gem');
+    }},
+  whirl:{name:'WHIRLWIND',glyph:'↻',col:'#e8c66a',cd:8,
+    desc:'360° strike — 1.8× melee damage all around',
+    cast(){
+      const R=2.6;let any=false;
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
+        if(dd>R)continue;any=true;
+        const dmg=(player.baseDmg+Math.floor(rng()*9))*1.8*player.dmgMul;
+        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+      }
+      for(let i=0;i<18;i++){
+        const a=rng()*Math.PI*2;
+        addP(player.x+Math.cos(a)*0.6,0.4+rng()*0.8,player.z+Math.sin(a)*0.6,
+          Math.cos(a)*3,0.4,Math.sin(a)*3,0.35,0.06,0.9,0.78,0.4,0.8,false);
+      }
+      if(any){hitstop=0.05;shake=Math.min(shake+0.4,1);}
+      sfx('swing');
+    }},
+  chain:{name:'CHAIN LIGHTNING',glyph:'ϟ',col:'#c06aff',cd:11,
+    desc:'Arc between up to 4 enemies (needs a target)',
+    cast(){
+      let cur=null,best=10;
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const d=Math.hypot(e.x-player.x,e.z-player.z);
+        if(d<best){best=d;cur=e;}
+      }
+      if(!cur)return false; // no target — don't burn the cooldown
+      const hit=new Set();let dmg=(20+player.level*2)*player.dmgMul;
+      for(let k=0;k<4&&cur;k++){
+        hit.add(cur);
+        damageEnemy(cur,dmg,false,0,0);
+        sparkBurst(cur.x,cur.h*0.6,cur.z,10,[0.7,0.45,1],3,0.4);
+        let nx=null,nd=5;
+        for(const e of enemies){
+          if(e.state==='dead'||hit.has(e))continue;
+          const d=Math.hypot(e.x-cur.x,e.z-cur.z);
+          if(d<nd){nd=d;nx=e;}
+        }
+        cur=nx;dmg*=0.75;
+      }
+      sfx('cast');sfx('hit');shake=Math.min(shake+0.25,1);
+    }}
+};
+function useSkill(slot){
+  if(mode!=='play'||paused||wantPause||chestOpen||transition)return;
+  const id=player.skillOrder[slot];if(!id)return;
+  const s=SKILLS[id];if(!s)return;
+  if((player.skillCd[id]||0)>0)return;
+  if(s.cast()===false)return;
+  player.skillCd[id]=s.cd;
+  updateSkillbar();
+}
+/* --- HUD skill bar: locked dash cell + 5 slot cells --- */
+let skCells=[];
+function buildSkillBar(){
+  const bar=$('skillbar');bar.innerHTML='';skCells=[];
+  const dash=document.createElement('div');
+  dash.className='skl dash';dash.id='sklDash';
+  dash.innerHTML='<div class="skg" style="color:#7cd4ff">»</div><div class="skn">SHIFT</div><div class="skcd" id="sklDashCd"></div>';
+  dash.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();tryDash();},{passive:false});
+  bar.appendChild(dash);
+  for(let i=0;i<5;i++){
+    const c=document.createElement('div');
+    c.className='skl';
+    c.innerHTML='<div class="skg"></div><div class="skn">'+(i+1)+'</div><div class="skcd"></div>';
+    ((slot)=>{c.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();useSkill(slot);},{passive:false});})(i);
+    bar.appendChild(c);
+    skCells.push({el:c,g:c.querySelector('.skg'),cd:c.querySelector('.skcd')});
+  }
+  refreshSkillbar();updateSkillbar();
+}
+function refreshSkillbar(){
+  for(let i=0;i<5;i++){
+    const s=SKILLS[player.skillOrder[i]];if(!s)continue;
+    skCells[i].g.textContent=s.glyph;
+    skCells[i].g.style.color=s.col;
+    skCells[i].el.title=s.name+' — '+(i+1)+' · CD '+s.cd+'s';
+  }
+}
+function updateSkillbar(){
+  const dEl=$('sklDashCd');
+  if(dEl){
+    const p=clamp(player.dashCd/(4.0*player.dashCdMul),0,1);
+    dEl.style.height=(p*100)+'%';
+    $('sklDash').classList.toggle('ready',p<=0);
+  }
+  for(let i=0;i<5;i++){
+    const id=player.skillOrder[i],s=SKILLS[id];if(!s)continue;
+    const cd=player.skillCd[id]||0;
+    skCells[i].cd.style.height=clamp(cd/s.cd,0,1)*100+'%';
+    skCells[i].el.classList.toggle('ready',cd<=0);
+  }
+}
+buildSkillBar();
 function gainXp(n){
   if(n<=0)return;
   player.xp+=n;
@@ -1720,6 +1967,7 @@ function updatePlayer(dt){
   player.swingT+=dt;
   player.dashCd=Math.max(0,player.dashCd-dt);
   player.dashT=Math.max(0,player.dashT-dt);
+  for(const k in player.skillCd)player.skillCd[k]=Math.max(0,player.skillCd[k]-dt);
   player.invuln=Math.max(0,player.invuln-dt);
   // move
   let mx=0,mz=0;
@@ -2481,6 +2729,7 @@ function updateHUD(){
   $('hScore').textContent=score;
   $('xpbar').style.width=Math.min(100,player.xp/xpNeed(player.level)*100)+'%';
   $('xptext').textContent='LV '+player.level+' \u2014 '+Math.floor(player.xp)+' / '+xpNeed(player.level);
+  updateSkillbar();
   if(player.hp<30&&player.hp>0)vigEl.classList.add('low');
   else vigEl.classList.remove('low');
 }

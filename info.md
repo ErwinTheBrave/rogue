@@ -81,6 +81,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- `538c837` skill glyphs bigger at a shared ~60%-of-slot proportion: pause tiles 34->38px/64px slot (+12%), HUD skillbar 19->24px/40px cell (+26%)
 - `13fe285` pause-menu skill tiles: skill glyph 24px->34px (+6px top nudge to clear the key badge, stronger glow)
 - `c189c6f` pause-menu skill tiles: hover highlight in skill color (per-chip `--sc` CSS var) — border glow, lighter bg, 2px lift (.12s transitions); locked dash glows cyan, no lift
 - tooltip stacking fix: hovered slot gets `z-index:30` (transform creates a stacking context, so the tooltip was painted under later-DOM sibling slots, e.g. amulet over the rhand tooltip); native `title` attrs removed from slots

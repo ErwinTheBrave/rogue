@@ -150,11 +150,15 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 /* Equipment paper-doll card (middle column of the pause card) */
 .eqdoll{position:relative;width:100%;aspect-ratio:1/1.5;margin-top:calc(6px*var(--us))}
 .eqfig{position:absolute;inset:0;width:100%;height:100%;opacity:.4;pointer-events:none}
-.eqslot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:calc(2px*var(--us));min-width:calc(56px*var(--us));max-width:calc(84px*var(--us));background:rgba(10,14,24,.92);border:1px solid #2c425e;border-radius:6px;padding:calc(4px*var(--us)) calc(5px*var(--us))}
+.eqslot{position:absolute;transform:translate(-50%,-50%);width:calc(52px*var(--us));aspect-ratio:1/1;background:rgba(10,14,24,.92);border:1px solid #2c425e;border-radius:6px;overflow:visible}
 .eqslot.empty{border-color:#232838}
-.eqslot .eqk{font-size:calc(8px*var(--us));letter-spacing:1.5px;color:#e8c66a;opacity:.8;white-space:nowrap}
-.eqslot .eqn{font-size:calc(10px*var(--us));letter-spacing:.5px;color:#aeb6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.eqslot .eqn.none{color:#4a5065}
+.eqslot .eqico{width:100%;height:100%;image-rendering:pixelated;display:block;border-radius:5px}
+.eqslot:hover{border-color:#e8c66a}
+.eqslot .eqtip{display:none;position:absolute;bottom:calc(100% + 5px*var(--us));left:50%;transform:translateX(-50%);width:max-content;min-width:calc(118px*var(--us));max-width:calc(200px*var(--us));background:rgba(8,10,18,.97);border:1px solid rgba(232,198,106,.45);border-radius:6px;padding:calc(7px*var(--us)) calc(10px*var(--us));text-align:left;z-index:10;pointer-events:none}
+.eqslot:hover .eqtip{display:block}
+.eqt-name{font-size:calc(12px*var(--us));letter-spacing:1px;white-space:nowrap}
+.eqt-rar{font-size:calc(9px*var(--us));letter-spacing:2px;opacity:.85;margin:calc(1px*var(--us)) 0 calc(4px*var(--us))}
+.eqt-row{font-size:calc(10.5px*var(--us));color:#aeb6c8;letter-spacing:1px;line-height:1.55;white-space:nowrap}
 #skGhost{position:fixed;z-index:60;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);margin:0}
 </style>
 </head>
@@ -1173,6 +1177,40 @@ const ITEMS={
 let inventory={};   // slot -> item id | null
 function resetInventory(){inventory={helmet:null,armor:null,gloves:null,boots:null,lhand:null,rhand:'oldsword',ring:null,amulet:null};}
 function rarCol(r){const e=RARITIES.find(q=>q[0]===r);return e?e[1]:'#a8a8b2';}
+/* ---- item icons: procedural 64px pixel art, cached as data URLs ---- */
+const ITEM_ICON={};
+function itemIcon(id){
+  if(ITEM_ICON[id])return ITEM_ICON[id];
+  const cv=document.createElement('canvas');cv.width=cv.height=64;
+  const c=cv.getContext('2d');
+  const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+  const P=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill();};
+  switch(id){
+    case 'oldsword':{ // worn sword: dull gray blade, chipped edge, battered guard
+      P([32,5,37,13,37,38,27,38,27,13],'#8f96a2');       // blade
+      R(30,9,2,27,'#b8bfca');                            // faded highlight
+      R(27,20,2,3,'#14161f');R(35,28,2,2,'#14161f');     // chips
+      R(27,33,2,2,'#14161f');R(34,17,2,2,'#14161f');
+      R(21,38,22,5,'#77683f');                           // tarnished guard
+      R(24,38,3,2,'#4c422a');R(38,41,3,2,'#4c422a');     // guard wear
+      R(29,43,6,12,'#4a3320');                           // worn leather grip
+      R(29,46,6,1,'#33231a');R(29,50,6,1,'#33231a');
+      R(28,55,8,4,'#77683f');C_(c,32,59,2,'#4c422a');    // pommel
+      break;}
+    default:{ // placeholder for items without a dedicated sprite
+      P([32,10,54,32,32,54,10,32],'#3a4152');C_(c,32,29,5,'#14161f');R(29,37,6,10,'#14161f');break;}
+  }
+  return ITEM_ICON[id]=cv.toDataURL();
+}
+function C_(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.29);c.fill();}
+/* tooltip HTML for an equipped item: name, rarity, stats */
+function itemTipHTML(it){
+  let h='<div class="eqtip"><div class="eqt-name" style="color:'+rarCol(it.rarity)+'">'+it.name+'</div>'+
+    '<div class="eqt-rar" style="color:'+rarCol(it.rarity)+'">'+it.rarity.toUpperCase()+'</div>';
+  if(it.dmg)h+='<div class="eqt-row">DMG '+it.dmg[0]+'\u2013'+it.dmg[1]+'</div>';
+  if(it.atkSpd)h+='<div class="eqt-row">ATK SPD '+it.atkSpd.toFixed(2)+'</div>';
+  return h+'</div>';
+}
 function equippedWeapon(){return inventory.rhand?ITEMS[inventory.rhand]:null;}
 function recalcEquipment(){
   const w=equippedWeapon();
@@ -1481,9 +1519,7 @@ function renderEquipmentDoll(){
     const it=inventory[s]?ITEMS[inventory[s]]:null;
     const p=EQ_POS[s];
     slots+='<div class="eqslot'+(it?'':' empty')+'" style="left:'+p[0]+'%;top:'+p[1]+'%" title="'+s.toUpperCase()+'">'+
-      '<span class="eqk">'+s.toUpperCase()+'</span>'+
-      (it?'<span class="eqn" style="color:'+rarCol(it.rarity)+'" title="'+it.name+'">'+it.name+'</span>':
-           '<span class="eqn none">EMPTY</span>')+
+      (it?'<img class="eqico" src="'+itemIcon(inventory[s])+'" alt="'+s.toUpperCase()+'">'+itemTipHTML(it):'')+
     '</div>';
   }
   return '<div class="pc-col eqcol"><div class="pc-head">EQUIPMENT</div>'+

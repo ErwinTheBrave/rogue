@@ -133,7 +133,10 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .skchip .skk{position:absolute;top:calc(3px*var(--us));left:calc(4px*var(--us));min-width:calc(13px*var(--us));text-align:center;border:1px solid rgba(232,198,106,.5);border-radius:3px;color:#e8c66a;font-size:calc(9px*var(--us));padding:0 calc(3px*var(--us));letter-spacing:0}
 .skchip .skg{font-size:calc(24px*var(--us));line-height:1;text-shadow:0 0 6px #000}
 .skchip .skname{display:none}
+.skchip{transition:border-color .12s,box-shadow .12s,background .12s,transform .12s}
+.skchip:hover{border-color:var(--sc,#5a86b8);box-shadow:0 0 calc(12px*var(--us)) color-mix(in srgb,var(--sc,#5a86b8) 45%,transparent);background:rgba(22,30,48,.95);transform:translateY(calc(-2px*var(--us)))}
 .skchip.locked{cursor:default;border-color:rgba(124,212,255,.5)}
+.skchip.locked:hover{transform:none}
 .skchip.locked .skk{color:#9adcff;border-color:rgba(124,212,255,.5);left:50%;transform:translateX(-50%);white-space:nowrap}
 .skchip.drophl{border-color:#e8c66a;box-shadow:0 0 10px rgba(232,198,106,.4)}
 /* hover tooltip on pause-menu skill tiles */
@@ -1566,7 +1569,7 @@ function renderPlayerCard(){
   let skHtml='';
   for(let i=0;i<5;i++){
     const s=SKILLS[player.skillOrder[i]];if(!s)continue;
-    skHtml+='<div class="skchip" data-slot="'+i+'">'+
+    skHtml+='<div class="skchip" data-slot="'+i+'" style="--sc:'+s.col+'">'+
       '<span class="skk">'+(i+1)+'</span>'+
       '<span class="skg" style="color:'+s.col+'">'+s.glyph+'</span>'+
       '<span class="skname">'+s.name+'</span>'+
@@ -1577,7 +1580,7 @@ function renderPlayerCard(){
   const skillsHtml='<div class="skwrap">'+
     '<div class="pc-head">SKILLS</div>'+
     '<div class="skrow">'+
-      '<div class="skchip locked">'+
+      '<div class="skchip locked" style="--sc:#7cd4ff">'+
         '<span class="skk">SHIFT</span><span class="skg" style="color:#7cd4ff">\u00bb</span>'+
         '<span class="skname" style="color:#9adcff">DASH \u00b7 LOCKED</span>'+
         '<div class="sktip"><div class="tk-name" style="color:#9adcff">DASH · LOCKED</div>'+

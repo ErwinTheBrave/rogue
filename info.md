@@ -26,6 +26,17 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - **Level up:** +10 max HP, +20 HP heal, +3% damage (`player.dmgMul`), gold toast + `levelup` sfx. XP bar above health bar; LV badge in topbar.
 - With these formulas: ~level 10 around floor 8–9, level 12 by floor 10 (regular kills only; mimics/secret golems add bonus).
 
+## Inventory / equipment system (current design)
+- **8 equip slots** (`INV_SLOTS`): `helmet, armor, gloves, boots, lhand, rhand, ring, amulet`. State = `inventory` (slot → item id | null); reset in `resetInventory()` (called from `resetPlayerStats()`).
+- **Item registry `ITEMS`**: `{name, slot, dmg:[min,max], atkSpd, rarity}` — currently ONLY one item:
+  | id | name | slot | dmg | atkSpd | rarity |
+  |---|---|---|---|---|---|
+  | `oldsword` | Old Sword | rhand | 22–30 | 1.5 | common |
+  Do NOT add other items until asked.
+- **Player always starts with Old Sword equipped** (`resetInventory` sets `rhand:'oldsword'`; `startGame` → `resetPlayerStats` re-equips it every run).
+- **Stats flow through equipment:** `recalcEquipment()` sets `player.baseDmg` (weapon dmg min), `player.dmgAdd` (dmg max−min, replaces the old hardcoded `+8`), `player.baseAtkSpd` (weapon atkSpd, replaces the removed `BASE_ATK_CD` const). Damage rolls use `baseDmg + floor(rng()*(dmgAdd+1))`; attack cd = `(1/baseAtkSpd)*atkSpdMul`; HUD/pause displays show base values from these fields (e.g. `ATK SPD 1.50 (1.50)`).
+- **UI:** pause menu gained an **EQUIPMENT** block (`.invwrap`/`.invrow`/`.invchip`, styled like the SKILLS block) below SKILLS: 8 chips with slot name + item name colored by `RARITIES` color (`rarCol(id)`), or dim `EMPTY`.
+
 ## Skills system (current design)
 - **6 skills total:** DASH is permanent with a fixed unchangeable key **SHIFT** (existing `tryDash`); 5 slots bound to keyboard **1–5** (`Digit1–5` + `Numpad1–5` → `useSkill(slot)`) and **direct tap on the HUD icons** on touch devices (`body.touch .skl{pointer-events:auto}`, touchstart → `useSkill`/`tryDash`; the old `#tDash` round button still works).
 - **Registry `SKILLS`** (id → {name, glyph, col, cd, desc, cast()}); data-driven — add new skills there and extend `player.skillOrder`. Player owns all 5 from the start:
@@ -70,6 +81,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- (pending) inventory system: 8 equip slots + ITEMS registry; Old Sword (rhand, 22–30, 1.5 aps, common) always equipped at start; baseDmg/dmgAdd/baseAtkSpd derived from gear; EQUIPMENT block on pause card
 - `cd97190` health+xp bar width scales with viewport: `clamp(260px,32vw,620px)` rendered px (`/var(--us)` cancels UI scale); 260px min for vertical screens
 - `efcc76d` old dash CD bar removed (#dashwrap/#dashbar CSS+HTML+updateHUD line); dash CD shown only in skillbar SHIFT cell; skillbar bottom 76px→66px
 - `d09d92c` skills system: dash permanent on SHIFT + 5 slots on keys 1–5/tap; HUD skill bar above health bar (cooldown overlays); pause SKILLS block below stats with drag-n-drop slot swap; title controls row

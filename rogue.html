@@ -137,6 +137,13 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .skchip.locked .skk{color:#9adcff;border-color:rgba(124,212,255,.5)}
 .skchip.drophl{border-color:#e8c66a;box-shadow:0 0 10px rgba(232,198,106,.4)}
 .skhint{text-align:center;color:#767e94;font-size:calc(10px*var(--us));letter-spacing:1px;margin-top:calc(8px*var(--us))}
+.invwrap{width:min(calc(700px*var(--us)),94vw);margin:calc(12px*var(--us)) auto 0;background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(12px*var(--us)) calc(16px*var(--us))}
+.invrow{display:flex;gap:calc(8px*var(--us));flex-wrap:wrap;justify-content:center}
+.invchip{display:flex;flex-direction:column;align-items:center;gap:calc(3px*var(--us));min-width:calc(72px*var(--us));background:rgba(10,14,24,.85);border:1px solid #2c425e;border-radius:6px;padding:calc(6px*var(--us)) calc(8px*var(--us))}
+.invchip.empty{border-color:#232838}
+.invchip .invslot{font-size:calc(9px*var(--us));letter-spacing:2px;color:#e8c66a;opacity:.8}
+.invchip .invname{font-size:calc(11px*var(--us));letter-spacing:1px;color:#aeb6c8;white-space:nowrap}
+.invchip .invname.none{color:#4a5065}
 #skGhost{position:fixed;z-index:60;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);margin:0}
 </style>
 </head>
@@ -1129,21 +1136,38 @@ let hitstop=0,shake=0,fovKick=0,tGlobal=0;
 let transition=null;        // {t,phase}
 let fieldTimer=0;
 
-const BASE_ATK_CD=1/1.5;   // base attack interval s (base 1.5 attacks/sec)
 const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   level:1,xp:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
-  baseDmg:22,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,thorns:0,
+  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,thorns:0,
   invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
   skillOrder:['firanova','frostnova','mend','whirl','chain'],skillCd:{}};
 function resetPlayerStats(){
-  Object.assign(player,{baseDmg:22,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,
+  Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,
     thorns:0,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=['firanova','frostnova','mend','whirl','chain'];player.skillCd={};
   for(const k in owned)delete owned[k];
+  resetInventory();recalcEquipment();
+}
+
+/* --------------------- items & inventory ----------------------- */
+const INV_SLOTS=['helmet','armor','gloves','boots','lhand','rhand','ring','amulet'];
+// item: {name, slot, dmg:[min,max], atkSpd, rarity}
+const ITEMS={
+  oldsword:{name:'Old Sword',slot:'rhand',dmg:[22,30],atkSpd:1.5,rarity:'common'}
+};
+let inventory={};   // slot -> item id | null
+function resetInventory(){inventory={helmet:null,armor:null,gloves:null,boots:null,lhand:null,rhand:'oldsword',ring:null,amulet:null};}
+function rarCol(r){const e=RARITIES.find(q=>q[0]===r);return e?e[1]:'#a8a8b2';}
+function equippedWeapon(){return inventory.rhand?ITEMS[inventory.rhand]:null;}
+function recalcEquipment(){
+  const w=equippedWeapon();
+  player.baseDmg=w?w.dmg[0]:22;
+  player.dmgAdd=w?w.dmg[1]-w.dmg[0]:8;
+  player.baseAtkSpd=w?w.atkSpd:1.5;
 }
 
 /* --------------------- power-ups & rarities ---------------------- */
@@ -1434,11 +1458,11 @@ function renderPlayerCard(){
     ['LEVEL','<b>'+player.level+'</b>'],
     ['XP',Math.floor(player.xp)+' / '+xpNeed(player.level)],
     ['HP','<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
-    ['DMG','<span><b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')</span></span>'],
+    ['DMG','<span><b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span></span>'],
     ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
     ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
     ['SPD','<b>'+(3.0*player.speedMul).toFixed(2)+'</b>'],
-    ['ATK SPD','<span><b style="color:#4ade80">'+(1/(BASE_ATK_CD*player.atkSpdMul)).toFixed(2)+'</b><span style="margin-left:2px">('+(1/BASE_ATK_CD).toFixed(2)+')</span></span>'],
+    ['ATK SPD','<span><b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span></span>'],
     ['ATK SPD MULT','<b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'],
     ['DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>']
   ];
@@ -1482,13 +1506,26 @@ function renderPlayerCard(){
     '</div>'+
     '<div class="skhint">DRAG A SKILL ONTO ANOTHER SLOT TO SWAP THEM \u00b7 KEYS 1\u20135 / TAP ON TOUCH</div>'+
   '</div>';
+  let invHtml='';
+  for(const s of INV_SLOTS){
+    const it=inventory[s]?ITEMS[inventory[s]]:null;
+    invHtml+='<div class="invchip'+(it?'':' empty')+'">'+
+      '<span class="invslot">'+s.toUpperCase()+'</span>'+
+      (it?'<span class="invname" style="color:'+rarCol(it.rarity)+'">'+it.name+'</span>':
+           '<span class="invname none">EMPTY</span>')+
+    '</div>';
+  }
+  const invWrap='<div class="invwrap">'+
+    '<div class="pc-head">EQUIPMENT</div>'+
+    '<div class="invrow">'+invHtml+'</div>'+
+  '</div>';
   const html='<div class="pc">'+
     '<div class="pc-col"><div class="pc-head">THE DELVER</div>'+
       rows.map(r=>'<div class="pc-row"><span>'+r[0]+'</span>'+r[1]+'</div>').join('')+
       (tags.length?'<div class="pc-tags">'+tags.join(' \u00b7 ')+'</div>':'')+
     '</div>'+
     '<div class="pc-col"><div class="pc-head">POWER-UPS \u00b7 '+puCount+'</div>'+puHtml+'</div>'+
-  '</div>'+skillsHtml;
+  '</div>'+skillsHtml+invWrap;
   $('pcWrap').innerHTML=html;
   initSkillDnD();
 }
@@ -1702,7 +1739,7 @@ function tryDash(){
 }
 function playerAttack(){
   if(player.atkCd>0)return;
-  player.atkCd=BASE_ATK_CD*player.atkSpdMul;player.swingT=0;player.swingKind=(Math.random()*4)|0;sfx('swing');
+  player.atkCd=(1/player.baseAtkSpd)*player.atkSpdMul;player.swingT=0;player.swingKind=(Math.random()*4)|0;sfx('swing');
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
   let hitAny=false;
@@ -1715,7 +1752,7 @@ function playerAttack(){
     if(!player.omni&&dot<0.42&&d>0.7)continue;
     hitAny=true;
     const crit=rng()<0.10+player.critBonus;
-    let dmg=(player.baseDmg+Math.floor(rng()*9))*player.dmgMul*(rage?1.6:1);
+    let dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*player.dmgMul*(rage?1.6:1);
     if(crit)dmg*=2;
     damageEnemy(e,dmg,crit,dx/Math.max(d,0.001),dz/Math.max(d,0.001));
     if(player.slowOnHit&&e.state!=='dead')e.slowT=2;
@@ -1791,7 +1828,7 @@ const SKILLS={
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
-        const dmg=(player.baseDmg+Math.floor(rng()*9))*1.8*player.dmgMul;
+        const dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*1.8*player.dmgMul;
         damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
       }
       for(let i=0;i<18;i++){
@@ -2692,11 +2729,11 @@ function updateStats(){
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
   const dm=player.dmgMul*(rage?1.6:1);
   const IC=SI;
-  const l1=IC.dmg+'DMG <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')</span><br>'+
+  const l1=IC.dmg+'DMG <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span><br>'+
     IC.dmg+'DMG MULT <b>\u00d7'+dm.toFixed(2)+'</b><br>'+
     IC.crit+'CRIT <b>'+Math.round((0.10+player.critBonus)*100)+'%</b><br>'+
     IC.spd+'SPD <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
-    IC.as+'ATK SPD <b style="color:#4ade80">'+(1/(BASE_ATK_CD*player.atkSpdMul)).toFixed(2)+'</b><span style="margin-left:2px">('+(1/BASE_ATK_CD).toFixed(2)+')</span><br>'+
+    IC.as+'ATK SPD <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
     IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>';
   const tags=[];
   if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');

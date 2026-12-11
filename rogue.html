@@ -1250,26 +1250,221 @@ function resetInventory(){inventory={helmet:null,armor:null,gloves:null,boots:nu
 function rarCol(r){const e=RARITIES.find(q=>q[0]===r);return e?e[1]:'#a8a8b2';}
 /* ---- item icons: procedural 64px pixel art, cached as data URLs ---- */
 const ITEM_ICON={};
+const ITEM_ART={
+oldsword:(R,P,c)=>{ // worn sword: dull gray blade, chipped edge, battered guard
+  P([32,5,37,13,37,38,27,38,27,13],'#8f96a2');
+  R(30,9,2,27,'#b8bfca');
+  R(27,20,2,3,'#14161f');R(35,28,2,2,'#14161f');
+  R(27,33,2,2,'#14161f');R(34,17,2,2,'#14161f');
+  R(21,38,22,5,'#77683f');
+  R(24,38,3,2,'#4c422a');R(38,41,3,2,'#4c422a');
+  R(29,43,6,12,'#4a3320');
+  R(29,46,6,1,'#33231a');R(29,50,6,1,'#33231a');
+  R(28,55,8,4,'#77683f');C_(c,32,59,2,'#4c422a');
+},
+cleaver:(R,P,c)=>{ // broad butcher blade, chipped corner, stubby grip
+  R(22,4,24,26,'#7d838f');
+  R(24,6,4,22,'#9aa1ad');R(42,6,2,22,'#5a5f6a');
+  R(40,22,6,8,'#14161f');R(22,28,24,3,'#565d6d');
+  R(24,9,2,2,'#565d6d');R(28,16,2,2,'#565d6d'); // wear marks
+  R(26,31,12,5,'#8a6a3a');R(26,31,12,2,'#a5834c');
+  R(29,36,6,16,'#5d3f26');R(29,41,6,2,'#4a3320');R(29,46,6,2,'#4a3320');
+  R(27,52,10,4,'#3c2817');
+},
+ironblade:(R,P,c)=>{ // clean steel longsword, plain steel furniture
+  P([32,4,38,12,38,38,26,38,26,12],'#aab2bf');
+  R(29,8,3,28,'#d4dae4');R(36,12,2,26,'#7d838f');
+  R(20,38,24,5,'#6e7480');R(20,38,24,2,'#8f96a2');
+  R(29,43,6,12,'#3c2817');R(29,47,6,1,'#241a10');R(29,51,6,1,'#241a10');
+  C_(c,32,58,4,'#6e7480');C_(c,31,57,1.5,'#9aa1ad');
+},
+gloomfang:(R,P,c)=>{ // curved void-forged fang, purple glow
+  C_(c,33,21,20,'rgba(138,92,255,.16)');
+  P([28,4,40,10,46,24,40,38,26,38,34,24,32,10],'#2b2440');
+  P([28,5,32,10,34,24,28,36,25,36,27,22],'#4a3d6e');
+  P([40,10,46,24,40,38,37,37,42,24,37,11],'#8a5cff');
+  R(20,38,24,6,'#1d1a2e');R(20,38,24,2,'#2b2440');
+  R(29,44,6,14,'#2b2440');R(29,48,6,2,'#1d1a2e');
+  C_(c,32,59,3,'#8a5cff');C_(c,32,59,1.4,'#e6d6ff');
+},
+dawnbreaker:(R,P,c)=>{ // radiant golden blade, winged guard, sun pommel
+  C_(c,32,20,22,'rgba(255,217,74,.15)');
+  P([32,3,39,11,39,38,25,38,25,11],'#ffd94a');
+  R(28,7,3,29,'#fff3c2');R(36,11,2,27,'#e8a020');
+  R(16,38,32,6,'#e8a020');R(16,38,32,2,'#ffd94a');
+  P([16,41,9,33,18,36],'#e8a020');P([48,41,55,33,46,36],'#e8a020');
+  C_(c,32,41,4,'#ff7a1a');C_(c,32,41,2,'#ffd94a');
+  R(29,44,6,11,'#7a4a1a');R(29,48,6,1,'#5a3512');
+  C_(c,32,58,5,'#ffd94a');C_(c,32,58,2,'#fff3c2');
+},
+buckler:(R,P,c)=>{ // small round wooden shield, iron boss
+  C_(c,32,32,26,'#3c2817');C_(c,32,32,21,'#8a6a3a');
+  R(13,26,38,3,'#75552f');R(13,37,38,3,'#75552f');
+  C_(c,32,12,2.5,'#565d6d');C_(c,32,52,2.5,'#565d6d');
+  C_(c,12,32,2.5,'#565d6d');C_(c,52,32,2.5,'#565d6d');
+  C_(c,32,32,9,'#7d838f');C_(c,32,32,5,'#c9d1dc');C_(c,30,30,2,'#eef2f7');
+},
+spikes:(R,P,c)=>{ // steel kite shield bristling with spikes
+  P([13,15,4,3,17,9],'#c9d1dc');P([51,15,60,3,47,9],'#c9d1dc');
+  P([9,30,0,29,9,38],'#c9d1dc');P([55,30,64,29,55,38],'#c9d1dc');
+  P([32,61,26,64,38,64],'#c9d1dc');
+  P([32,3,53,13,53,36,32,59,11,36,11,13],'#5a5f6a');
+  P([32,7,49,16,49,34,32,53],'#8b94a3');P([32,7,15,16,15,34,32,53],'#9aa1ad');
+  P([32,7,49,16,49,23,32,29],'#c9d1dc');
+  R(30,11,4,42,'#4c525c');
+},
+emberwall:(R,P,c)=>{ // iron tower shield burning with an ember flame
+  R(10,4,44,56,'#1d1a2e');R(14,8,36,48,'#3c4250');
+  R(14,8,36,4,'#565d6d');R(14,52,36,4,'#2a2f3a');
+  P([32,17,45,38,32,50,19,38],'#ff7a1a');
+  P([32,26,39,38,32,46,25,38],'#ffd94a');C_(c,32,38,4,'#fff3c2');
+  R(19,14,3,3,'#ff7a1a');R(44,45,3,3,'#ff7a1a');R(43,15,2,2,'#ffd94a');
+  C_(c,16,10,1.5,'#565d6d');C_(c,48,10,1.5,'#565d6d');
+  C_(c,16,54,1.5,'#565d6d');C_(c,48,54,1.5,'#565d6d');
+},
+leathcap:(R,P,c)=>{ // worn leather cap with wide brim
+  C_(c,32,26,20,'#5d3a17');C_(c,32,26,17,'#8a5c2e');
+  C_(c,27,21,9,'#a06c38');
+  R(31,10,3,17,'#5d3a17');
+  R(9,40,46,8,'#75491f');R(9,45,46,4,'#4c2f12');
+},
+ironhelm:(R,P,c)=>{ // steel helm: brow band, eye slits, nose guard
+  C_(c,32,26,21,'#4c525c');C_(c,32,25,18,'#7d838f');
+  C_(c,27,19,9,'#9aa1ad');
+  R(12,26,40,6,'#5a5f6a');
+  R(18,33,10,6,'#14161f');R(36,33,10,6,'#14161f');
+  R(29,33,6,20,'#7d838f');R(29,50,6,3,'#5a5f6a');
+  R(13,44,8,11,'#5a5f6a');R(43,44,8,11,'#5a5f6a');
+},
+thorncrown:(R,P,c)=>{ // golden circlet wreathed in sharp thorns
+  P([14,38,20,17,26,38],'#b8860b');P([38,38,44,17,50,38],'#b8860b');
+  P([26,38,32,11,38,38],'#ffd94a');
+  R(10,38,44,12,'#ffd94a');R(10,47,44,4,'#b8860b');
+  C_(c,32,44,5,'#c22a3a');C_(c,30,42,2,'#ff8a96');
+  C_(c,16,44,2,'#8a6a1a');C_(c,48,44,2,'#8a6a1a');
+},
+jerkin:(R,P,c)=>{ // padded canvas vest, stitched rows, belt
+  R(18,6,10,10,'#8a6f45');R(36,6,10,10,'#8a6f45');
+  R(16,14,32,46,'#a8895a');R(16,14,32,3,'#c2a678');
+  R(27,14,10,7,'#75603c');
+  R(16,26,32,2,'#8a6f45');R(16,36,32,2,'#8a6f45');R(16,46,32,2,'#8a6f45');
+  R(16,50,32,10,'#6b5433');R(29,50,6,10,'#c9a24a');R(30,52,4,6,'#6b5433');
+},
+chain:(R,P,c)=>{ // chainshirt: interlocking steel rings
+  R(18,6,10,10,'#5a5f6a');R(36,6,10,10,'#5a5f6a');
+  R(16,14,32,48,'#6e7480');
+  for(let ry=0;ry<8;ry++)for(let rx=0;rx<6;rx++)
+    C_(c,21+rx*5+(ry%2?2.5:0),19+ry*4.5,1.8,'#9aa1ad');
+  R(27,14,10,6,'#3c4250');R(16,58,32,4,'#4c525c');
+},
+wyrmscale:(R,P,c)=>{ // overlapping wyrm scales, amethyst clasp
+  R(18,6,10,10,'#274a32');R(36,6,10,10,'#274a32');
+  R(16,14,32,48,'#2e5a3c');
+  for(let ry=0;ry<6;ry++)for(let rx=0;rx<7;rx++)
+    C_(c,20+rx*4.6+(ry%2?2.3:0),20+ry*6,4.2,ry%2?'#3f7a4c':'#356b46');
+  for(let ry=0;ry<6;ry++)for(let rx=0;rx<7;rx++)
+    C_(c,19+rx*4.6+(ry%2?2.3:0),18+ry*6,2,'#57a06b');
+  R(27,14,10,6,'#1d3a27');
+  C_(c,32,38,5,'#c06aff');C_(c,30,36,2,'#e6c2ff');
+},
+glovelets:(R,P,c)=>{ // leather working gloves with stubby fingers
+  R(20,14,24,20,'#8a5c2e');R(20,14,24,3,'#a06c38');
+  R(24,15,2,11,'#5d3a17');R(30,15,2,11,'#5d3a17');R(36,15,2,11,'#5d3a17');
+  R(14,22,7,10,'#75491f');
+  R(18,34,28,13,'#75491f');R(18,34,28,3,'#8a5c2e');
+  R(29,38,6,6,'#5d3a17');
+  R(18,47,28,5,'#4c2f12');
+},
+shadowfist:(R,P,c)=>{ // fist wrapped in glowing violet bands
+  C_(c,32,30,24,'rgba(138,92,255,.15)');
+  R(20,16,24,18,'#2b2440');R(20,16,24,2,'#4a3d6e');
+  R(20,20,24,3,'#8a5cff');R(20,27,24,3,'#6a4fd0');
+  R(17,34,30,16,'#241f36');R(17,38,30,3,'#8a5cff');R(17,47,30,3,'#4a3d6e');
+  C_(c,49,13,3,'#c9a6ff');C_(c,15,45,2.5,'#8a5cff');C_(c,50,30,2,'#8a5cff');
+},
+forcegaunt:(R,P,c)=>{ // heavy steel gauntlet, gold trim, force gem
+  R(19,14,26,20,'#9aa1ad');R(19,14,26,3,'#c9d1dc');
+  R(23,15,2,11,'#5a5f6a');R(29,15,2,11,'#5a5f6a');R(35,15,2,11,'#5a5f6a');R(41,15,2,11,'#5a5f6a');
+  R(13,22,7,11,'#7d838f');
+  R(17,34,30,14,'#7d838f');
+  R(17,34,30,3,'#ffd94a');R(17,45,30,3,'#e8a020');
+  P([32,18,37,24,32,29,27,24],'#4a9eff');P([32,20,35,24,32,27],'#9fd0ff');
+  P([9,8,13,14,10,15],'#4a9eff');P([55,8,51,14,54,15],'#4a9eff');
+},
+wornboots:(R,P,c)=>{ // cracked brown boots with a patch
+  R(20,8,16,30,'#75552f');R(20,8,16,3,'#8a6a3a');
+  R(16,36,32,14,'#5d3f26');R(16,36,32,3,'#75552f');
+  R(16,48,32,5,'#3c2817');
+  R(24,16,7,7,'#8a6a3a');R(24,16,7,2,'#a5834c');
+  R(18,40,5,4,'#3c2817');R(40,42,4,3,'#3c2817');
+},
+greaves:(R,P,c)=>{ // armored greaves bound with ironbark straps
+  R(20,8,16,30,'#7d838f');R(20,8,16,3,'#9aa1ad');
+  R(24,11,3,26,'#5a616e');
+  R(16,36,32,14,'#6e7480');R(16,36,32,3,'#9aa1ad');
+  R(16,48,32,5,'#3c4250');
+  R(20,18,16,4,'#3f6b4c');R(20,27,16,4,'#3f6b4c');
+  C_(c,26,42,4,'#3f6b4c');C_(c,26,42,1.5,'#5c8a68');
+},
+swiftstep:(R,P,c)=>{ // light boots trailing speed lines
+  R(4,17,13,3,'#4a9eff');R(2,26,11,3,'#7ab8ff');R(6,35,12,3,'#4a9eff');
+  R(24,8,15,28,'#cfe8ff');R(24,8,15,3,'#ffffff');
+  R(24,20,15,3,'#4a9eff');
+  R(20,34,30,13,'#9fd0ff');R(20,34,30,3,'#cfe8ff');
+  R(20,45,30,4,'#2a6db8');
+  P([39,12,47,7,43,17],'#7ab8ff');
+},
+copperband:(R,P,c)=>{ // simple copper ring with a stud
+  c.lineWidth=9;c.strokeStyle='#b87333';c.beginPath();c.arc(32,37,15,0,6.29);c.stroke();
+  c.lineWidth=3;c.strokeStyle='#e89a5a';c.beginPath();c.arc(32,37,15,3.6,5.1);c.stroke();
+  C_(c,32,18,4,'#e89a5a');C_(c,31,17,1.5,'#ffd7b0');
+},
+bloodstone:(R,P,c)=>{ // dark band set with a red bloodstone
+  c.lineWidth=9;c.strokeStyle='#8a5a2e';c.beginPath();c.arc(32,38,15,0,6.29);c.stroke();
+  c.lineWidth=3;c.strokeStyle='#c98d52';c.beginPath();c.arc(32,38,15,3.6,5.1);c.stroke();
+  R(26,12,12,10,'#5a1620');
+  P([32,7,40,18,32,29,24,18],'#c22a3a');P([32,10,37,18,32,25],'#ff5a6a');
+  C_(c,29,14,2,'#ffb3ba');
+},
+vitalsignet:(R,P,c)=>{ // gold signet ring with a vital-green gem
+  c.lineWidth=10;c.strokeStyle='#e8c23a';c.beginPath();c.arc(32,38,15,0,6.29);c.stroke();
+  c.lineWidth=3;c.strokeStyle='#fff3c2';c.beginPath();c.arc(32,38,15,3.6,5.1);c.stroke();
+  R(22,10,20,14,'#b8860b');R(24,12,16,10,'#ffd94a');
+  P([32,13,38,19,32,24,26,19],'#3fae5c');C_(c,32,16,2,'#8affab');
+},
+bonecharm:(R,P,c)=>{ // an old bone dangling from a cord
+  c.lineWidth=5;c.strokeStyle='#7d6a4a';c.beginPath();c.arc(32,20,13,3.34,6.08);c.stroke();
+  R(30,32,4,10,'#7d6a4a');
+  C_(c,23,44,5,'#e8e2d0');C_(c,23,53,5,'#c9c2ae');
+  C_(c,41,44,5,'#e8e2d0');C_(c,41,53,5,'#c9c2ae');
+  R(23,45,18,7,'#ddd6c2');R(23,45,18,2,'#f4efdf');
+},
+riftcharm:(R,P,c)=>{ // silver chain, pendant holding a tiny rift
+  c.lineWidth=4;c.strokeStyle='#8b94a3';c.beginPath();c.arc(32,18,13,3.34,6.08);c.stroke();
+  C_(c,20,28,2.5,'#c9d1dc');C_(c,44,28,2.5,'#c9d1dc');
+  C_(c,32,43,15,'#1d1a2e');
+  c.lineWidth=5;c.strokeStyle='#8a5cff';c.beginPath();c.arc(32,43,10,0.6,4.2);c.stroke();
+  c.lineWidth=3;c.strokeStyle='#c9a6ff';c.beginPath();c.arc(32,43,5.5,3.4,6.6);c.stroke();
+  C_(c,32,43,3,'#e6d6ff');
+},
+stormtalis:(R,P,c)=>{ // golden talisman plate charged with a bolt
+  c.lineWidth=4;c.strokeStyle='#b8860b';c.beginPath();c.arc(32,17,12,3.34,6.08);c.stroke();
+  C_(c,32,28,3,'#e8c23a');
+  R(19,30,26,28,'#8a6a1a');R(21,32,22,24,'#e8c23a');R(21,32,22,3,'#ffd94a');
+  P([36,34,27,46,32,46,29,55,39,42,33,42,37,34],'#fff3c2');
+  C_(c,24,36,1.5,'#fff3c2');C_(c,41,50,1.5,'#fff3c2');
+}
+};
 function itemIcon(id){
   if(ITEM_ICON[id])return ITEM_ICON[id];
   const cv=document.createElement('canvas');cv.width=cv.height=64;
   const c=cv.getContext('2d');
   const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
   const P=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill();};
-  switch(id){
-    case 'oldsword':{ // worn sword: dull gray blade, chipped edge, battered guard
-      P([32,5,37,13,37,38,27,38,27,13],'#8f96a2');       // blade
-      R(30,9,2,27,'#b8bfca');                            // faded highlight
-      R(27,20,2,3,'#14161f');R(35,28,2,2,'#14161f');     // chips
-      R(27,33,2,2,'#14161f');R(34,17,2,2,'#14161f');
-      R(21,38,22,5,'#77683f');                           // tarnished guard
-      R(24,38,3,2,'#4c422a');R(38,41,3,2,'#4c422a');     // guard wear
-      R(29,43,6,12,'#4a3320');                           // worn leather grip
-      R(29,46,6,1,'#33231a');R(29,50,6,1,'#33231a');
-      R(28,55,8,4,'#77683f');C_(c,32,59,2,'#4c422a');    // pommel
-      break;}
-    default:{ // placeholder for items without a dedicated sprite
-      P([32,10,54,32,32,54,10,32],'#3a4152');C_(c,32,29,5,'#14161f');R(29,37,6,10,'#14161f');break;}
+  const art=ITEM_ART[id];
+  if(art)art(R,P,c);
+  else{ // placeholder for items without a dedicated sprite
+    P([32,10,54,32,32,54,10,32],'#3a4152');C_(c,32,29,5,'#14161f');R(29,37,6,10,'#14161f');
   }
   return ITEM_ICON[id]=cv.toDataURL();
 }

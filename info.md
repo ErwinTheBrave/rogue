@@ -81,6 +81,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- tooltip stacking fix: hovered slot gets `z-index:30` (transform creates a stacking context, so the tooltip was painted under later-DOM sibling slots, e.g. amulet over the rhand tooltip); native `title` attrs removed from slots
 - equipment icons: square slots (52px, aspect 1:1) show pixel-art item icons via `itemIcon(id)` (64px canvas, `ITEM_ICON` cache) instead of names; hover shows custom tooltip `itemTipHTML(it)` (`.eqtip`): rarity-colored name, rarity, DMG range, ATK SPD
 - `1166a14` pause-menu skill tiles: custom CSS hover tooltip (.sktip) above chip — colored name, description, SLOT/KEY + CD meta; dash tip notes SHIFT is locked; native title attrs removed
 - `79b149c` pause-menu SKILLS chips are square 64px tiles (key badge top-left, glyph centered, name hidden — title tooltip shows name+desc); row is nowrap so all 6 fit on one line

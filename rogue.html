@@ -137,13 +137,14 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .skchip.locked .skk{color:#9adcff;border-color:rgba(124,212,255,.5)}
 .skchip.drophl{border-color:#e8c66a;box-shadow:0 0 10px rgba(232,198,106,.4)}
 .skhint{text-align:center;color:#767e94;font-size:calc(10px*var(--us));letter-spacing:1px;margin-top:calc(8px*var(--us))}
-.invwrap{width:min(calc(700px*var(--us)),94vw);margin:calc(12px*var(--us)) auto 0;background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(12px*var(--us)) calc(16px*var(--us))}
-.invrow{display:flex;gap:calc(8px*var(--us));flex-wrap:wrap;justify-content:center}
-.invchip{display:flex;flex-direction:column;align-items:center;gap:calc(3px*var(--us));min-width:calc(72px*var(--us));background:rgba(10,14,24,.85);border:1px solid #2c425e;border-radius:6px;padding:calc(6px*var(--us)) calc(8px*var(--us))}
-.invchip.empty{border-color:#232838}
-.invchip .invslot{font-size:calc(9px*var(--us));letter-spacing:2px;color:#e8c66a;opacity:.8}
-.invchip .invname{font-size:calc(11px*var(--us));letter-spacing:1px;color:#aeb6c8;white-space:nowrap}
-.invchip .invname.none{color:#4a5065}
+/* Equipment paper-doll card (middle column of the pause card) */
+.eqdoll{position:relative;width:100%;aspect-ratio:1/1.5;margin-top:calc(6px*var(--us))}
+.eqfig{position:absolute;inset:0;width:100%;height:100%;opacity:.4;pointer-events:none}
+.eqslot{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:calc(2px*var(--us));min-width:calc(56px*var(--us));max-width:calc(84px*var(--us));background:rgba(10,14,24,.92);border:1px solid #2c425e;border-radius:6px;padding:calc(4px*var(--us)) calc(5px*var(--us))}
+.eqslot.empty{border-color:#232838}
+.eqslot .eqk{font-size:calc(8px*var(--us));letter-spacing:1.5px;color:#e8c66a;opacity:.8;white-space:nowrap}
+.eqslot .eqn{font-size:calc(10px*var(--us));letter-spacing:.5px;color:#aeb6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.eqslot .eqn.none{color:#4a5065}
 #skGhost{position:fixed;z-index:60;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);margin:0}
 </style>
 </head>
@@ -1452,6 +1453,32 @@ function openStatsWin(){
   $('pauseOpts').classList.add('hidden');
   $('pauseHint').classList.add('hidden');
 }
+/* Equipment paper-doll: slot positions [left%, top%] over the figure outline */
+const EQ_POS={helmet:[50,9],amulet:[50,30],armor:[50,53],lhand:[15,42],rhand:[85,42],gloves:[15,67],ring:[85,67],boots:[50,89]};
+const EQ_FIG='<svg class="eqfig" viewBox="0 0 100 150" preserveAspectRatio="xMidYMid meet" aria="hidden">'+
+  '<g fill="none" stroke="#e8c66a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
+  '<circle cx="50" cy="12" r="8.5"/>'+
+  '<path d="M45 20 L45 25 L33 29 M55 20 L55 25 L67 29"/>'+
+  '<path d="M33 29 L35 60 L37 80 L63 80 L65 60 L67 29"/>'+
+  '<path d="M33 31 L21 51 L15 67"/>'+
+  '<path d="M67 31 L79 51 L85 67"/>'+
+  '<path d="M43 80 L41 108 L39 130 L47 130"/>'+
+  '<path d="M57 80 L59 108 L61 130 L53 130"/>'+
+  '</g></svg>';
+function renderEquipmentDoll(){
+  let slots='';
+  for(const s of INV_SLOTS){
+    const it=inventory[s]?ITEMS[inventory[s]]:null;
+    const p=EQ_POS[s];
+    slots+='<div class="eqslot'+(it?'':' empty')+'" style="left:'+p[0]+'%;top:'+p[1]+'%" title="'+s.toUpperCase()+'">'+
+      '<span class="eqk">'+s.toUpperCase()+'</span>'+
+      (it?'<span class="eqn" style="color:'+rarCol(it.rarity)+'" title="'+it.name+'">'+it.name+'</span>':
+           '<span class="eqn none">EMPTY</span>')+
+    '</div>';
+  }
+  return '<div class="pc-col eqcol"><div class="pc-head">EQUIPMENT</div>'+
+    '<div class="eqdoll">'+EQ_FIG+slots+'</div></div>';
+}
 function renderPlayerCard(){
   const dm=player.dmgMul;
   const rows=[
@@ -1506,26 +1533,15 @@ function renderPlayerCard(){
     '</div>'+
     '<div class="skhint">DRAG A SKILL ONTO ANOTHER SLOT TO SWAP THEM \u00b7 KEYS 1\u20135 / TAP ON TOUCH</div>'+
   '</div>';
-  let invHtml='';
-  for(const s of INV_SLOTS){
-    const it=inventory[s]?ITEMS[inventory[s]]:null;
-    invHtml+='<div class="invchip'+(it?'':' empty')+'">'+
-      '<span class="invslot">'+s.toUpperCase()+'</span>'+
-      (it?'<span class="invname" style="color:'+rarCol(it.rarity)+'">'+it.name+'</span>':
-           '<span class="invname none">EMPTY</span>')+
-    '</div>';
-  }
-  const invWrap='<div class="invwrap">'+
-    '<div class="pc-head">EQUIPMENT</div>'+
-    '<div class="invrow">'+invHtml+'</div>'+
-  '</div>';
+  const eqHtml=renderEquipmentDoll();
   const html='<div class="pc">'+
     '<div class="pc-col"><div class="pc-head">THE DELVER</div>'+
       rows.map(r=>'<div class="pc-row"><span>'+r[0]+'</span>'+r[1]+'</div>').join('')+
       (tags.length?'<div class="pc-tags">'+tags.join(' \u00b7 ')+'</div>':'')+
     '</div>'+
+    eqHtml+
     '<div class="pc-col"><div class="pc-head">POWER-UPS \u00b7 '+puCount+'</div>'+puHtml+'</div>'+
-  '</div>'+skillsHtml+invWrap;
+  '</div>'+skillsHtml;
   $('pcWrap').innerHTML=html;
   initSkillDnD();
 }

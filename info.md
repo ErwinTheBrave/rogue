@@ -35,7 +35,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
   Do NOT add other items until asked.
 - **Player always starts with Old Sword equipped** (`resetInventory` sets `rhand:'oldsword'`; `startGame` → `resetPlayerStats` re-equips it every run).
 - **Stats flow through equipment:** `recalcEquipment()` sets `player.baseDmg` (weapon dmg min), `player.dmgAdd` (dmg max−min, replaces the old hardcoded `+8`), `player.baseAtkSpd` (weapon atkSpd, replaces the removed `BASE_ATK_CD` const). Damage rolls use `baseDmg + floor(rng()*(dmgAdd+1))`; attack cd = `(1/baseAtkSpd)*atkSpdMul`; HUD/pause displays show base values from these fields (e.g. `ATK SPD 1.50 (1.50)`).
-- **UI:** pause menu gained an **EQUIPMENT** block (`.invwrap`/`.invrow`/`.invchip`, styled like the SKILLS block) below SKILLS: 8 chips with slot name + item name colored by `RARITIES` color (`rarCol(id)`), or dim `EMPTY`.
+- **UI:** pause card is 3 columns: THE DELVER (stats) | **EQUIPMENT** (middle) | POWER-UPS. Equipment is a **paper-doll card**: `renderEquipmentDoll()` renders an SVG person outline (`EQ_FIG`, `.eqdoll`, aspect 1:1.5) with 8 absolutely-positioned slot chips (`EQ_POS` maps slot → [left%, top%]: helmet on head, amulet chest, armor torso, lhand/rhand at hands, gloves/ring forearms, boots feet). Item names colored by `rarCol(rarity)`, empty slots dim `EMPTY`.
 
 ## Skills system (current design)
 - **6 skills total:** DASH is permanent with a fixed unchangeable key **SHIFT** (existing `tryDash`); 5 slots bound to keyboard **1–5** (`Digit1–5` + `Numpad1–5` → `useSkill(slot)`) and **direct tap on the HUD icons** on touch devices (`body.touch .skl{pointer-events:auto}`, touchstart → `useSkill`/`tryDash`; the old `#tDash` round button still works).
@@ -81,7 +81,8 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
-- (pending) inventory system: 8 equip slots + ITEMS registry; Old Sword (rhand, 22–30, 1.5 aps, common) always equipped at start; baseDmg/dmgAdd/baseAtkSpd derived from gear; EQUIPMENT block on pause card
+- (pending) equipment paper-doll: EQUIPMENT card between stats and power-ups columns; SVG person outline + slots at body positions
+- (pending) inventory system: 8 equip slots + ITEMS registry; Old Sword (rhand, 22–30, 1.5 aps, common) always equipped at start; baseDmg/dmgAdd/baseAtkSpd derived from gear
 - `cd97190` health+xp bar width scales with viewport: `clamp(260px,32vw,620px)` rendered px (`/var(--us)` cancels UI scale); 260px min for vertical screens
 - `efcc76d` old dash CD bar removed (#dashwrap/#dashbar CSS+HTML+updateHUD line); dash CD shown only in skillbar SHIFT cell; skillbar bottom 76px→66px
 - `d09d92c` skills system: dash permanent on SHIFT + 5 slots on keys 1–5/tap; HUD skill bar above health bar (cooldown overlays); pause SKILLS block below stats with drag-n-drop slot swap; title controls row

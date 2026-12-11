@@ -1408,11 +1408,11 @@ function renderPlayerCard(){
     ['LEVEL','<b>'+player.level+'</b>'],
     ['XP',Math.floor(player.xp)+' / '+xpNeed(player.level)],
     ['HP','<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
-    ['DMG','<b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')</span>'],
+    ['DMG','<span><b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')</span></span>'],
     ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
     ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
     ['SPD','<b>'+(3.0*player.speedMul).toFixed(2)+'</b>'],
-    ['ATK SPD','<b style="color:#4ade80">'+(1/(BASE_ATK_CD*player.atkSpdMul)).toFixed(2)+'</b><span style="margin-left:2px">('+(1/BASE_ATK_CD).toFixed(2)+')</span>'],
+    ['ATK SPD','<span><b style="color:#4ade80">'+(1/(BASE_ATK_CD*player.atkSpdMul)).toFixed(2)+'</b><span style="margin-left:2px">('+(1/BASE_ATK_CD).toFixed(2)+')</span></span>'],
     ['ATK SPD MULT','<b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'],
     ['DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>']
   ];

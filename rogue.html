@@ -1201,7 +1201,7 @@ function resetPlayerStats(){
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=['firanova','frostnova','mend','whirl','chain'];player.skillCd={};
   for(const k in owned)delete owned[k];
-  resetInventory();recalcEquipment();
+  resetInventory();recalcEquipment(true);
 }
 
 /* --------------------- items & inventory ----------------------- */
@@ -1473,16 +1473,47 @@ function C_(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.29);c.fil
 function itemTipHTML(it){
   let h='<div class="eqtip"><div class="eqt-name" style="color:'+rarCol(it.rarity)+'">'+it.name+'</div>'+
     '<div class="eqt-rar" style="color:'+rarCol(it.rarity)+'">'+it.rarity.toUpperCase()+'</div>';
-  if(it.dmg)h+='<div class="eqt-row">DMG '+it.dmg[0]+'\u2013'+it.dmg[1]+'</div>';
-  if(it.atkSpd)h+='<div class="eqt-row">ATK SPD '+it.atkSpd.toFixed(2)+'</div>';
+  for(const ln of itemStatLines(it))h+='<div class="eqt-row">'+ln+'</div>';
   return h+'</div>';
 }
 function equippedWeapon(){return inventory.rhand?ITEMS[inventory.rhand]:null;}
-function recalcEquipment(){
+/* currently-applied equipment bonuses (delta bookkeeping so power-up stat
+   changes and gear changes can coexist without clobbering each other) */
+let eqTot={hp:0,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,kbM:1,dashM:1,shock:false};
+function recalcEquipment(hard){
   const w=equippedWeapon();
   player.baseDmg=w?w.dmg[0]:22;
   player.dmgAdd=w?w.dmg[1]-w.dmg[0]:8;
   player.baseAtkSpd=w?w.atkSpd:1.5;
+  /* sum bonuses from every equipped item */
+  const n={hp:0,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,kbM:1,dashM:1,shock:false};
+  for(const s of INV_SLOTS){
+    const it=inventory[s]?ITEMS[inventory[s]]:null;if(!it)continue;
+    n.hp+=it.hp||0;n.dr+=it.dr||0;n.crit+=it.crit||0;n.ls+=it.ls||0;n.spd+=it.spd||0;
+    n.aspd+=it.aspd||0;n.dmgPct+=it.dmgPct||0;n.thorns+=it.thorns||0;n.invuln+=it.invuln||0;
+    if(it.kb)n.kbM*=it.kb;
+    if(it.dashCd)n.dashM*=it.dashCd;
+    if(it.shockOnHit)n.shock=true;
+  }
+  /* hard=true: player stat fields were just reset to baseline, so only the
+     maxhp contribution needs undoing (maxhp persists across resets) */
+  const o=hard?{hp:eqTot.hp,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,kbM:1,dashM:1,shock:false}:eqTot;
+  const dHp=n.hp-o.hp;
+  if(dHp>0)player.hp+=dHp; /* equipping HP gear heals the gained amount */
+  player.maxhp+=dHp;
+  if(player.hp>player.maxhp)player.hp=player.maxhp;
+  player.dr=Math.min(0.75,Math.max(0,player.dr+n.dr-o.dr));
+  player.critBonus+=n.crit-o.crit;
+  player.lifesteal+=n.ls-o.ls;
+  player.speedMul=Math.max(0.2,player.speedMul+n.spd-o.spd);
+  player.atkSpdMul*=(1+o.aspd)/(1+n.aspd); /* same convention as Bladed Haste: lower = faster */
+  player.dmgMul+=n.dmgPct-o.dmgPct;
+  player.thorns=Math.max(0,player.thorns+n.thorns-o.thorns);
+  player.invulnBonus=Math.max(0,player.invulnBonus+n.invuln-o.invuln);
+  player.kbMul*=n.kbM/o.kbM;
+  player.dashCdMul*=n.dashM/o.dashM;
+  player.shockOnHit=n.shock||owned.storm>0; /* item OR Storm Brand power-up */
+  eqTot=n;
 }
 /* plain-language stat lines for loot cards and swap prompts */
 function itemStatLines(it){

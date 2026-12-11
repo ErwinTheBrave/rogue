@@ -91,7 +91,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
-- `(pending)` run-stats/enemy-stats window now opens as a centered modal overlay (dim backdrop, z-index above pause menu; click backdrop or BACK to close) instead of in-flow below the player card
+- `062b062` run-stats/enemy-stats window now opens as a centered modal overlay (dim backdrop, z-index above pause menu; click backdrop or BACK to close) instead of in-flow below the player card
 - `39ef021` gold system: enemies have 50% chance to drop 10–20% of their xp reward as coin pickups; mimics ALWAYS drop 60–80%; topbar/pause-card/death-screen/RUN-STATS display, spinning 3D coin pickup
 - `538c837` skill glyphs bigger at a shared ~60%-of-slot proportion: pause tiles 34->38px/64px slot (+12%), HUD skillbar 19->24px/40px cell (+26%)
 - `13fe285` pause-menu skill tiles: skill glyph 24px->34px (+6px top nudge to clear the key badge, stronger glow)

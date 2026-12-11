@@ -30,13 +30,11 @@ body.touch #map{top:52px}
 #hpwrap{position:absolute;left:50%;bottom:calc(22px*var(--us));width:340px;height:26px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#160b0b;border:1px solid #5a3030;box-shadow:0 0 12px #000}
 #hpbar{height:100%;width:100%;background:linear-gradient(180deg,#e85744 0%,#a02417 60%,#7c150c 100%);transition:width .12s ease-out}
 #hptext{position:absolute;inset:0;text-align:center;font-size:15px;line-height:25px;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:2px}
-#dashwrap{position:absolute;left:50%;bottom:calc(64px*var(--us));width:340px;height:6px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#0a1220;border:1px solid #22405e}
-#dashbar{height:100%;width:100%;background:linear-gradient(90deg,#2f8fd6,#7cd4ff)}
 #xpwrap{position:absolute;left:50%;bottom:calc(50px*var(--us));width:340px;height:10px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#120b1e;border:1px solid #4a3570;box-shadow:0 0 10px #000}
 #xpbar{height:100%;width:0%;background:linear-gradient(180deg,#b06cff,#7a2fe0);transition:width .15s ease-out}
 #xptext{position:absolute;inset:0;text-align:center;font-size:9px;line-height:9px;color:#e6d9ff;text-shadow:0 1px 2px #000;letter-spacing:1px}
 /* Skill bar — sits above the health/dash bars; slot 1–5 + locked dash */
-#skillbar{position:absolute;left:50%;bottom:calc(76px*var(--us));display:flex;gap:calc(6px*var(--us));transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;pointer-events:none}
+#skillbar{position:absolute;left:50%;bottom:calc(66px*var(--us));display:flex;gap:calc(6px*var(--us));transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;pointer-events:none}
 .skl{position:relative;width:calc(40px*var(--us));height:calc(40px*var(--us));background:rgba(10,14,24,.82);border:1px solid #2c425e;overflow:hidden}
 .skl .skg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(19px*var(--us));text-shadow:0 0 6px #000}
 .skl .skn{position:absolute;right:3px;bottom:1px;font-size:calc(9px*var(--us));color:#8b93a8;text-shadow:0 1px 2px #000;z-index:2}
@@ -146,7 +144,6 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 <canvas id="gl"></canvas>
 <div id="hud">
   <div id="topbar">FLOOR <b id="hFloor">1</b> &nbsp;·&nbsp; LV <b id="hLevel">1</b> &nbsp;·&nbsp; KILLS <b id="hKills">0</b> &nbsp;·&nbsp; SCORE <b id="hScore">0</b></div>
-  <div id="dashwrap"><div id="dashbar"></div></div>
   <div id="skillbar"></div>
   <div id="hpwrap"><div id="hpbar"></div><div id="hptext">100 / 100</div></div>
   <div id="xpwrap"><div id="xpbar"></div><div id="xptext">LV 1 — 0 / 100</div></div>
@@ -2721,7 +2718,6 @@ function updateStats(){
 function updateHUD(){
   $('hpbar').style.width=(player.hp/player.maxhp*100)+'%';
   $('hptext').textContent=Math.ceil(player.hp)+' / '+player.maxhp;
-  $('dashbar').style.width=((1-player.dashCd/(4.0*player.dashCdMul))*100)+'%';
   updateStats();
   $('hFloor').textContent=floorNum;
   $('hLevel').textContent=player.level;

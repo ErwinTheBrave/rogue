@@ -69,6 +69,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- `efcc76d` old dash CD bar removed (#dashwrap/#dashbar CSS+HTML+updateHUD line); dash CD shown only in skillbar SHIFT cell; skillbar bottom 76px→66px
 - `d09d92c` skills system: dash permanent on SHIFT + 5 slots on keys 1–5/tap; HUD skill bar above health bar (cooldown overlays); pause SKILLS block below stats with drag-n-drop slot swap; title controls row
 - `9a63d6a` base atk spd 1.5 attacks/sec (BASE_ATK_CD=1/1.5 replaces hardcoded 0.36 interval; card+HUD show 1.50 base)
 - `cb5c67a` ATK SPD row: green attacks-per-second (base 2.78 in parens) + separate ATK SPD MULT row, card+HUD

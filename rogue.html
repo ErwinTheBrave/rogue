@@ -27,10 +27,10 @@ body.touch #map{top:52px}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
 #topbar{position:absolute;top:14px;left:50%;transform:translateX(-50%) scale(var(--us));transform-origin:50% 0;font-size:14px;letter-spacing:3px;color:#8b93a8;text-shadow:0 0 8px #000;white-space:nowrap}
 #topbar b{color:#e8c66a;font-weight:normal}
-#hpwrap{position:absolute;left:50%;bottom:calc(22px*var(--us));width:340px;height:26px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#160b0b;border:1px solid #5a3030;box-shadow:0 0 12px #000}
+#hpwrap{position:absolute;left:50%;bottom:calc(22px*var(--us));width:calc(clamp(260px,32vw,620px)/var(--us));height:26px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#160b0b;border:1px solid #5a3030;box-shadow:0 0 12px #000}
 #hpbar{height:100%;width:100%;background:linear-gradient(180deg,#e85744 0%,#a02417 60%,#7c150c 100%);transition:width .12s ease-out}
 #hptext{position:absolute;inset:0;text-align:center;font-size:15px;line-height:25px;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:2px}
-#xpwrap{position:absolute;left:50%;bottom:calc(50px*var(--us));width:340px;height:10px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#120b1e;border:1px solid #4a3570;box-shadow:0 0 10px #000}
+#xpwrap{position:absolute;left:50%;bottom:calc(50px*var(--us));width:calc(clamp(260px,32vw,620px)/var(--us));height:10px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#120b1e;border:1px solid #4a3570;box-shadow:0 0 10px #000}
 #xpbar{height:100%;width:0%;background:linear-gradient(180deg,#b06cff,#7a2fe0);transition:width .15s ease-out}
 #xptext{position:absolute;inset:0;text-align:center;font-size:9px;line-height:9px;color:#e6d9ff;text-shadow:0 1px 2px #000;letter-spacing:1px}
 /* Skill bar — sits above the health/dash bars; slot 1–5 + locked dash */

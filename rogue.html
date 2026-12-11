@@ -1182,8 +1182,43 @@ function resetPlayerStats(){
 /* --------------------- items & inventory ----------------------- */
 const INV_SLOTS=['helmet','armor','gloves','boots','lhand','rhand','ring','amulet'];
 // item: {name, slot, dmg:[min,max], atkSpd, rarity}
+/* item stat fields: dmg:[min,max]+atkSpd (weapons); hp/dr/crit/ls/spd/aspd/dmgPct/thorns/invuln are
+   additive bonuses (dr/crit/ls/spd/aspd/dmgPct as ratios), kb & dashCd are multipliers, plus hit flags. */
 const ITEMS={
-  oldsword:{name:'Old Sword',slot:'rhand',dmg:[22,30],atkSpd:1.5,rarity:'common'}
+  /* --- right hand --- */
+  oldsword:{name:'Old Sword',slot:'rhand',dmg:[22,30],atkSpd:1.5,rarity:'common'},
+  cleaver:{name:'Worn Cleaver',slot:'rhand',dmg:[20,38],atkSpd:1.1,rarity:'common'},
+  ironblade:{name:'Iron Blade',slot:'rhand',dmg:[26,34],atkSpd:1.5,rarity:'uncommon'},
+  gloomfang:{name:'Gloomfang',slot:'rhand',dmg:[30,40],atkSpd:1.6,rarity:'rare',crit:0.05},
+  dawnbreaker:{name:'Dawnbreaker',slot:'rhand',dmg:[42,58],atkSpd:1.4,rarity:'legendary',crit:0.10},
+  /* --- left hand --- */
+  buckler:{name:'Buckler',slot:'lhand',hp:15,dr:0.04,rarity:'common'},
+  spikes:{name:'Spiked Shield',slot:'lhand',hp:25,thorns:8,rarity:'uncommon'},
+  emberwall:{name:'Emberwall',slot:'lhand',hp:40,dr:0.10,rarity:'epic'},
+  /* --- helmet --- */
+  leathcap:{name:'Leather Cap',slot:'helmet',hp:12,rarity:'common'},
+  ironhelm:{name:'Iron Helm',slot:'helmet',hp:20,dr:0.04,rarity:'uncommon'},
+  thorncrown:{name:'Crown of Thorns',slot:'helmet',hp:10,thorns:12,rarity:'rare'},
+  /* --- armor --- */
+  jerkin:{name:'Padded Jerkin',slot:'armor',hp:20,rarity:'common'},
+  chain:{name:'Chainshirt',slot:'armor',hp:35,dr:0.06,rarity:'uncommon'},
+  wyrmscale:{name:'Wyrmscale Mail',slot:'armor',hp:60,dr:0.12,rarity:'epic'},
+  /* --- gloves --- */
+  glovelets:{name:'Leather Gloves',slot:'gloves',aspd:0.08,rarity:'common'},
+  shadowfist:{name:'Shadowfist Wraps',slot:'gloves',crit:0.08,rarity:'magic'},
+  forcegaunt:{name:'Gauntlets of Force',slot:'gloves',dmgPct:0.10,kb:1.3,rarity:'rare'},
+  /* --- boots --- */
+  wornboots:{name:'Worn Boots',slot:'boots',spd:0.08,rarity:'common'},
+  greaves:{name:'Ironbark Greaves',slot:'boots',hp:15,spd:0.05,rarity:'uncommon'},
+  swiftstep:{name:'Swiftstep Boots',slot:'boots',spd:0.15,dashCd:0.85,rarity:'magic'},
+  /* --- ring --- */
+  copperband:{name:'Copper Band',slot:'ring',crit:0.03,rarity:'common'},
+  bloodstone:{name:'Bloodstone Ring',slot:'ring',ls:0.05,rarity:'magic'},
+  vitalsignet:{name:'Signet of Vitality',slot:'ring',hp:25,rarity:'rare'},
+  /* --- amulet --- */
+  bonecharm:{name:'Bone Charm',slot:'amulet',hp:10,invuln:0.1,rarity:'common'},
+  riftcharm:{name:'Amulet of the Rift',slot:'amulet',dashCd:0.80,rarity:'magic'},
+  stormtalis:{name:'Talisman of Storms',slot:'amulet',shockOnHit:true,rarity:'epic'}
 };
 let inventory={};   // slot -> item id | null
 function resetInventory(){inventory={helmet:null,armor:null,gloves:null,boots:null,lhand:null,rhand:'oldsword',ring:null,amulet:null};}

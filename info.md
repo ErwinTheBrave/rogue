@@ -97,6 +97,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - `538c837` skill glyphs bigger at a shared ~60%-of-slot proportion: pause tiles 34->38px/64px slot (+12%), HUD skillbar 19->24px/40px cell (+26%)
 - `13fe285` pause-menu skill tiles: skill glyph 24px->34px (+6px top nudge to clear the key badge, stronger glow)
 - `c189c6f` pause-menu skill tiles: hover highlight in skill color (per-chip `--sc` CSS var) — border glow, lighter bg, 2px lift (.12s transitions); locked dash glows cyan, no lift
+- item catalog: 25 new items added to `ITEMS` (3 per slot, rhand has 5 incl. Old Sword) — NOT given to player yet (`resetInventory` unchanged). Stat schema: `dmg`/`atkSpd` weapons; additive `hp/dr/crit/ls/spd/aspd/dmgPct/thorns/invuln`; multipliers `kb`/`dashCd`; hit flag `shockOnHit`. `recalcEquipment()` still only reads weapon dmg/atkSpd — applying armor bonuses is a TODO
 - tooltip stacking fix: hovered slot gets `z-index:30` (transform creates a stacking context, so the tooltip was painted under later-DOM sibling slots, e.g. amulet over the rhand tooltip); native `title` attrs removed from slots
 - equipment icons: square slots (52px, aspect 1:1) show pixel-art item icons via `itemIcon(id)` (64px canvas, `ITEM_ICON` cache) instead of names; hover shows custom tooltip `itemTipHTML(it)` (`.eqtip`): rarity-colored name, rarity, DMG range, ATK SPD
 - `1166a14` pause-menu skill tiles: custom CSS hover tooltip (.sktip) above chip — colored name, description, SLOT/KEY + CD meta; dash tip notes SHIFT is locked; native title attrs removed

@@ -1407,8 +1407,7 @@ function renderPlayerCard(){
     ['LEVEL','<b>'+player.level+'</b>'],
     ['XP',Math.floor(player.xp)+' / '+xpNeed(player.level)],
     ['HP','<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
-    ['BASE DMG','<b>'+player.baseDmg+'\u2013'+(player.baseDmg+8)+'</b>'],
-    ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
+    ['DMG','<b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b> ('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')'],
     ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
     ['SPD','<b>'+(3.3*player.speedMul).toFixed(2)+'</b>'],
     ['ATK SPD','<b>'+Math.round(100/player.atkSpdMul)+'%</b>'],
@@ -2445,7 +2444,7 @@ function updateStats(){
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
   const dm=player.dmgMul*(rage?1.6:1);
   const IC=SI;
-  const l1=IC.dmg+'DMG <b>'+player.baseDmg+'\u2013'+(player.baseDmg+8)+'</b> \u00d7<b>'+dm.toFixed(2)+'</b><br>'+
+  const l1=IC.dmg+'DMG <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+8)*dm)+'</b> ('+player.baseDmg+'\u2013'+(player.baseDmg+8)+')<br>'+
     IC.crit+'CRIT <b>'+Math.round((0.10+player.critBonus)*100)+'%</b><br>'+
     IC.spd+'SPD <b>'+(3.3*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
     IC.as+'AS <b>'+Math.round(100/player.atkSpdMul)+'%</b>';

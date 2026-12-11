@@ -1,0 +1,60 @@
+# ROGUE — project info
+
+Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** (no assets, no build step, ~130 KB, one inline `<script>`).
+
+## Working rules (how this repo is managed)
+- **Canonical file:** `F:\unsloth projects\rogue\rogue.html` (git repo, branch `main`). Edit THIS copy — the chat sandbox (`C:\Users\Stanislav\.unsloth\studio\sandbox\__LOCALID_6WHeWRz\rogue.html`) holds an old duplicate; ignore it. `C:\Users\Stanislav\Downloads\rogue.html` is a stale pre-XP version.
+- **Commit after every round of changes** with a message describing the change. `git add rogue.html` (+ new files if any).
+- `.gitignore` excludes `.unsloth-packages/`, `.unsloth_attachments/`, `.idea/` — never `git add -A` blindly (pip installs land in the project dir).
+- Terminal is git-bash; safety filter allows only plain `rm <file>` with no chaining/globs — run deletes as separate bare commands.
+- No node/deno on this machine. **Verification recipe:**
+  1. JS syntax: `python -c` with `esprima` (`pip install esprima`; parse the single `<script>` block).
+  2. Runtime/screenshot: headless Chrome at `/c/Program Files/Google/Chrome/Application/chrome.exe`:
+     `"$CHROME" --headless --disable-gpu --hide-scrollbars --window-size=1280,720 --virtual-time-budget=4000 "--screenshot=F:\\unsloth projects\\rogue\\shot.png" "file:///F:/unsloth projects/rogue/test.html" 2>&1 | tail -1`
+     (inject a `<script>` before `</body>` in a throwaway `test.html` to drive game state; screenshot path must be a Windows absolute path; console errors via `--enable-logging=stderr`, grep for `CONSOLE`). Delete test artifacts after.
+
+## Player level / XP system (current design)
+- **XP curve (fixed, floor-independent):** level 1→2 costs 100; `cost(l) = cost(l-1) + (l-1)*20`. Cumulative to reach level N: L2=100, L3=220, L4=380, L5=600, L6=900, L7=1300, L8=1820, L9=2480, L10=3300, L11=4300. Implemented in `xpNeed(lv)`.
+- **Enemy XP = per-type formula scaled by floor** (user-specified, replaced an earlier "floor XP plan" system that guaranteed lvl 10 by floor 10 — do NOT reintroduce it):
+  - Goblin (internal key `grunt`): `19 + floor`
+  - Imp: `24 + floor`
+  - Brute: `50 + floor*2`  ← user wrote "grunt" for this; mapped to Brute (the only type without a formula). Assumption flagged, user accepted.
+  - Wraith: `40 + floor*2`
+  - Golem: `100 + floor*4`
+  - Mimic: `125 + floor*5`
+  - Implemented in `enemyXp(type)` using global `floorNum`; stored per-enemy as `e.xp` at spawn (`spawnEnemy`); kill rewards use `e.xp||t.xp||0` in `damageEnemy`.
+- **Level up:** +10 max HP, +20 HP heal, +3% damage (`player.dmgMul`), gold toast + `levelup` sfx. XP bar above health bar; LV badge in topbar.
+- With these formulas: ~level 10 around floor 8–9, level 12 by floor 10 (regular kills only; mimics/secret golems add bonus).
+
+## Enemy roster (`ETYPES`, keyed)
+| key | display | hp | dmg | speed | minFloor | notes |
+|---|---|---|---|---|---|---|
+| grunt | Goblin | 42 | 11 | 1.7 | 1 | fodder |
+| imp | Imp | 26 | 7 | 2.7 | 4 | fast, fragile |
+| brute | Brute | 95 | 22 | 1.1 | 3 | heavy hitter |
+| wraith | Wraith | 70 | 14 | 2.35 | 4 | ranged bolts |
+| golem | Golem | 190 | 34 | 0.85 | 6 | knockback-proof, drops loot |
+| mimic | Mimic | 120 | 26 | 2.45 | 1 | ambushes from chests |
+
+- Floor enemy count: `min(4 + floor*2, 18)`. Mix weights per floor: grunt 10; imp 5 (f≥4); brute 5 (f≥3); wraith 6 (f≥4); golem `3+min(f-6,5)` (f≥6).
+- Floor scaling: HP ×(1+0.07(f−1)), DMG ×(1+0.05(f−1)).
+- Bonus spawns: chest mimics (`revealMimic`, ×1.4 HP / ×1.15 DMG), secret-chamber golem nests (30% of chambers roll chest / portal / golem nest).
+
+## Other systems (frequently referenced)
+- **Power-ups:** `POWERUPS` array (22 items), rarities `RARITIES` (common→legendary, floor-scaled weights, `rollRarity`). Chest opens draft of 3 cards. Owned counts in `owned{}`. `puIcon(id)` draws 64px pixel-art icons; `dico()` inlines stat icons `{dmg}` etc.
+- **Pause menu:** card with player stats + power-ups (`renderPlayerCard()` → `#pcWrap`) ALWAYS rendered under the option buttons (FPS / ENEMY STATS / RUN STATS; the latter two + close use `openStatsWin/closeStatsWin` + `#statsWin`). Pause entry points: Esc handler and touch `tPause` — both call `renderPlayerCard()`. Left-side HUD power-up list was REMOVED (user request); bottom-left `#blCorner` keeps only DMG/CRIT/SPD/AS stats line (`updateStats`).
+- **Player stats object:** `player` = {level, xp, maxhp, hp, dmgMul, speedMul, atkSpdMul, critBonus, lifesteal, dr, thorns, invulnBonus, kbMul, dashCdMul, slowOnHit, shockOnHit, burnOnHit, omni, berserk, killStack, revive, reviveUsed, ...}; reset in `resetPlayerStats()`. Base DMG 22–30, base SPD 3.3, base crit 10%, dash CD 1.1s.
+- **Deterministic seeds:** `mulberry32(floorSeed(fl))`; `?seed=12345` URL param pins the run; seed shown in pause menu (`updateSeedLine`), click to copy.
+- **Rendering:** raw WebGL2, lambert shader + up to 8 point lights + exp fog; procedural sprite textures (`texGoblin` etc.); WebAudio sfx (`sfx()`); fight feedback = hitstop, screenshake, blood/death particle bursts, damage numbers, crosshair hit flash, kill/levelup toasts.
+
+## User preferences / history decisions
+- Accent on **nice fight feedback**; layout made **more vertical** early on; mouse look required (was broken once).
+- XP requirement must NOT depend on floor number (user explicitly rejected floor-linked `floorXpNeed`).
+- Walls are 2-sided quads; single-file constraint (`rogue.html` only).
+- User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
+
+## Commit history (newest first)
+- `4eba4f6` player card always under pause buttons; drop PLAYER button/window
+- `f17be9c` pause PLAYER card + remove left-side power-up list (+ .gitignore)
+- `0c0f55c` XP formulas per type scaling with floor; drop floor-XP plan
+- `f553fca` initial: game with XP levels, fixed curve, floor-XP plan (superseded)

@@ -43,7 +43,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 ## Other systems (frequently referenced)
 - **Power-ups:** `POWERUPS` array (22 items), rarities `RARITIES` (common→legendary, floor-scaled weights, `rollRarity`). Chest opens draft of 3 cards. Owned counts in `owned{}`. `puIcon(id)` draws 64px pixel-art icons; `dico()` inlines stat icons `{dmg}` etc.
 - **Pause menu:** card with player stats + power-ups (`renderPlayerCard()` → `#pcWrap`) ALWAYS rendered under the option buttons (FPS / ENEMY STATS / RUN STATS; the latter two + close use `openStatsWin/closeStatsWin` + `#statsWin`). Pause entry points: Esc handler and touch `tPause` — both call `renderPlayerCard()`. Left-side HUD power-up list was REMOVED (user request); bottom-left `#blCorner` keeps only DMG/CRIT/SPD/AS stats line (`updateStats`).
-- **Player stats object:** `player` = {level, xp, maxhp, hp, dmgMul, speedMul, atkSpdMul, critBonus, lifesteal, dr, thorns, invulnBonus, kbMul, dashCdMul, slowOnHit, shockOnHit, burnOnHit, omni, berserk, killStack, revive, reviveUsed, ...}; reset in `resetPlayerStats()`. Base DMG 22–30, base SPD 3.3, base crit 10%, dash CD 1.1s.
+- **Player stats object:** `player` = {level, xp, maxhp, hp, baseDmg (22, +8 per-hit roll), dmgMul, speedMul, atkSpdMul, critBonus, lifesteal, dr, thorns, invulnBonus, kbMul, dashCdMul, slowOnHit, shockOnHit, burnOnHit, omni, berserk, killStack, revive, reviveUsed, ...}; reset in `resetPlayerStats()`. Base DMG 22–30, base SPD 3.3, base crit 10%, dash CD 1.1s.
 - **Deterministic seeds:** `mulberry32(floorSeed(fl))`; `?seed=12345` URL param pins the run; seed shown in pause menu (`updateSeedLine`), click to copy.
 - **Rendering:** raw WebGL2, lambert shader + up to 8 point lights + exp fog; procedural sprite textures (`texGoblin` etc.); WebAudio sfx (`sfx()`); fight feedback = hitstop, screenshake, blood/death particle bursts, damage numbers, crosshair hit flash, kill/levelup toasts.
 
@@ -54,6 +54,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- `10675ec` damage split into `player.baseDmg` × `player.dmgMul`; pause card shows BASE DMG + DMG MULT rows; HUD line shows `DMG 22–30 ×mult`
 - `4eba4f6` player card always under pause buttons; drop PLAYER button/window
 - `f17be9c` pause PLAYER card + remove left-side power-up list (+ .gitignore)
 - `0c0f55c` XP formulas per type scaling with floor; drop floor-XP plan

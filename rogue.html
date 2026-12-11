@@ -136,6 +136,16 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .skchip.locked{cursor:default;border-color:rgba(124,212,255,.5)}
 .skchip.locked .skk{color:#9adcff;border-color:rgba(124,212,255,.5);left:50%;transform:translateX(-50%);white-space:nowrap}
 .skchip.drophl{border-color:#e8c66a;box-shadow:0 0 10px rgba(232,198,106,.4)}
+/* hover tooltip on pause-menu skill tiles */
+.skchip .sktip{position:absolute;bottom:calc(100% + calc(8px*var(--us)));left:50%;transform:translateX(-50%);width:calc(216px*var(--us));background:rgba(8,10,18,.97);border:1px solid #3a5678;border-radius:6px;padding:calc(8px*var(--us)) calc(10px*var(--us));text-align:left;white-space:normal;opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none;z-index:30;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+.skchip:hover .sktip{opacity:1;visibility:visible}
+.skchip.locked:hover .sktip{opacity:1;visibility:visible}
+.sktip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:calc(6px*var(--us)) solid transparent;border-top-color:#3a5678}
+.sktip .tk-name{font-size:calc(11.5px*var(--us));font-weight:bold;letter-spacing:1.5px;margin-bottom:calc(3px*var(--us))}
+.sktip .tk-desc{font-size:calc(10.5px*var(--us));line-height:1.45;color:#aeb6c8;letter-spacing:.3px;margin-bottom:calc(5px*var(--us))}
+.sktip .tk-meta{display:flex;justify-content:space-between;gap:calc(8px*var(--us));font-size:calc(9.5px*var(--us));letter-spacing:1px;color:#767e94}
+.sktip .tk-meta b{color:#e8c66a;font-weight:normal}
+.sktip .tk-meta b.cd{color:#7cd4ff}
 .skhint{text-align:center;color:#767e94;font-size:calc(10px*var(--us));letter-spacing:1px;margin-top:calc(8px*var(--us))}
 /* Equipment paper-doll card (middle column of the pause card) */
 .eqdoll{position:relative;width:100%;aspect-ratio:1/1.5;margin-top:calc(6px*var(--us))}
@@ -1516,20 +1526,27 @@ function renderPlayerCard(){
       '<div class="pu-desc">'+dico(p.desc)+'</div></div></div>';
   }
   if(!puHtml)puHtml='<div class="sw-empty">NO POWER-UPS YET —<br>OPEN CHESTS TO DRAFT THEM</div>';
+  const dashCd=(4.0*player.dashCdMul).toFixed(2);
   let skHtml='';
   for(let i=0;i<5;i++){
     const s=SKILLS[player.skillOrder[i]];if(!s)continue;
-    skHtml+='<div class="skchip" data-slot="'+i+'" title="'+s.name+' — '+dico(s.desc)+'">'+
+    skHtml+='<div class="skchip" data-slot="'+i+'">'+
       '<span class="skk">'+(i+1)+'</span>'+
       '<span class="skg" style="color:'+s.col+'">'+s.glyph+'</span>'+
-      '<span class="skname">'+s.name+'</span></div>';
+      '<span class="skname">'+s.name+'</span>'+
+      '<div class="sktip"><div class="tk-name" style="color:'+s.col+'">'+s.name+'</div>'+
+        '<div class="tk-desc">'+dico(s.desc)+'</div>'+
+        '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>CD <b class="cd">'+s.cd+'s</b></span></div></div></div>';
   }
   const skillsHtml='<div class="skwrap">'+
     '<div class="pc-head">SKILLS</div>'+
     '<div class="skrow">'+
-      '<div class="skchip locked" title="DASH · permanent — key SHIFT is fixed">'+
+      '<div class="skchip locked">'+
         '<span class="skk">SHIFT</span><span class="skg" style="color:#7cd4ff">\u00bb</span>'+
-        '<span class="skname" style="color:#9adcff">DASH \u00b7 LOCKED</span></div>'+skHtml+
+        '<span class="skname" style="color:#9adcff">DASH \u00b7 LOCKED</span>'+
+        '<div class="sktip"><div class="tk-name" style="color:#9adcff">DASH · LOCKED</div>'+
+          '<div class="tk-desc">Quick dash burst in your movement direction. Permanent skill — the SHIFT key cannot be unbound or swapped.</div>'+
+          '<div class="tk-meta"><span>KEY <b>SHIFT</b></span><span>CD <b class="cd">'+dashCd+'s</b></span></div></div></div>'+skHtml+
     '</div>'+
     '<div class="skhint">DRAG A SKILL ONTO ANOTHER SLOT TO SWAP THEM \u00b7 KEYS 1\u20135 / TAP ON TOUCH</div>'+
   '</div>';

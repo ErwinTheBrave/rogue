@@ -937,7 +937,6 @@ function genLevel(fl,seedOverride){
     ['wraith',fl>=4?6:0],
     ['golem',fl>=6?3+Math.min(fl-6,5):0]];
   let mixTot=0;for(const m of mix)mixTot+=m[1];
-  const es0=enemies.length;
   for(let n=0;n<count;n++){
     let x,z,tries=0;
     do{
@@ -949,7 +948,6 @@ function genLevel(fl,seedOverride){
     for(const[name,wgt]of mix){if(roll<wgt){type=name;break;}roll-=wgt;}
     spawnEnemy(type,x,z,hpM,dmgM);
   }
-  planFloorXp(enemies.slice(es0),fl); // fixed XP share per floor → lvl 10 by floor 10
   // treasure chest — at least one per floor, in a non-start room
   {
     const pool=rooms.length>2?rooms.slice(1):rooms;
@@ -1010,29 +1008,22 @@ function spawnEnemy(type,x,z,hpMul,dmgMul){
   const t=ETYPES[type];
   const hp=Math.max(1,Math.round(t.hp*(hpMul||1)));
   enemies.push({type,x,z,hp,maxhp:hp,dmg:t.dmg*(dmgMul||1),state:'idle',flash:0,wt:0,atkCd:0.5+rng(),
-    kx:0,kz:0,deadT:0,ph:rng()*6.28,w:t.w,h:t.h,hover:t.hover||0,alpha:t.alpha||1,tx:t.tex(),xp:t.xp||0});
+    kx:0,kz:0,deadT:0,ph:rng()*6.28,w:t.w,h:t.h,hover:t.hover||0,alpha:t.alpha||1,tx:t.tex(),xp:enemyXp(type)});
 }
 
-/* ---- floor XP economy ----
-   Clearing floors 1-10 pays exactly the 3300 XP needed to reach level 10
-   (100+120+160+220+300+400+520+660+820). Each floor owns a share of that pie;
-   the share is distributed over the floor's regular spawns proportionally to
-   their base xp, so floor totals are exact no matter what mix the seed rolls.
-   Mimics and secret-chamber golems keep their base xp as pure bonus — enough
-   to fill overflow, never enough to blow past level 11 (needs 4300). */
-const FLOOR_XP_PLAN=[130,180,240,290,330,360,390,420,450,510];
-let floorXpMul=1;
-function floorXpTarget(fl){return fl<=10?FLOOR_XP_PLAN[fl-1]:FLOOR_XP_PLAN[9]+80*(fl-10);}
-function planFloorXp(list,fl){
-  const target=floorXpTarget(fl);
-  let baseSum=0;for(const e of list)baseSum+=(e.xp||0);
-  floorXpMul=baseSum>0?target/baseSum:1;
-  let sum=0;
-  for(const e of list){e.xp=Math.max(1,Math.round((e.xp||1)*floorXpMul));sum+=e.xp;}
-  if(list.length){ // push rounding drift onto the biggest reward
-    let big=list[0];for(const e of list)if(e.xp>big.xp)big=e;
-    big.xp=Math.max(1,big.xp+(target-sum));
+/* ---- enemy XP rewards: per-type formula that scales with floor depth ----
+   Goblin 19+f · Imp 24+f · Brute 50+2f · Wraith 40+2f · Golem 100+4f · Mimic 125+5f */
+function enemyXp(type){
+  const f=floorNum;
+  switch(type){
+    case 'grunt' :return 19+f;     // Goblin
+    case 'imp'   :return 24+f;
+    case 'brute' :return 50+f*2;   // Brute
+    case 'wraith':return 40+f*2;
+    case 'golem' :return 100+f*4;
+    case 'mimic' :return 125+f*5;
   }
+  return 10+f;
 }
 
 /* --------------------------- particles --------------------------- */
@@ -1424,7 +1415,7 @@ function showEnemyStats(){
       '<div class="bc-row"><span>HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
       '<div class="bc-row"><span>DMG</span><b>'+Math.round(t.dmg*dmgM)+'</b></div>'+
       '<div class="bc-row"><span>SPD</span><b>'+t.speed.toFixed(2)+'</b></div>'+
-      '<div class="bc-row"><span>XP</span><b>'+Math.max(1,Math.round(t.xp*floorXpMul))+'</b></div>'+
+      '<div class="bc-row"><span>XP</span><b>'+enemyXp(key)+'</b></div>'+
       '<div class="bc-row'+(n?'':' zero')+'"><span>ALIVE</span><b>'+n+'</b></div></div>';
   }
   html+='</div>';

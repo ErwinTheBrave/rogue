@@ -1111,11 +1111,11 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   level:1,xp:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
-  dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,thorns:0,
+  baseDmg:22,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,thorns:0,
   invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false};
 function resetPlayerStats(){
-  Object.assign(player,{dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,
+  Object.assign(player,{baseDmg:22,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,
     thorns:0,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   for(const k in owned)delete owned[k];
@@ -1407,7 +1407,8 @@ function renderPlayerCard(){
     ['LEVEL','<b>'+player.level+'</b>'],
     ['XP',Math.floor(player.xp)+' / '+xpNeed(player.level)],
     ['HP','<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
-    ['DMG','<b>'+Math.round(22*dm)+'\u2013'+Math.round(30*dm)+'</b>'],
+    ['BASE DMG','<b>'+player.baseDmg+'\u2013'+(player.baseDmg+8)+'</b>'],
+    ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
     ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
     ['SPD','<b>'+(3.3*player.speedMul).toFixed(2)+'</b>'],
     ['ATK SPD','<b>'+Math.round(100/player.atkSpdMul)+'%</b>'],
@@ -1612,7 +1613,7 @@ function playerAttack(){
     if(!player.omni&&dot<0.42&&d>0.7)continue;
     hitAny=true;
     const crit=rng()<0.10+player.critBonus;
-    let dmg=(22+Math.floor(rng()*9))*player.dmgMul*(rage?1.6:1);
+    let dmg=(player.baseDmg+Math.floor(rng()*9))*player.dmgMul*(rage?1.6:1);
     if(crit)dmg*=2;
     damageEnemy(e,dmg,crit,dx/Math.max(d,0.001),dz/Math.max(d,0.001));
     if(player.slowOnHit&&e.state!=='dead')e.slowT=2;
@@ -2444,7 +2445,7 @@ function updateStats(){
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
   const dm=player.dmgMul*(rage?1.6:1);
   const IC=SI;
-  const l1=IC.dmg+'DMG <b>'+Math.round(22*dm)+'\u2013'+Math.round(30*dm)+'</b><br>'+
+  const l1=IC.dmg+'DMG <b>'+player.baseDmg+'\u2013'+(player.baseDmg+8)+'</b> \u00d7<b>'+dm.toFixed(2)+'</b><br>'+
     IC.crit+'CRIT <b>'+Math.round((0.10+player.critBonus)*100)+'%</b><br>'+
     IC.spd+'SPD <b>'+(3.3*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
     IC.as+'AS <b>'+Math.round(100/player.atkSpdMul)+'%</b>';

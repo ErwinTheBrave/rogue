@@ -128,13 +128,13 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .pu-desc .si{width:calc(10px*var(--us));height:calc(10px*var(--us));vertical-align:calc(-1.5px*var(--us));margin-right:calc(2px*var(--us))}
 /* Pause-menu skills block (below stats): drag chips to swap slots 1–5 */
 .skwrap{width:min(calc(700px*var(--us)),94vw);margin:calc(12px*var(--us)) auto 0;background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(12px*var(--us)) calc(16px*var(--us))}
-.skrow{display:flex;gap:calc(8px*var(--us));flex-wrap:wrap;justify-content:center}
-.skchip{display:flex;align-items:center;gap:calc(8px*var(--us));background:rgba(10,14,24,.85);border:1px solid #2c425e;border-radius:6px;padding:calc(6px*var(--us)) calc(10px*var(--us));cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.skchip .skk{min-width:calc(16px*var(--us));text-align:center;border:1px solid rgba(232,198,106,.5);border-radius:3px;color:#e8c66a;font-size:calc(10px*var(--us));padding:calc(1px*var(--us)) calc(4px*var(--us));letter-spacing:1px}
-.skchip .skg{font-size:calc(15px*var(--us));text-shadow:0 0 6px #000}
-.skchip .skname{font-size:calc(11px*var(--us));letter-spacing:1px;color:#aeb6c8}
+.skrow{display:flex;gap:calc(8px*var(--us));flex-wrap:nowrap;justify-content:center}
+.skchip{position:relative;width:calc(64px*var(--us));height:calc(64px*var(--us));flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:rgba(10,14,24,.85);border:1px solid #2c425e;border-radius:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.skchip .skk{position:absolute;top:calc(3px*var(--us));left:calc(4px*var(--us));min-width:calc(13px*var(--us));text-align:center;border:1px solid rgba(232,198,106,.5);border-radius:3px;color:#e8c66a;font-size:calc(9px*var(--us));padding:0 calc(3px*var(--us));letter-spacing:0}
+.skchip .skg{font-size:calc(24px*var(--us));line-height:1;text-shadow:0 0 6px #000}
+.skchip .skname{display:none}
 .skchip.locked{cursor:default;border-color:rgba(124,212,255,.5)}
-.skchip.locked .skk{color:#9adcff;border-color:rgba(124,212,255,.5)}
+.skchip.locked .skk{color:#9adcff;border-color:rgba(124,212,255,.5);left:50%;transform:translateX(-50%);white-space:nowrap}
 .skchip.drophl{border-color:#e8c66a;box-shadow:0 0 10px rgba(232,198,106,.4)}
 .skhint{text-align:center;color:#767e94;font-size:calc(10px*var(--us));letter-spacing:1px;margin-top:calc(8px*var(--us))}
 /* Equipment paper-doll card (middle column of the pause card) */
@@ -1519,7 +1519,7 @@ function renderPlayerCard(){
   let skHtml='';
   for(let i=0;i<5;i++){
     const s=SKILLS[player.skillOrder[i]];if(!s)continue;
-    skHtml+='<div class="skchip" data-slot="'+i+'">'+
+    skHtml+='<div class="skchip" data-slot="'+i+'" title="'+s.name+' — '+dico(s.desc)+'">'+
       '<span class="skk">'+(i+1)+'</span>'+
       '<span class="skg" style="color:'+s.col+'">'+s.glyph+'</span>'+
       '<span class="skname">'+s.name+'</span></div>';
@@ -1527,7 +1527,7 @@ function renderPlayerCard(){
   const skillsHtml='<div class="skwrap">'+
     '<div class="pc-head">SKILLS</div>'+
     '<div class="skrow">'+
-      '<div class="skchip locked" title="Permanent — key is fixed">'+
+      '<div class="skchip locked" title="DASH · permanent — key SHIFT is fixed">'+
         '<span class="skk">SHIFT</span><span class="skg" style="color:#7cd4ff">\u00bb</span>'+
         '<span class="skname" style="color:#9adcff">DASH \u00b7 LOCKED</span></div>'+skHtml+
     '</div>'+

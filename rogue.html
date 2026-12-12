@@ -3638,7 +3638,7 @@ function updateStats(){
   if(key===lastStatsKey)return;
   lastStatsKey=key;
   $('stLine1').innerHTML=l1;
-  $('stLine2').innerHTML=tags.length?'<span class="tags">'+tags.join(' \u00b7 ')+'</span>':(player.maxhp>100?'MAX HP <b>'+player.maxhp+'</b>':'');
+  $('stLine2').innerHTML=tags.length?'<span class="tags">'+tags.join(' \u00b7 ')+'</span>':'';
 }
 function updateHUD(){
   $('hpbar').style.width=(player.hp/player.maxhp*100)+'%';

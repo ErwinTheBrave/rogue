@@ -1807,7 +1807,7 @@ function itemStatLines(it){
   if(it.atkSpd)L.push('ATK SPD '+it.atkSpd.toFixed(2));
   if(it.dmg&&it.atkSpd)L.push('DPS \u2248'+((it.dmg[0]+it.dmg[1])/2*it.atkSpd).toFixed(1)); /* avg dmg per swing \u00d7 swings/sec */
   if(it.hp)L.push('+'+it.hp+' max HP');
-  if(it.armor)L.push(it.armor+' armor (\u22125%/pt dmg taken)');
+  if(it.armor)L.push(it.armor+' armor (\u00d70.95/pt dmg taken)');
   if(it.dr)L.push('Take '+Math.round(it.dr*100)+'% less damage');
   if(it.crit)L.push('+'+Math.round(it.crit*100)+'% crit');
   if(it.ls)L.push('+'+Math.round(it.ls*100)+'% lifesteal');
@@ -2347,7 +2347,7 @@ function renderPlayerCard(){
   if(player.lifesteal>0)rows.push(['LIFESTEAL','<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.hpRegen>0)rows.push(['HP REGEN','<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push(['MANA REGEN','<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
-  if(player.armor>0)rows.push(['ARMOR','<b>'+player.armor+' pts (\u2212'+Math.round(Math.min(0.75,player.armor*0.05)*100)+'% dmg)</b>']);
+  if(player.armor>0)rows.push(['ARMOR','<b>'+player.armor+' pts (\u00d7'+Math.pow(0.95,player.armor).toFixed(2)+' dmg)</b>']);
   if(player.dr>0)rows.push(['DMG RED','<b>-'+Math.round(player.dr*100)+'% dmg</b>']);
   if(player.thorns>0)rows.push(['THORNS','<b>'+Math.round(player.thorns*100)+'% reflect</b>']);
   if(player.invulnBonus>0)rows.push(['MERCY','<b>+'+player.invulnBonus.toFixed(1)+'s</b>']);
@@ -2865,8 +2865,8 @@ function damageEnemy(e,dmg,crit,nx,nz){
 }
 function damagePlayer(dmg,src){
   if(player.invuln>0||mode!=='play')return;
-  /* armor first: −5% damage taken per armor point (capped at 75%), then damage reduction */
-  dmg=Math.max(1,Math.round(dmg*(1-Math.min(0.75,player.armor*0.05))*(1-player.dr)));
+  /* armor first: damage × 0.95^armor (each point removes 5% of remaining damage), then damage reduction */
+  dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,player.armor)*(1-player.dr)));
   player.hp-=dmg;player.invuln=0.55+player.invulnBonus;
   shake=Math.min(shake+0.25+dmg*0.012,1.5);
   hitstop=0.04;

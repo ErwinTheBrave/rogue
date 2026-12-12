@@ -23,7 +23,7 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Weapon** | dmg mult · crit · crit mult · lifesteal · atk spd mult · knockback — plus the weapon's base DMG range and ATK SPD |
 | **Shield** | armor · damage reduction · thorns · atk spd mult (**only negative**) · move speed (**only negative**) |
 
-**Armor vs damage reduction:** armor is flat points — every point cuts damage taken by 5% (capped at 75% reduction, i.e. 15 pts). Damage reduction is a percentage applied *after* armor. Total: `dmg × (1 − 0.05·armor) × (1 − dmgRed)`.
+**Armor vs damage reduction:** armor is flat points — every point multiplies damage taken by 0.95 (removes 5% of the *remaining* damage, diminishing, never fully immune). Damage reduction is applied *after* armor. Total: `dmg × 0.95^armor × (1 − dmgRed)`.
 
 **Bonus count by rarity:** common 1 · uncommon 2 · magic 2 · rare 3 · epic 3 · legendary 4 (values scale up per tier; Old Sword stays bonus-free).
 
@@ -51,14 +51,14 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 |---|---|---|---|
 | **Buckler** | `buckler` | common | 6 thorns |
 | **Heater Shield** | `heatershield` | common | -8% attack speed |
-| **Spiked Shield** | `spikes` | uncommon | 6 armor (−5%/pt), 4 dmg reduction |
-| **Banded Shield** | `bandedshield` | uncommon | 7 armor (−5%/pt), -8% attack speed |
+| **Spiked Shield** | `spikes` | uncommon | 6 armor (×0.95/pt), 4 dmg reduction |
+| **Banded Shield** | `bandedshield` | uncommon | 7 armor (×0.95/pt), -8% attack speed |
 | **Moonlit Aegis** | `moonlit` | magic | 4 dmg reduction, -8% move speed |
 | **Tortoise Shield** | `tortoise` | magic | -6% move speed, -8% attack speed |
-| **Bulwark of Iron** | `bulwark` | rare | 8 armor (−5%/pt), 8 dmg reduction, -12% move speed |
-| **Spikewall** | `spikewall` | rare | 7 armor (−5%/pt), 6 dmg reduction, -11% move speed |
-| **Emberwall** | `emberwall` | epic | 12 armor (−5%/pt), 10 dmg reduction, -15% move speed |
-| **Stormguard** | `stormguard` | epic | 11 armor (−5%/pt), 10 dmg reduction, 24 thorns |
+| **Bulwark of Iron** | `bulwark` | rare | 8 armor (×0.95/pt), 8 dmg reduction, -12% move speed |
+| **Spikewall** | `spikewall` | rare | 7 armor (×0.95/pt), 6 dmg reduction, -11% move speed |
+| **Emberwall** | `emberwall` | epic | 12 armor (×0.95/pt), 10 dmg reduction, -15% move speed |
+| **Stormguard** | `stormguard` | epic | 11 armor (×0.95/pt), 10 dmg reduction, 24 thorns |
 | **Aegis of the First King** | `firstking` | legendary | 6 dmg reduction, -15% move speed, -13% attack speed, 24 thorns |
 | **Dragonbone Targe** | `dragonbone` | legendary | 11 dmg reduction, -16% move speed, -23% attack speed, 16 thorns |
 
@@ -75,9 +75,9 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Bastion Helm** | `bastionhelm` | rare | +44 max HP, +0.4 mana/s regen, +17 max mana |
 | **Crown of Thorns** | `thorncrown` | rare | -1.3 vision, +0.4 mana/s regen, +14 max mana |
 | **Crown of the Depths** | `deepcrown` | epic | +44 max HP, +0.7 mana/s regen, +17 max mana |
-| **Dreadnought Casque** | `dreadhelm` | epic | +37 max HP, 8 armor (−5%/pt), 1.4 vision |
-| **Crown of the Endless Storm** | `stormcrown` | legendary | +50 max HP, 14 armor (−5%/pt), 2.9 vision, +1.0 mana/s regen |
-| **Sovereign's Diadem** | `sovereign` | legendary | +44 max HP, 10 armor (−5%/pt), 3 vision, +25 max mana |
+| **Dreadnought Casque** | `dreadhelm` | epic | +37 max HP, 8 armor (×0.95/pt), 1.4 vision |
+| **Crown of the Endless Storm** | `stormcrown` | legendary | +50 max HP, 14 armor (×0.95/pt), 2.9 vision, +1.0 mana/s regen |
+| **Sovereign's Diadem** | `sovereign` | legendary | +44 max HP, 10 armor (×0.95/pt), 3 vision, +25 max mana |
 
 ## Armor (`armor`) — 12 items
 
@@ -87,14 +87,14 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Padded Jerkin** | `jerkin` | common | 6 thorns |
 | **Chainshirt** | `chain` | uncommon | 3 dmg reduction, -6% move speed |
 | **Studded Vest** | `studdedvest` | uncommon | 5 dmg reduction, -9% move speed |
-| **Silkweave Robe** | `silkrobe` | magic | +23 max HP, 9 armor (−5%/pt) |
+| **Silkweave Robe** | `silkrobe` | magic | +23 max HP, 9 armor (×0.95/pt) |
 | **Embersilk Vest** | `embersilk` | magic | +20 max HP, 4 dmg reduction |
-| **Blackiron Hauberk** | `blackiron` | rare | +18 max HP, 7 armor (−5%/pt), +0.8 HP/s regen |
-| **Vampire's Doublet** | `vampdoublet` | rare | 9 armor (−5%/pt), 8 dmg reduction, -8% move speed |
+| **Blackiron Hauberk** | `blackiron` | rare | +18 max HP, 7 armor (×0.95/pt), +0.8 HP/s regen |
+| **Vampire's Doublet** | `vampdoublet` | rare | 9 armor (×0.95/pt), 8 dmg reduction, -8% move speed |
 | **Wyrmscale Mail** | `wyrmscale` | epic | 8 dmg reduction, -14% move speed, 23 thorns |
-| **Ghostweave Mantle** | `ghostweave` | epic | 10 armor (−5%/pt), 5 dmg reduction, +1.1 HP/s regen |
-| **Shroud of the Eternal** | `eternalshroud` | legendary | +31 max HP, 18 armor (−5%/pt), 8 dmg reduction, -11% move speed |
-| **Armor of the Lion King** | `lionarmor` | legendary | 17 armor (−5%/pt), -12% move speed, 24 thorns, +1.5 HP/s regen |
+| **Ghostweave Mantle** | `ghostweave` | epic | 10 armor (×0.95/pt), 5 dmg reduction, +1.1 HP/s regen |
+| **Shroud of the Eternal** | `eternalshroud` | legendary | +31 max HP, 18 armor (×0.95/pt), 8 dmg reduction, -11% move speed |
+| **Armor of the Lion King** | `lionarmor` | legendary | 17 armor (×0.95/pt), -12% move speed, 24 thorns, +1.5 HP/s regen |
 
 ## Gloves (`gloves`) — 12 items
 
@@ -102,15 +102,15 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 |---|---|---|---|
 | **Leather Gloves** | `glovelets` | common | 9% attack speed |
 | **Workman's Gloves** | `workgloves` | common | 4% crit |
-| **Battlewraps** | `battlewraps` | uncommon | 5 armor (−5%/pt), 5% damage |
+| **Battlewraps** | `battlewraps` | uncommon | 5 armor (×0.95/pt), 5% damage |
 | **Tactician's Gloves** | `tactigloves` | uncommon | 3% crit, ×1.14 knockback |
-| **Gloves of Haste** | `hastegloves` | magic | +18 max HP, 9 armor (−5%/pt) |
+| **Gloves of Haste** | `hastegloves` | magic | +18 max HP, 9 armor (×0.95/pt) |
 | **Shadowfist Wraps** | `shadowfist` | magic | 7% attack speed, ×1.36 knockback |
 | **Gauntlets of Force** | `forcegaunt` | rare | +37 max HP, 7% crit, 10% damage |
-| **Grip of the Giant** | `giantgrip` | rare | 8 armor (−5%/pt), -8% attack speed, 7% damage |
-| **Bloodfang Grips** | `bloodfang` | epic | 13 armor (−5%/pt), 8% damage, ×1.17 knockback |
+| **Grip of the Giant** | `giantgrip` | rare | 8 armor (×0.95/pt), -8% attack speed, 7% damage |
+| **Bloodfang Grips** | `bloodfang` | epic | 13 armor (×0.95/pt), 8% damage, ×1.17 knockback |
 | **Thunderfists** | `thunderfists` | epic | 10% crit, -18% attack speed, 8% damage |
-| **Gauntlets of the Titan** | `titangants` | legendary | +58 max HP, 18 armor (−5%/pt), -12% attack speed, ×1.64 knockback |
+| **Gauntlets of the Titan** | `titangants` | legendary | +58 max HP, 18 armor (×0.95/pt), -12% attack speed, ×1.64 knockback |
 | **Midnight Grips** | `nightgrips` | legendary | 9% crit, -20% attack speed, 16% damage, ×1.54 knockback |
 
 ## Boots (`boots`) — 12 items
@@ -119,16 +119,16 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 |---|---|---|---|
 | **Worn Boots** | `wornboots` | common | 3 dmg reduction |
 | **Strapped Sandals** | `sandals` | common | ×0.89 dash cd |
-| **Ironbark Greaves** | `greaves` | uncommon | +18 max HP, 4 armor (−5%/pt) |
-| **Marching Boots** | `marchboots` | uncommon | 5 armor (−5%/pt), ×0.85 dash cd |
+| **Ironbark Greaves** | `greaves` | uncommon | +18 max HP, 4 armor (×0.95/pt) |
+| **Marching Boots** | `marchboots` | uncommon | 5 armor (×0.95/pt), ×0.85 dash cd |
 | **Swiftstep Boots** | `swiftstep` | magic | +16 max HP, 10% move speed |
 | **Moss-Tread Boots** | `mosstread` | magic | 9% move speed, ×0.82 dash cd |
-| **Boots of the Charger** | `chargerboots` | rare | +45 max HP, 12 armor (−5%/pt), 4 dmg reduction |
-| **Silent Stalkers** | `stalkers` | rare | +31 max HP, 10 armor (−5%/pt), 4 dmg reduction |
-| **Groundshaker Boots** | `groundshaker` | epic | +53 max HP, 8 armor (−5%/pt), 8 dmg reduction |
-| **Stormstrider Greaves** | `stormstrider` | epic | 10 armor (−5%/pt), 10 dmg reduction, ×0.73 dash cd |
-| **Treads of the West Wind** | `westwind` | legendary | +38 max HP, 11 armor (−5%/pt), 12% move speed, ×0.64 dash cd |
-| **Worldwaker Sabatons** | `worldwaker` | legendary | +29 max HP, 17 armor (−5%/pt), 6 dmg reduction, ×0.78 dash cd |
+| **Boots of the Charger** | `chargerboots` | rare | +45 max HP, 12 armor (×0.95/pt), 4 dmg reduction |
+| **Silent Stalkers** | `stalkers` | rare | +31 max HP, 10 armor (×0.95/pt), 4 dmg reduction |
+| **Groundshaker Boots** | `groundshaker` | epic | +53 max HP, 8 armor (×0.95/pt), 8 dmg reduction |
+| **Stormstrider Greaves** | `stormstrider` | epic | 10 armor (×0.95/pt), 10 dmg reduction, ×0.73 dash cd |
+| **Treads of the West Wind** | `westwind` | legendary | +38 max HP, 11 armor (×0.95/pt), 12% move speed, ×0.64 dash cd |
+| **Worldwaker Sabatons** | `worldwaker` | legendary | +29 max HP, 17 armor (×0.95/pt), 6 dmg reduction, ×0.78 dash cd |
 
 ## Ring (`ring`) — 12 items
 

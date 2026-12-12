@@ -1277,14 +1277,14 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,thorns:0,
-  mana:50,maxmana:50,
+  mana:50,maxmana:50,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
   skillOrder:[],skillCd:{},skillLv:{}}; /* skills are not starting gear — chests hide them */
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,
-    mana:50,maxmana:50,
+    mana:50,maxmana:50,hpRegen:0,manaRegen:0,
     thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=[];player.skillCd={};player.skillLv={};
@@ -1297,6 +1297,7 @@ const INV_SLOTS=['helmet','armor','gloves','boots','lhand','rhand','ring','amule
 // item: {name, slot, dmg:[min,max], atkSpd, rarity}
 /* item stat fields: dmg:[min,max]+atkSpd (weapons); hp/dr/crit/ls/spd/aspd/dmgPct/thorns/invuln are
    additive bonuses (dr/crit/ls/spd/aspd/dmgPct as ratios), kb & dashCd are multipliers, plus hit flags. */
+const SLOT_LABEL={lhand:'shield',rhand:'weapon'}; /* display names for hand slots */
 const ITEMS={
   /* --- right hand --- */
   oldsword:{name:'Old Sword',slot:'rhand',dmg:[22,30],atkSpd:1.5,rarity:'common'},
@@ -1412,6 +1413,58 @@ const ITEMS={
   firststar:{name:'Star of the First Age',slot:'amulet',vis:2,invuln:0.2,rarity:'legendary'},
   ruinpendant:{name:'Pendant of Ruin',slot:'amulet',dmgPct:0.12,shockOnHit:true,rarity:'legendary'}
 };
+/* ---- bonus rework: each item TYPE grants bonuses from its own pool ----
+   helmet: hp/armor/vision(±)/mana regen/max mana · armor: hp/armor/hp regen/thorns/move speed(−)
+   gloves: hp/armor/dmg mult/crit/kb/atk spd(±) · boots: hp/armor/move spd/dash cd
+   ring: crit/crit mult/atk spd/lifesteal/hp regen/armor · amulet: max mana/mana regen/hp regen/lifesteal/thorns/dash cd
+   weapon: dmg mult/crit/crit mult/lifesteal/atk spd/kb · shield: armor/thorns/atk spd(−)/move speed(−)
+   Bonus count scales with rarity (1/2/2/3/3/4); negatives only on items with 3+ bonuses.
+   Deterministic per item id, so loot & icons stay stable across sessions. */
+(function reworkItemBonuses(){
+  const POOL={
+    helmet:['hp','dr','vis','mregen','mmax'],
+    armor:['hp','dr','hregen','thorns','spd'],
+    gloves:['hp','dr','dmgPct','crit','kb','aspd'],
+    boots:['hp','dr','spd','dashCd'],
+    ring:['crit','critDmg','aspd','ls','hregen','dr'],
+    amulet:['mmax','mregen','hregen','ls','thorns','dashCd'],
+    rhand:['dmgPct','crit','critDmg','ls','aspd','kb'],
+    lhand:['dr','thorns','aspd','spd']
+  }; /* spd/aspd may go negative (armor/shield: always; helmet vis & gloves aspd: 3+ bonuses only) */
+  const CNT={common:1,uncommon:2,magic:2,rare:3,epic:3,legendary:4};
+  const SCALE={common:1,uncommon:1.2,magic:1.45,rare:1.75,epic:2.1,legendary:2.6};
+  const RANGE={hp:[10,26],dr:[0.02,0.05],vis:[0.6,1.2],mregen:[0.2,0.4],mmax:[5,12],
+    hregen:[0.3,0.7],spd:[0.04,0.08],thorns:[5,12],dmgPct:[0.03,0.07],crit:[0.02,0.05],
+    critDmg:[0.08,0.18],aspd:[0.04,0.09],ls:[0.02,0.045],kb:[0.08,0.25],dashCd:[0.08,0.18]};
+  const BONUS_FIELDS=['hp','dr','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','shockOnHit','hregen','mregen','mmax','critDmg'];
+  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
+  const rand=(h,k)=>{let x=(h+Math.imul(k,374761393))>>>0;x=(x^(x>>>13))>>>0;x=Math.imul(x,1274126177)>>>0;return ((x^(x>>>16))>>>0)/4294967296;};
+  for(const id in ITEMS){
+    const it=ITEMS[id];
+    if(id==='oldsword')continue; /* starting weapon stays bare */
+    for(const k of BONUS_FIELDS)delete it[k]; /* wipe hand-rolled bonuses; name/rarity/dmg/atkSpd survive */
+    const pool=POOL[it.slot];if(!pool)continue;
+    const count=Math.min(CNT[it.rarity]||2,pool.length),sc=SCALE[it.rarity]||1,h0=hash(id);
+    const pick=[];let seed=h0;
+    while(pick.length<count){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const f=pool[seed%pool.length];if(pick.indexOf(f)<0)pick.push(f);}
+    for(let i=0;i<pick.length;i++){
+      const f=pick[i],t=rand(hash(id),i*7+1),r=RANGE[f];
+      let v=(r[0]+(r[1]-r[0])*t)*sc;
+      /* negatives only where the design allows: armor/shield speed always,
+         gloves aspd & helmet vision on 3+ bonus items, never elsewhere */
+      let neg=(f==='spd'&&(it.slot==='armor'||it.slot==='lhand'))
+        ||(f==='aspd'&&(it.slot==='lhand'||(it.slot==='gloves'&&pick.length>=3)))
+        ||(f==='vis'&&it.slot==='helmet'&&pick.length>=3&&rand(hash(id+f),3)<0.5);
+      if(f==='kb')it.kb=+(1+v).toFixed(2);
+      else if(f==='dashCd')it.dashCd=+(1-v).toFixed(2);
+      else if(f==='dr')it.dr=+v.toFixed(3);
+      else if(f==='mregen'||f==='hregen')it[f]=+v.toFixed(2);
+      else if(f==='hp'||f==='thorns'||f==='mmax')it[f]=Math.round(v);
+      else if(f==='vis')it.vis=+(neg?-v:v).toFixed(1);
+      else it[f]=+(neg?-v:v).toFixed(3);
+    }
+  }
+})();
 let inventory={};   // slot -> item id | null
 function resetInventory(){inventory={helmet:null,armor:null,gloves:null,boots:null,lhand:null,rhand:'oldsword',ring:null,amulet:null};}
 function rarCol(r){const e=RARITIES.find(q=>q[0]===r);return e?e[1]:'#a8a8b2';}
@@ -1700,26 +1753,27 @@ function itemTipHTML(it){
 function equippedWeapon(){return inventory.rhand?ITEMS[inventory.rhand]:null;}
 /* currently-applied equipment bonuses (delta bookkeeping so power-up stat
    changes and gear changes can coexist without clobbering each other) */
-let eqTot={hp:0,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,kbM:1,dashM:1,shock:false};
+let eqTot={hp:0,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,kbM:1,dashM:1,shock:false};
 function recalcEquipment(hard){
   const w=equippedWeapon();
   player.baseDmg=w?w.dmg[0]:22;
   player.dmgAdd=w?w.dmg[1]-w.dmg[0]:8;
   player.baseAtkSpd=w?w.atkSpd:1.5;
   /* sum bonuses from every equipped item */
-  const n={hp:0,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,kbM:1,dashM:1,shock:false};
+  const n={hp:0,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,kbM:1,dashM:1,shock:false};
   for(const s of INV_SLOTS){
     const it=inventory[s]?ITEMS[inventory[s]]:null;if(!it)continue;
     n.hp+=it.hp||0;n.dr+=it.dr||0;n.crit+=it.crit||0;n.ls+=it.ls||0;n.spd+=it.spd||0;
     n.aspd+=it.aspd||0;n.dmgPct+=it.dmgPct||0;n.thorns+=it.thorns||0;n.invuln+=it.invuln||0;
     n.vis+=it.vis||0;
+    n.hregen+=it.hregen||0;n.mregen+=it.mregen||0;n.mmax+=it.mmax||0;n.cdmg+=it.critDmg||0;
     if(it.kb)n.kbM*=it.kb;
     if(it.dashCd)n.dashM*=it.dashCd;
     if(it.shockOnHit)n.shock=true;
   }
   /* hard=true: player stat fields were just reset to baseline, so only the
      maxhp contribution needs undoing (maxhp persists across resets) */
-  const o=hard?{hp:eqTot.hp,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,kbM:1,dashM:1,shock:false}:eqTot;
+  const o=hard?{hp:eqTot.hp,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,kbM:1,dashM:1,shock:false}:eqTot;
   const dHp=n.hp-o.hp;
   if(dHp>0)player.hp+=dHp; /* equipping HP gear heals the gained amount */
   player.maxhp+=dHp;
@@ -1729,6 +1783,11 @@ function recalcEquipment(hard){
   player.lifesteal+=n.ls-o.ls;
   player.speedMul=Math.max(0.2,player.speedMul+n.spd-o.spd);
   player.vision=Math.max(4,player.vision+n.vis-o.vis); /* vision distance stat (cells) */
+  player.maxmana+=n.mmax-o.mmax; /* max mana gear; clamp current mana if it shrank */
+  if(player.mana>player.maxmana)player.mana=player.maxmana;
+  player.hpRegen=Math.max(0,player.hpRegen+n.hregen-o.hregen);
+  player.manaRegen=Math.max(0,player.manaRegen+n.mregen-o.mregen);
+  player.critDmg=Math.max(1.5,player.critDmg+n.cdmg-o.cdmg);
   player.atkSpdMul*=(1+o.aspd)/(1+n.aspd); /* same convention as Bladed Haste: lower = faster */
   player.dmgMul+=n.dmgPct-o.dmgPct;
   player.thorns=Math.max(0,player.thorns+n.thorns-o.thorns);
@@ -1748,15 +1807,19 @@ function itemStatLines(it){
   if(it.dr)L.push('Take '+Math.round(it.dr*100)+'% less damage');
   if(it.crit)L.push('+'+Math.round(it.crit*100)+'% crit');
   if(it.ls)L.push('+'+Math.round(it.ls*100)+'% lifesteal');
-  if(it.spd)L.push('+'+Math.round(it.spd*100)+'% move speed');
-  if(it.vis)L.push('+'+it.vis+' vision distance');
-  if(it.aspd)L.push('+'+Math.round(it.aspd*100)+'% attack speed');
+  if(it.spd)L.push((it.spd>0?'+':'')+Math.round(it.spd*100)+'% move speed');
+  if(it.vis)L.push((it.vis>0?'+':'')+it.vis.toFixed(1)+' vision distance');
+  if(it.aspd)L.push((it.aspd>0?'+':'')+Math.round(it.aspd*100)+'% attack speed');
   if(it.dmgPct)L.push('+'+Math.round(it.dmgPct*100)+'% damage');
   if(it.kb)L.push('+'+Math.round((it.kb-1)*100)+'% knockback');
   if(it.thorns)L.push('Reflect '+it.thorns+' damage');
   if(it.invuln)L.push('+'+it.invuln.toFixed(1)+'s mercy after hits');
   if(it.dashCd)L.push('Dash cooldown \u00d7'+it.dashCd.toFixed(2));
   if(it.shockOnHit)L.push('Hits unleash a shock burst');
+  if(it.critDmg)L.push('+'+Math.round(it.critDmg*100)+'% crit damage');
+  if(it.hregen)L.push('+'+it.hregen.toFixed(1)+' HP/s regen');
+  if(it.mregen)L.push('+'+it.mregen.toFixed(1)+' mana/s regen');
+  if(it.mmax)L.push('+'+it.mmax+' max mana');
   return L;
 }
 
@@ -2007,7 +2070,7 @@ function openChest(c){
     card.style.boxShadow='0 0 18px '+col+'55';
     card.innerHTML='<img class="pi" src="'+itemIcon(drop.id)+'">'+
       '<div class="pn">'+it.name+'</div>'+
-      '<div class="rn" style="color:'+col+'">'+it.rarity.toUpperCase()+' \u00b7 '+it.slot.toUpperCase()+'</div>'+
+      '<div class="rn" style="color:'+col+'">'+it.rarity.toUpperCase()+' \u00b7 '+(SLOT_LABEL[it.slot]||it.slot).toUpperCase()+'</div>'+
       '<div class="pd">'+itemStatLines(it).join('<br>')+'</div>';
     body.appendChild(card);
   }else{
@@ -2088,7 +2151,7 @@ function showSwap(newId){
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
   const it=ITEMS[newId],cur=ITEMS[inventory[it.slot]];
   const col=rarCol(it.rarity);
-  $('lootSub2').textContent=it.slot.toUpperCase()+' SLOT';
+  $('lootSub2').textContent=(SLOT_LABEL[it.slot]||it.slot).toUpperCase()+' SLOT';
   const body=$('lootBody2');body.innerHTML='';
   const cmp=document.createElement('div');cmp.className='btnrow';
   cmp.innerHTML='<div class="lootcard"><div class="pn">'+cur.name+'</div>'+
@@ -2278,6 +2341,8 @@ function renderPlayerCard(){
     ['DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>']
   ];
   if(player.lifesteal>0)rows.push(['LIFESTEAL','<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
+  if(player.hpRegen>0)rows.push(['HP REGEN','<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
+  if(player.manaRegen>0)rows.push(['MANA REGEN','<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
   if(player.dr>0)rows.push(['ARMOR','<b>-'+Math.round(player.dr*100)+'% dmg</b>']);
   if(player.thorns>0)rows.push(['THORNS','<b>'+Math.round(player.thorns*100)+'% reflect</b>']);
   if(player.invulnBonus>0)rows.push(['MERCY','<b>+'+player.invulnBonus.toFixed(1)+'s</b>']);
@@ -2836,7 +2901,8 @@ function updatePlayer(dt){
   player.dashCd=Math.max(0,player.dashCd-dt);
   player.dashT=Math.max(0,player.dashT-dt);
   for(const k in player.skillCd)player.skillCd[k]=Math.max(0,player.skillCd[k]-dt);
-  if(player.mana<player.maxmana)player.mana=Math.min(player.maxmana,player.mana+MANA_REGEN*dt);
+  if(player.mana<player.maxmana)player.mana=Math.min(player.maxmana,player.mana+(MANA_REGEN+player.manaRegen)*dt);
+  if(player.hpRegen>0&&player.hp>0&&player.hp<player.maxhp)player.hp=Math.min(player.maxhp,player.hp+player.hpRegen*dt); /* HP regen gear */
   player.invuln=Math.max(0,player.invuln-dt);
   // move
   let mx=0,mz=0;

@@ -1,7 +1,10 @@
 # ROGUE — Enemy Reference
 
-All enemy data lives in the `ETYPES` registry in `rogue.html` (keyed by internal type).
-Values below are the **current post-buff** stats (all six types got +HP / +DMG on 2026-12-12).
+**This file is the source of truth for enemy base stats and XP rewards.**
+After editing the base-stats table or XP table, run `python sync_enemies.py` —
+it rewrites the matching fields in the `ETYPES` registry and `enemyXp()` in
+`rogue.html` (code-only fields like textures, colors, AI flags, tips are kept
+as-is; prose sections are documentation, not synced).
 
 ## Base stats (`ETYPES`)
 

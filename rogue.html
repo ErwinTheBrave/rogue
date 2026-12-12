@@ -898,7 +898,7 @@ function genLevel(fl,seedOverride){
   curFloorSeed=(seedOverride!==undefined)?(seedOverride>>>0):floorSeed(fl);
   rng=mulberry32(curFloorSeed|0);
   updateSeedLine();
-  grid.fill(1);explored.fill(0);torches=[];rooms=[];enemies.length=0;pickups.length=0;particles.length=0;chests.length=0;projectiles.length=0;chestNear=null;
+  grid.fill(1);explored.fill(0);torches=[];rooms=[];enemies.length=0;pickups.length=0;particles.length=0;chests.length=0;projectiles.length=0;chestNear=null;homeFields.clear();
   // rooms
   let att=0;
   while(att<90&&rooms.length<11){
@@ -1107,6 +1107,11 @@ const ETYPES={
   mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:120, speed:2.45,dmg:26,range:1.45,score:75,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.22,kb:0.55,minFloor:1,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[];
+/* ---- enemy home-leash AI tuning ----
+   aggro : player closer than this and the enemy wakes up (idle → chase)
+   leash : player farther than this from the enemy's HOME and it gives chase (chase → return)
+   reaggro: while returning, a player this close makes it turn and fight */
+const ENEMY_AGGRO=15,ENEMY_LEASH=18,ENEMY_REAGGRO=8;
 let chestOpen=false,chestNear=null;
 let secretDoors=[],secretPortals=[],secretNear=null;
 const secretCells=new Uint8Array(GW*GH); // chamber cells masked off the minimap until opened
@@ -1114,10 +1119,17 @@ const secretSeen=new Uint8Array(GW*GH);  // set once a chamber cell is actually 
 let secretDoorSet=new Set();
 let mimicSeenFloor=false,golemNestSeenFloor=false; // set on reveal — bestiary hides undiscovered mimic / below-minFloor nest golem until then
 const owned={};
+function roomAt(x,z){
+  const i=Math.floor(x),j=Math.floor(z);
+  for(const r of rooms)if(i>=r.x&&i<r.x+r.w&&j>=r.y&&j<r.y+r.h)return r;
+  return null;
+}
 function spawnEnemy(type,x,z,hpMul,dmgMul){
   const t=ETYPES[type];
   const hp=Math.max(1,Math.round(t.hp*(hpMul||1)));
-  enemies.push({type,x,z,hp,maxhp:hp,dmg:t.dmg*(dmgMul||1),state:'idle',flash:0,wt:0,atkCd:0.5+rng(),
+  // hx/hz = home position (spawn spot / guarded chest / nest); room = its home room.
+  // Enemies leash back here when the player runs too far.
+  enemies.push({type,x,z,hx:x,hz:z,room:roomAt(x,z),hp,maxhp:hp,dmg:t.dmg*(dmgMul||1),state:'idle',flash:0,wt:0,atkCd:0.5+rng(),
     kx:0,kz:0,deadT:0,ph:rng()*6.28,w:t.w,h:t.h,hover:t.hover||0,alpha:t.alpha||1,tx:t.tex(),xp:enemyXp(type)});
 }
 
@@ -1165,6 +1177,34 @@ function sparkBurst(x,y,z,n,col,spd,grav){
 
 /* ----------------------------- BFS -------------------------------- */
 const bfsQ=new Int32Array(GW*GH);
+/* BFS distance fields toward enemy home cells, cached per cell so a whole pack
+   sharing a home room builds the field only once. Invalidated on new floor or
+   when a secret door changes the grid. */
+const homeFields=new Map();
+function homeFlowField(hx,hz){
+  let hc=Math.floor(hz)*GW+Math.floor(hx);
+  const walkable=c=>c>=0&&c<GW*GH&&grid[c]!==1;
+  if(!walkable(hc)){
+    // home cell is solid (shouldn't happen) — fall back to nearest open cell
+    let best=-1,bd=1e9;
+    for(let c=0;c<GW*GH;c++){if(grid[c]===1)continue;const d=(c%GW+0.5-hx)**2+(Math.floor(c/GW)+0.5-hz)**2;if(d<bd){bd=d;best=c;}}
+    if(best<0)return null;hc=best;
+  }
+  const cached=homeFields.get(hc);
+  if(cached)return cached;
+  const f=new Int32Array(GW*GH).fill(-1);
+  let head=0,tail=0;
+  f[hc]=0;bfsQ[tail++]=hc;
+  while(head<tail){
+    const c=bfsQ[head++],ci=c%GW,cj=(c-ci)/GW,d=f[c]+1;
+    if(ci>0&&grid[c-1]!==1&&f[c-1]<0){f[c-1]=d;bfsQ[tail++]=c-1;}
+    if(ci<GW-1&&grid[c+1]!==1&&f[c+1]<0){f[c+1]=d;bfsQ[tail++]=c+1;}
+    if(cj>0&&grid[c-GW]!==1&&f[c-GW]<0){f[c-GW]=d;bfsQ[tail++]=c-GW;}
+    if(cj<GH-1&&grid[c+GW]!==1&&f[c+GW]<0){f[c+GW]=d;bfsQ[tail++]=c+GW;}
+  }
+  homeFields.set(hc,f);
+  return f;
+}
 function computeField(){
   field.fill(-1);
   const pc=Math.floor(player.z)*GW+Math.floor(player.x);
@@ -1264,7 +1304,84 @@ const ITEMS={
   bonecharm:{name:'Bone Charm',slot:'amulet',hp:10,invuln:0.1,rarity:'common'},
   riftcharm:{name:'Amulet of the Rift',slot:'amulet',dashCd:0.80,rarity:'magic'},
   farsight:{name:'Amulet of Farsight',slot:'amulet',vis:1.5,rarity:'magic'},
-  stormtalis:{name:'Talisman of Storms',slot:'amulet',shockOnHit:true,rarity:'epic'}
+  stormtalis:{name:'Talisman of Storms',slot:'amulet',shockOnHit:true,rarity:'epic'},
+  /* --- expansion pack: every slot has ≥2 items of every rarity --- */
+  /* right hand */
+  woodaxe:{name:'Woodcutter\'s Axe',slot:'rhand',dmg:[24,40],atkSpd:1.2,rarity:'uncommon'},
+  silversaber:{name:'Silver Saber',slot:'rhand',dmg:[26,42],atkSpd:1.45,rarity:'magic'},
+  claymore:{name:'Moss-eaten Claymore',slot:'rhand',dmg:[30,50],atkSpd:1.1,rarity:'magic'},
+  echosaber:{name:'Saber of Echoes',slot:'rhand',dmg:[32,46],atkSpd:1.7,crit:0.04,rarity:'rare'},
+  nightreaver:{name:'Nightreaver',slot:'rhand',dmg:[36,54],atkSpd:1.45,ls:0.05,rarity:'epic'},
+  skyfall:{name:'Skyfall',slot:'rhand',dmg:[38,58],atkSpd:1.35,crit:0.08,rarity:'epic'},
+  sunsever:{name:'Sunsever',slot:'rhand',dmg:[46,70],atkSpd:1.5,crit:0.10,rarity:'legendary'},
+  /* left hand */
+  heatershield:{name:'Heater Shield',slot:'lhand',hp:18,rarity:'common'},
+  bandedshield:{name:'Banded Shield',slot:'lhand',hp:30,dr:0.03,rarity:'uncommon'},
+  moonlit:{name:'Moonlit Aegis',slot:'lhand',hp:25,invuln:0.08,rarity:'magic'},
+  tortoise:{name:'Tortoise Shield',slot:'lhand',hp:50,rarity:'magic'},
+  bulwark:{name:'Bulwark of Iron',slot:'lhand',hp:55,dr:0.08,rarity:'rare'},
+  spikewall:{name:'Spikewall',slot:'lhand',hp:40,thorns:15,rarity:'rare'},
+  stormguard:{name:'Stormguard',slot:'lhand',hp:45,thorns:20,rarity:'epic'},
+  firstking:{name:'Aegis of the First King',slot:'lhand',hp:70,dr:0.12,rarity:'legendary'},
+  dragonbone:{name:'Dragonbone Targe',slot:'lhand',hp:60,dr:0.05,thorns:25,rarity:'legendary'},
+  /* helmet */
+  clothhood:{name:'Cloth Hood',slot:'helmet',hp:14,rarity:'common'},
+  watchhelm:{name:'Watchman\'s Helm',slot:'helmet',hp:28,dr:0.03,rarity:'uncommon'},
+  huntvisor:{name:'Helm of the Hunt',slot:'helmet',hp:20,spd:0.06,rarity:'magic'},
+  dreamcirclet:{name:'Dreamer\'s Circlet',slot:'helmet',hp:15,vis:1,rarity:'magic'},
+  bastionhelm:{name:'Bastion Helm',slot:'helmet',hp:40,dr:0.05,rarity:'rare'},
+  deepcrown:{name:'Crown of the Depths',slot:'helmet',hp:35,invuln:0.15,rarity:'epic'},
+  dreadhelm:{name:'Dreadnought Casque',slot:'helmet',hp:50,dr:0.06,rarity:'epic'},
+  sovereign:{name:'Sovereign\'s Diadem',slot:'helmet',hp:45,crit:0.08,vis:1,rarity:'legendary'},
+  stormcrown:{name:'Crown of the Endless Storm',slot:'helmet',hp:55,dr:0.05,invuln:0.2,rarity:'legendary'},
+  /* armor */
+  ragcloak:{name:'Traveler\'s Cloak',slot:'armor',hp:24,rarity:'common'},
+  studdedvest:{name:'Studded Vest',slot:'armor',hp:40,dr:0.02,rarity:'uncommon'},
+  silkrobe:{name:'Silkweave Robe',slot:'armor',hp:25,spd:0.06,rarity:'magic'},
+  embersilk:{name:'Embersilk Vest',slot:'armor',hp:35,thorns:8,rarity:'magic'},
+  blackiron:{name:'Blackiron Hauberk',slot:'armor',hp:55,dr:0.05,rarity:'rare'},
+  vampdoublet:{name:'Vampire\'s Doublet',slot:'armor',hp:35,ls:0.04,rarity:'rare'},
+  ghostweave:{name:'Ghostweave Mantle',slot:'armor',hp:40,dr:0.05,invuln:0.2,rarity:'epic'},
+  lionarmor:{name:'Armor of the Lion King',slot:'armor',hp:80,dr:0.08,rarity:'legendary'},
+  eternalshroud:{name:'Shroud of the Eternal',slot:'armor',hp:50,dr:0.10,spd:0.08,rarity:'legendary'},
+  /* gloves */
+  workgloves:{name:'Workman\'s Gloves',slot:'gloves',hp:5,aspd:0.04,rarity:'common'},
+  battlewraps:{name:'Battlewraps',slot:'gloves',dmgPct:0.04,rarity:'uncommon'},
+  tactigloves:{name:'Tactician\'s Gloves',slot:'gloves',aspd:0.06,crit:0.03,rarity:'uncommon'},
+  hastegloves:{name:'Gloves of Haste',slot:'gloves',aspd:0.12,rarity:'magic'},
+  giantgrip:{name:'Grip of the Giant',slot:'gloves',dmgPct:0.12,kb:1.2,rarity:'rare'},
+  bloodfang:{name:'Bloodfang Grips',slot:'gloves',crit:0.12,ls:0.04,rarity:'epic'},
+  thunderfists:{name:'Thunderfists',slot:'gloves',dmgPct:0.08,shockOnHit:true,rarity:'epic'},
+  titangants:{name:'Gauntlets of the Titan',slot:'gloves',dmgPct:0.18,kb:1.5,rarity:'legendary'},
+  nightgrips:{name:'Midnight Grips',slot:'gloves',crit:0.15,aspd:0.10,rarity:'legendary'},
+  /* boots */
+  sandals:{name:'Strapped Sandals',slot:'boots',spd:0.05,rarity:'common'},
+  marchboots:{name:'Marching Boots',slot:'boots',hp:10,spd:0.08,rarity:'uncommon'},
+  mosstread:{name:'Moss-Tread Boots',slot:'boots',spd:0.10,dr:0.02,rarity:'magic'},
+  chargerboots:{name:'Boots of the Charger',slot:'boots',spd:0.14,kb:1.3,rarity:'rare'},
+  stalkers:{name:'Silent Stalkers',slot:'boots',spd:0.10,crit:0.05,rarity:'rare'},
+  stormstrider:{name:'Stormstrider Greaves',slot:'boots',spd:0.16,dashCd:0.75,rarity:'epic'},
+  groundshaker:{name:'Groundshaker Boots',slot:'boots',hp:30,spd:0.08,thorns:10,rarity:'epic'},
+  westwind:{name:'Treads of the West Wind',slot:'boots',spd:0.25,dashCd:0.7,rarity:'legendary'},
+  worldwaker:{name:'Worldwaker Sabatons',slot:'boots',spd:0.15,hp:40,dr:0.05,rarity:'legendary'},
+  /* ring */
+  brassloop:{name:'Brass Loop',slot:'ring',hp:5,crit:0.02,rarity:'common'},
+  slateband:{name:'Slate Band',slot:'ring',dmgPct:0.03,rarity:'uncommon'},
+  adderring:{name:'Ring of the Adder',slot:'ring',ls:0.06,crit:0.02,rarity:'magic'},
+  thurering:{name:'Thunderfoot Ring',slot:'ring',spd:0.08,dashCd:0.85,rarity:'rare'},
+  voidsignet:{name:'Signet of the Void',slot:'ring',dmgPct:0.10,crit:0.05,rarity:'epic'},
+  martyrband:{name:'Ring of the Martyr',slot:'ring',hp:40,invuln:0.15,rarity:'epic'},
+  dragoneye:{name:'Eye of the Dragon',slot:'ring',dmgPct:0.12,crit:0.08,ls:0.04,rarity:'legendary'},
+  kingseal:{name:'Seal of Kings',slot:'ring',hp:50,dr:0.05,dmgPct:0.08,rarity:'legendary'},
+  /* amulet */
+  luckybead:{name:'Lucky Bead',slot:'amulet',hp:8,rarity:'common'},
+  toothneck:{name:'Tooth Necklace',slot:'amulet',thorns:6,rarity:'uncommon'},
+  moonstone:{name:'Moonstone Amulet',slot:'amulet',vis:1,invuln:0.05,rarity:'uncommon'},
+  talonbeast:{name:'Talon of the Beast',slot:'amulet',dmgPct:0.06,thorns:8,rarity:'rare'},
+  grandmedal:{name:'Grand Medallion',slot:'amulet',hp:35,dr:0.03,rarity:'rare'},
+  mountainheart:{name:'Heart of the Mountain',slot:'amulet',hp:50,dr:0.06,rarity:'epic'},
+  firststar:{name:'Star of the First Age',slot:'amulet',vis:2,invuln:0.2,rarity:'legendary'},
+  ruinpendant:{name:'Pendant of Ruin',slot:'amulet',dmgPct:0.12,shockOnHit:true,rarity:'legendary'}
 };
 let inventory={};   // slot -> item id | null
 function resetInventory(){inventory={helmet:null,armor:null,gloves:null,boots:null,lhand:null,rhand:'oldsword',ring:null,amulet:null};}
@@ -1489,13 +1606,54 @@ stormtalis:(R,P,c)=>{ // golden talisman plate charged with a bolt
   C_(c,24,36,1.5,'#fff3c2');C_(c,41,50,1.5,'#fff3c2');
 }
 };
+/* generic per-slot sprites for items without hand-drawn art — silhouettes in
+   dark metal with the rarity color as accent, so new loot still reads clearly */
+const SLOT_ART={
+  rhand:(R,P,A)=>{ // sword silhouette
+    R(30,8,4,32,'#8f96a2');P([30,8,32,3,34,8],'#8f96a2');R(31,10,2,28,'#c3cad6');
+    R(22,40,20,4,A);R(30,44,4,10,'#77683f');
+  },
+  lhand:(R,P,A)=>{ // kite shield
+    P([16,12,48,12,48,34,32,58,16,34],'#4a5262');P([20,16,44,16,44,32,32,50,20,32],'#39404f');
+    R(28,18,8,8,A);R(28,30,8,4,A);
+  },
+  helmet:(R,P,A)=>{ // rounded helm with T-visor
+    P([16,30,16,18,24,8,40,8,48,18,48,30],'#4a5262');R(16,28,32,10,'#39404f');
+    R(29,28,6,14,'#14161f');R(20,30,8,5,'#14161f');R(36,30,8,5,'#14161f');R(24,6,16,4,A);
+  },
+  armor:(R,P,A)=>{ // breastplate
+    P([18,12,28,8,36,8,46,12,48,30,44,52,20,52,16,30],'#4a5262');
+    P([22,16,30,12,34,12,42,16,43,28,32,32,21,28],'#39404f');
+    R(30,34,4,16,A);R(20,48,24,4,'#2b3040');
+  },
+  gloves:(R,P,A)=>{ // gauntlet
+    R(18,26,28,20,'#4a5262');R(18,22,28,6,'#39404f');R(20,14,6,10,'#4a5262');R(28,12,6,12,'#4a5262');R(36,14,6,10,'#4a5262');
+    R(16,34,6,10,'#39404f');R(18,46,28,6,'#2b3040');R(24,47,16,3,A);
+  },
+  boots:(R,P,A)=>{ // boot
+    P([20,8,32,8,32,34,46,34,46,48,20,48],'#4a5262');R(20,44,26,6,'#2b3040');
+    R(20,8,12,4,A);R(22,16,8,3,A);R(24,22,6,3,'#39404f');
+  },
+  ring:(R,P,A)=>{ // band with a gem
+    R(24,26,16,4,'#b08d3e');R(24,38,16,4,'#b08d3e');R(22,28,4,12,'#b08d3e');R(38,28,4,12,'#b08d3e');
+    P([32,12,40,20,32,28,24,20],A);
+  },
+  amulet:(R,P,A)=>{ // cord + pendant gem
+    P([20,8,24,6,30,18,26,20],'#8f8a7a');P([44,8,40,6,34,18,38,20],'#8f8a7a');
+    P([32,20,44,34,32,52,20,34],A);P([32,26,38,34,32,46,26,34],'#14161f');
+  }
+};
 function itemIcon(id){
   if(ITEM_ICON[id])return ITEM_ICON[id];
   const cv=document.createElement('canvas');cv.width=cv.height=64;
   const c=cv.getContext('2d');
   const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
   const P=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill();};
-  const art=ITEM_ART[id];
+  let art=ITEM_ART[id];
+  if(!art){ // fall back to the generic slot sprite, tinted with the rarity color
+    const it=ITEMS[id],t=it&&SLOT_ART[it.slot];
+    if(t){const A=rarCol(it.rarity);art=(R2,P2)=>t(R2,P2,A);}
+  }
   if(art)art(R,P,c);
   else{ // placeholder for items without a dedicated sprite
     P([32,10,54,32,32,54,10,32],'#3a4152');C_(c,32,29,5,'#14161f');R(29,37,6,10,'#14161f');
@@ -1970,6 +2128,7 @@ function openSecretDoor(d){
   runStats.secretsFound++;
   if(d.reward==='golem')golemNestSeenFloor=true; // bestiary: nest golem now known on this floor
   grid[d.j*GW+d.i]=0;
+  homeFields.clear(); // grid changed — cached home flow fields are stale
   for(const c of d.cells)secretCells[c]=0;
   // also unmask the bedrock ring so the opened chamber reads correctly
   for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){
@@ -2562,7 +2721,7 @@ function damageEnemy(e,dmg,crit,nx,nz){
   e.hp-=dmg;e.flash=1;
   const kb=(ETYPES[e.type].kb||1)*(crit?7:4.5)*player.kbMul;
   e.kx+=nx*kb;e.kz+=nz*kb;
-  if(e.state==='idle')e.state='chase';
+  if(e.state==='idle'||e.state==='return')e.state='chase'; // getting hit always wakes it up
   const t=ETYPES[e.type];
   bloodBurst(e.x,e.h*0.55,e.z,nx,nz,crit?22:12);
   spawnDmg(e.x,e.h+0.25,e.z,Math.round(dmg),crit?'crit':'');
@@ -2748,7 +2907,10 @@ function updateEnemies(dt){
     }
     if(e.slowT>0)e.slowT-=dt;
     const dx=pcx-e.x,dz=pcz-e.z,dist=Math.hypot(dx,dz);
-    if(e.state==='idle'&&dist<15)e.state='chase';
+    // home-leash AI: wake up when the player is close, abandon chase when the
+    // player is too far from home, walk back to the home room and settle to idle
+    if(e.state==='idle'&&dist<ENEMY_AGGRO)e.state='chase';
+    if(e.state==='chase'&&dist>ENEMY_LEASH)e.state='return';
     if(e.state==='chase'){
       e.atkCd=Math.max(0,e.atkCd-dt);
       const inRange=t.ranged?(dist>=t.minRange&&dist<=t.range&&losClear(e.x,e.z,pcx,pcz)):dist<t.range;
@@ -2774,6 +2936,32 @@ function updateEnemies(dt){
         let tx,tz;
         if(bi>=0&&bd>0){tx=(bi%GW)+0.5;tz=Math.floor(bi/GW)+0.5;}
         else{tx=pcx;tz=pcz;}
+        const ddx=tx-e.x,ddz=tz-e.z,dl=Math.hypot(ddx,ddz);
+        if(dl>0.05){const sp=t.speed*(e.slowT>0?0.55:1)*dt;moveEnt(e,ddx/dl*sp,ddz/dl*sp,0.3);}
+      }
+    }else if(e.state==='return'){
+      // close-range poke mid-retreat? turn around and defend instead of fleeing forever
+      if(dist<ENEMY_REAGGRO){e.state='chase';}
+      else if(Math.hypot(e.hx-e.x,e.hz-e.z)<0.6){e.state='idle';e.atkCd=0.5+rng();} // home — rest
+      else{
+        const hf=homeFlowField(e.hx,e.hz);
+        let tx,tz;
+        if(hf){
+          // follow the BFS gradient back home, same stepper as the chase
+          const ci=Math.floor(e.x),cj=Math.floor(e.z);
+          let bi=-1,bd=hf[cj*GW+ci];
+          const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+          for(const[di,dj]of dirs){
+            const ni=ci+di,nj=cj+dj;
+            if(ni<0||nj<0||ni>=GW||nj>=GH)continue;
+            if(grid[nj*GW+ni]===1)continue;
+            if(di&&dj){if(grid[cj*GW+ci+di]===1||grid[(cj+dj)*GW+ci]===1)continue;}
+            const f=hf[nj*GW+ni];
+            if(f>=0&&(bd<0||f<bd)){bd=f;bi=nj*GW+ni;}
+          }
+          if(bi>=0&&bd>0){tx=(bi%GW)+0.5;tz=Math.floor(bi/GW)+0.5;}
+        }
+        if(tx===undefined){tx=e.hx;tz=e.hz;} // no path — beeline and slide along walls
         const ddx=tx-e.x,ddz=tz-e.z,dl=Math.hypot(ddx,ddz);
         if(dl>0.05){const sp=t.speed*(e.slowT>0?0.55:1)*dt;moveEnt(e,ddx/dl*sp,ddz/dl*sp,0.3);}
       }

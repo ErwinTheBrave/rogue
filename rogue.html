@@ -2575,11 +2575,11 @@ function playerAttack(){
 // Slot order is player.skillOrder (swappable via drag-n-drop in the pause menu);
 // cooldowns are keyed by skill id, so they follow a skill when its slot changes.
 /* skills cost mana (mp field); passive regen MANA_REGEN per second */
-const MANA_REGEN=2;
+const MANA_REGEN=0.1;
 /* skill level: +20% effect per level (damage / heal amount), cast time & radius unchanged */
 function skLvl(id){return player.skillLv[id]||1;}
 const SKILLS={
-  firanova:{name:'FIRE NOVA',glyph:'✹',col:'#ff9a4a',cd:9,mp:10,
+  firanova:{name:'FIRE NOVA',glyph:'✹',col:'#ff9a4a',cd:9,mp:25,
     desc:'Burst of flame around you — damage + burn',
     cast(){
       const R=3.6,d=(26+player.level*2)*player.dmgMul*skLvl('firanova');
@@ -2595,7 +2595,7 @@ const SKILLS={
       if(any){hitstop=0.05;shake=Math.min(shake+0.35,1);}
       sfx('cast');
     }},
-  frostnova:{name:'FROST NOVA',glyph:'❆',col:'#7cd4ff',cd:12,mp:12,
+  frostnova:{name:'FROST NOVA',glyph:'❆',col:'#7cd4ff',cd:12,mp:30,
     desc:'Chill everything nearby — heavy slow + light damage',
     cast(){
       const R=4.4,d=(14+player.level)*player.dmgMul*skLvl('frostnova');
@@ -2611,7 +2611,7 @@ const SKILLS={
       if(any)shake=Math.min(shake+0.25,1);
       sfx('cast');
     }},
-  mend:{name:'MEND',glyph:'✚',col:'#6dff8f',cd:18,mp:15,
+  mend:{name:'MEND',glyph:'✚',col:'#6dff8f',cd:18,mp:35,
     desc:'Restore 25% of max HP',
     cast(){
       const h=Math.round(player.maxhp*0.25*skLvl('mend'));
@@ -2622,7 +2622,7 @@ const SKILLS={
       spawnDmgScreen('+'+h,'heal');
       sfx('gem');
     }},
-  whirl:{name:'WHIRLWIND',glyph:'↻',col:'#e8c66a',cd:8,mp:8,
+  whirl:{name:'WHIRLWIND',glyph:'↻',col:'#e8c66a',cd:8,mp:20,
     desc:'360° strike — 1.8× melee damage all around',
     cast(){
       const R=2.6;let any=false;
@@ -2641,7 +2641,7 @@ const SKILLS={
       if(any){hitstop=0.05;shake=Math.min(shake+0.4,1);}
       sfx('swing');
     }},
-  chain:{name:'CHAIN LIGHTNING',glyph:'ϟ',col:'#c06aff',cd:11,mp:12,
+  chain:{name:'CHAIN LIGHTNING',glyph:'ϟ',col:'#c06aff',cd:11,mp:30,
     desc:'Arc between up to 4 enemies (needs a target)',
     cast(){
       let cur=null,best=10;

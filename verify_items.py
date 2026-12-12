@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     """)
     # 2) unique ids, no duplicate names, all stat keys known
     r['sanity'] = pg.evaluate("""
-      (()=>{const keys=new Set(['name','slot','dmg','atkSpd','rarity','hp','dr','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','shockOnHit']);
+      (()=>{const keys=new Set(['name','slot','dmg','atkSpd','rarity','hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg']);
       const bad=[],names={};for(const[id,it]of Object.entries(ITEMS)){
         for(const k in it)if(!keys.has(k))bad.push(id+':'+k);
         names[it.name]=(names[it.name]||0)+1;}
@@ -47,6 +47,23 @@ with sync_playwright() as pw:
       return {hpGain:player.maxhp-before,inv:inventory.lhand,iconLen:icon.length,lines:lines};})()
     """)
     r['icons_all'] = pg.evaluate("Object.keys(ITEMS).every(id=>itemIcon(id).length>500)")
+
+    # 5) evasion/skill cd gear: equip boots & ring from items.md, stats apply & revert on unequip
+    r['eva_gear'] = pg.evaluate("""
+      (()=>{const out={};
+      const baseE=player.evasion, baseC=player.skillCdMul;
+      equipItem('stalkers'); equipItem('kingseal');
+      out.evasion=player.evasion; // 0.18 + 0.20 = 0.38
+      inventory.boots=null; inventory.ring=null; recalcEquipment(false);
+      out.evaBack=Math.abs(player.evasion-baseE)<1e-9;
+      ITEMS['__t']={name:'t',slot:'amulet',rarity:'magic',skillCd:0.8};
+      inventory.amulet='__t'; recalcEquipment(false);
+      out.skillCdMul=player.skillCdMul; // base * 0.8
+      inventory.amulet=null; delete ITEMS['__t']; recalcEquipment(false);
+      out.cdBack=Math.abs(player.skillCdMul-baseC)<1e-9;
+      out.lines=itemStatLines(ITEMS['westwind']).some(l=>l.includes('evasion'));
+      return out;})()
+    """)
     r['errors'] = errs
     b.close()
 print(json.dumps(r, indent=1))

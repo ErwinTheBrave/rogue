@@ -1417,8 +1417,8 @@ const ITEMS={
 };
 /* ---- bonus rework: each item TYPE grants bonuses from its own pool ----
    helmet: hp/armor/vision(±)/mana regen/max mana · armor: hp/armor/hp regen/thorns/move speed(−)
-   gloves: hp/armor/dmg mult/crit/kb/atk spd(±) · boots: hp/armor/move spd/dash cd
-   ring: crit/crit mult/atk spd/lifesteal/hp regen/armor · amulet: max mana/mana regen/hp regen/lifesteal/thorns/dash cd
+   gloves: hp/armor/dmg mult/crit/kb/atk spd(±) · boots: hp/armor/move spd/dash cd/evasion
+   ring: crit/crit mult/atk spd/lifesteal/hp regen/block/evasion · amulet: max mana/mana regen/hp regen/lifesteal/thorns/dash cd/skill cd
    weapon: dmg mult/crit/crit mult/lifesteal/atk spd/kb · shield: armor/thorns/atk spd(−)/move speed(−)
    Bonus count scales with rarity (1/2/2/3/3/4); negatives only on items with 3+ bonuses.
    Deterministic per item id, so loot & icons stay stable across sessions. */
@@ -1428,7 +1428,7 @@ const ITEMS={
        python sync_items.py
      Do not hand-edit DOC_BONUS/DOC_WEAPON; the hand-rolled literals in ITEMS
      may carry stale bonuses and are wiped at load below. */
-  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','shockOnHit','hregen','mregen','mmax','critDmg'];
+  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg'];
   const DOC_BONUS={
   adderring:{aspd:0.1,crit:0.07},
   bandedshield:{armor:7,aspd:-0.05},
@@ -1474,7 +1474,7 @@ const ITEMS={
   ironblade:{dmgPct:0.05},
   ironhelm:{armor:3,hp:20},
   jerkin:{armor:3},
-  kingseal:{aspd:0.25,crit:0.05,critDmg:0.25,hregen:2},
+  kingseal:{aspd:0.25,crit:0.1,eva:0.2,hregen:2},
   leathcap:{armor:1},
   lionarmor:{armor:15,hp:100,hregen:1,thorns:0.45},
   luckybead:{mmax:5},
@@ -1498,7 +1498,7 @@ const ITEMS={
   sovereign:{hp:50,mmax:75,mregen:1,vis:3},
   spikes:{armor:3,thorns:0.1},
   spikewall:{armor:7,dr:5,thorns:0.2},
-  stalkers:{dashCd:0.7,dr:5,spd:0.12},
+  stalkers:{dashCd:0.7,eva:0.18,spd:0.12},
   stormcrown:{armor:14,hp:100,mmax:30,mregen:0.3},
   stormguard:{armor:10,dr:8,thorns:0.24},
   stormstrider:{dashCd:0.6,dr:6,spd:0.2},
@@ -1510,7 +1510,7 @@ const ITEMS={
   talonbeast:{hregen:0.6,ls:0.06,thorns:0.15},
   thorncrown:{hp:25,mmax:40,mregen:0.4},
   thunderfists:{aspd:-0.12,crit:0.1,dmgPct:0.25},
-  thurering:{crit:0.08,critDmg:0.15,dr:4},
+  thurering:{crit:0.08,critDmg:0.15,eva:0.08},
   titangants:{armor:15,aspd:-0.1,dmgPct:0.2,hp:60},
   toothneck:{hregen:0.3,ls:0.03},
   tortoise:{armor:8,dr:4,spd:-0.1},
@@ -1518,7 +1518,7 @@ const ITEMS={
   vitalsignet:{dr:3,hregen:0.7,ls:0.07},
   voidsignet:{aspd:0.15,crit:0.05,critDmg:0.3},
   watchhelm:{mmax:15,vis:1},
-  westwind:{armor:10,dashCd:0.5,hp:40,spd:0.25},
+  westwind:{armor:10,dashCd:0.5,eva:0.3,spd:0.25},
   woodaxe:{critDmg:0.05},
   workgloves:{hp:10},
   worldwaker:{armor:12,dashCd:0.7,dr:7,hp:50},
@@ -1841,7 +1841,7 @@ function recalcEquipment(hard){
   player.dmgAdd=w?w.dmg[1]-w.dmg[0]:8;
   player.baseAtkSpd=w?w.atkSpd:1.5;
   /* sum bonuses from every equipped item */
-  const n={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,kbM:1,dashM:1,shock:false};
+  const n={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,kbM:1,dashM:1,skCdM:1,shock:false};
   for(const s of INV_SLOTS){
     const it=inventory[s]?ITEMS[inventory[s]]:null;if(!it)continue;
     n.hp+=it.hp||0;n.dr+=it.dr||0;n.crit+=it.crit||0;n.ls+=it.ls||0;n.spd+=it.spd||0;
@@ -1849,13 +1849,15 @@ function recalcEquipment(hard){
     n.vis+=it.vis||0;
     n.armor+=it.armor||0;
     n.hregen+=it.hregen||0;n.mregen+=it.mregen||0;n.mmax+=it.mmax||0;n.cdmg+=it.critDmg||0;
+    n.eva+=it.eva||0;
     if(it.kb)n.kbM*=it.kb;
     if(it.dashCd)n.dashM*=it.dashCd;
+    if(it.skillCd)n.skCdM*=it.skillCd;
     if(it.shockOnHit)n.shock=true;
   }
   /* hard=true: player stat fields were just reset to baseline, so only the
      maxhp contribution needs undoing (maxhp persists across resets) */
-  const o=hard?{hp:eqTot.hp,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,kbM:1,dashM:1,shock:false}:eqTot;
+  const o=hard?{hp:eqTot.hp,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,kbM:1,dashM:1,skCdM:1,shock:false}:eqTot;
   const dHp=n.hp-o.hp;
   if(dHp>0)player.hp+=dHp; /* equipping HP gear heals the gained amount */
   player.maxhp+=dHp;
@@ -1874,6 +1876,8 @@ function recalcEquipment(hard){
   player.atkSpdMul*=(1+o.aspd)/(1+n.aspd); /* same convention as Bladed Haste: lower = faster */
   player.dmgMul+=n.dmgPct-o.dmgPct;
   player.thorns=Math.max(0,player.thorns+n.thorns-o.thorns);
+  player.evasion=Math.max(0,player.evasion+n.eva-o.eva); /* ratio dodge chance (rolled in damagePlayer) */
+  player.skillCdMul*=n.skCdM/o.skCdM; /* skill cd gear; same convention as the Chrono Sigil power */
   player.invulnBonus=Math.max(0,player.invulnBonus+n.invuln-o.invuln);
   player.kbMul*=n.kbM/o.kbM;
   player.dashCdMul*=n.dashM/o.dashM;
@@ -1899,11 +1903,13 @@ function itemStatLines(it){
   if(it.thorns)L.push('Reflect '+it.thorns+' damage');
   if(it.invuln)L.push('+'+it.invuln.toFixed(1)+'s mercy after hits');
   if(it.dashCd)L.push('Dash cooldown \u00d7'+it.dashCd.toFixed(2));
+  if(it.skillCd)L.push('Skill cooldown \u00d7'+it.skillCd.toFixed(2));
   if(it.shockOnHit)L.push('Hits unleash a shock burst');
   if(it.critDmg)L.push('+'+Math.round(it.critDmg*100)+'% crit damage');
   if(it.hregen)L.push('+'+it.hregen.toFixed(1)+' HP/s regen');
   if(it.mregen)L.push('+'+it.mregen.toFixed(1)+' mana/s regen');
   if(it.mmax)L.push('+'+it.mmax+' max mana');
+  if(it.eva)L.push('+'+Math.round(it.eva*100)+'% evasion');
   return L;
 }
 

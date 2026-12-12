@@ -18,11 +18,11 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Helmet** | HP · armor · vision (can be negative on 3+ bonus items) · mana regen (small) · max mana |
 | **Armor** | HP · armor · HP regen (small) · thorns · move speed (**only negative** — the price of the other bonuses) · block |
 | **Gloves** | HP · armor · dmg mult · crit · knockback · atk spd mult (can be negative on 3+ bonus items) |
-| **Boots** | HP · armor · move speed · dash cd · block |
-| **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · block |
-| **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd |
+| **Boots** | HP · armor · move speed · dash cd · block · evasion |
+| **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · block · evasion|
+| **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd · skill cd |
 | **Weapon** | dmg mult · crit · crit mult · lifesteal · atk spd mult · knockback — plus the weapon's base DMG range and ATK SPD |
-| **Shield** | armor · block · thorns · atk spd mult (**only negative**) · move speed (**only negative**) |
+| **Shield** | armor · block · thorns · atk spd mult (**only negative** — the price of the other bonuses) · move speed (**only negative** — the price of the other bonuses) |
 
 **Armor vs block:** armor is flat points — every point multiplies damage taken by 0.95 (removes 5% of the *remaining* damage, diminishing, never fully immune). Block is a flat number subtracted *after* armor (min damage 1). Total: `max(1, dmg × 0.95^armor − block)`.
 
@@ -125,10 +125,10 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Swiftstep Boots** | `swiftstep` | magic | x0.8 dash cd, 10% move speed |
 | **Moss-Tread Boots** | `mosstread` | magic | 5% move speed, 4 block |
 | **Boots of the Charger** | `chargerboots` | rare | +25 max HP, 5 armor, 15% move speed |
-| **Silent Stalkers** | `stalkers` | rare | 5 block, x0.7 dash cd, 12% move speed |
+| **Silent Stalkers** | `stalkers` | rare | 18% evasion, x0.7 dash cd, 12% move speed |
 | **Groundshaker Boots** | `groundshaker` | epic | +30 max HP, 8 armor, 7 block |
 | **Stormstrider Greaves** | `stormstrider` | epic | 20% move speed, 6 block, ×0.6 dash cd |
-| **Treads of the West Wind** | `westwind` | legendary | +40 max HP, 10 armor, 25% move speed, ×0.5 dash cd |
+| **Treads of the West Wind** | `westwind` | legendary | 30% evasion, 10 armor, 25% move speed, ×0.5 dash cd |
 | **Worldwaker Sabatons** | `worldwaker` | legendary | +50 max HP, 12 armor, 7 block, ×0.7 dash cd |
 
 ## Ring (`ring`) — 12 items
@@ -142,11 +142,11 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Bloodstone Ring** | `bloodstone` | magic | 5% lifesteal, +0.5 HP/s regen |
 | **Ring of the Adder** | `adderring` | magic | 7% crit, 10% attack speed |
 | **Signet of Vitality** | `vitalsignet` | rare | 3 block, 7% lifesteal, +0.7 HP/s regen |
-| **Thunderfoot Ring** | `thurering` | rare | 4 block, 8% crit, 15% crit mult |
+| **Thunderfoot Ring** | `thurering` | rare | 8% evasion, 8% crit, 15% crit mult |
 | **Signet of the Void** | `voidsignet` | epic | 15% attack speed, +30% crit mult, 5% crit |
 | **Ring of the Martyr** | `martyrband` | epic | 10% lifesteal, +1 hp/s regen, +20% crit mult |
 | **Eye of the Dragon** | `dragoneye` | legendary | 5 block, 15% crit, 10% lifesteal, 50% crit mult |
-| **Seal of Kings** | `kingseal` | legendary | 5% crit, 25% attack speed, +25% crit mult, +2 HP/s regen |
+| **Seal of Kings** | `kingseal` | legendary | 10% crit, 25% attack speed, 20% evasion, +2 HP/s regen |
 
 ## Amulet (`amulet`) — 12 items
 

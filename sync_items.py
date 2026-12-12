@@ -10,8 +10,8 @@ Stat notation understood (comma-separated tokens per item):
   N armor / N block           armor points / flat damage block
   N% thorns | +N max hp | N vision (may be negative)
   +N max mana | +N mana/s regen | +N hp/s regen
-  N% move speed | N% attack speed | N% damage | N% crit (mult|dmg) | N% lifesteal
-  xN knockback | xN dash cd  (multipliers; both x and × accepted)
+  N% move speed | N% attack speed | N% damage | N% crit (mult|dmg) | N% lifesteal | N% evasion
+  xN knockback | xN dash cd | xN skill cd  (multipliers; both x and × accepted)
 """
 import re, sys, pathlib
 
@@ -37,8 +37,10 @@ PATTERNS = [
     (re.compile(NUM + r"%\s*crit mult$", re.I),           "critDmg", 0.01, None),
     (re.compile(NUM + r"%\s*crit$", re.I),                "crit",    0.01, None),
     (re.compile(NUM + r"%\s*lifesteal$", re.I),           "ls",      0.01, None),
+    (re.compile(NUM + r"%\s*evasion$", re.I),             "eva",     0.01, None),
     (re.compile(r"[x\u00d7]" + NUM + r"\s*knockback$", re.I), "kb",     1,    None),
     (re.compile(r"[x\u00d7]" + NUM + r"\s*dash cd$", re.I),   "dashCd",   1,    None),
+    (re.compile(r"[x\u00d7]" + NUM + r"\s*skill cd$", re.I),  "skillCd",  1,    None),
 ]
 ROW = re.compile(r"^\|\s*\*\*(.+?)\*\*\s*\|\s*`(\w+)`\s*\|\s*(\w+)\s*\|\s*(.+?)\s*\|\s*$")
 SLOT = re.compile(r"^## .*\(`(\w+)`\)")
@@ -105,7 +107,7 @@ def main():
         "     Do not hand-edit DOC_BONUS/DOC_WEAPON; the hand-rolled literals in ITEMS\n"
         "     may carry stale bonuses and are wiped at load below. */\n"
         "  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns',"
-        "'invuln','vis','kb','dashCd','shockOnHit','hregen','mregen','mmax','critDmg'];\n"
+        "'invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg'];\n"
         f"  const DOC_BONUS={bonustojs(bonus)};\n"
         f"  const DOC_WEAPON={wepstojs(weapons)};\n"
         "  for(const id in ITEMS){\n"

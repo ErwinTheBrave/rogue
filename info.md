@@ -96,6 +96,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- minimap 20% bigger: `fitMap` css size = 1.2 × clamp(min(viewport dim)×0.23, 130, 260) — cap 312px, floor 156px; cell size `S` is derived from the canvas so cone wedge / dots / tests adapt automatically
 - vision rework: 90° cone (±45°) replaces 360° discovery; reach = `player.vision` stat (base 6.5) raised by Hawkeye/Farsight power-ups + Eagle Eye Band/Amulet of Farsight; minimap draws the cone wedge and hides enemies outside the cone or behind walls; test suites added
 - `497490c` bestiary discovery: Mimic hidden until revealed this floor; below-minFloor Golem hidden until secret-room nest found (`door.reward` tag); flags reset per floor in `genLevel`
 - `062b062` run-stats/enemy-stats window now opens as a centered modal overlay (dim backdrop, z-index above pause menu; click backdrop or BACK to close) instead of in-flow below the player card

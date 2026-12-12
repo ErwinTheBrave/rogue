@@ -61,6 +61,13 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - **Pause menu:** `renderPlayerCard()` appends a full-width SKILLS block **below the stats/power-up columns**: locked DASH·SHIFT chip + 5 chips `[1..5] glyph name`. **Drag-n-drop** (pointer events — works with mouse AND touch) swaps a skill between slots: pointerdown on chip → ghost clone follows pointer, `elementFromPoint` highlights target (`drophl`), pointerup swaps `skillOrder` entries, re-renders card + HUD bar, `pickup` sfx. Interactions inside `.skwrap` stopPropagation so they don't bubble to `pauseOv` (which would resume the game). DnD code: `initSkillDnD/skDragStart/skDragMove/skDragEnd`.
 - Title-screen controls list gained a `1–5 — skills` row.
 
+## Vision / discovery system (current design)
+- **90° vision cone:** the player sees ±45° off facing via `inPlayerVision(x,z)`: a small periphery (<1.25 cells) is always visible so the minimap arrow never sits on blank space; beyond that it is cone + reach. Reach is the **`player.vision` stat** (base `BASE_VISION=6.5` cells), not a hardcoded constant.
+- **Discovery:** the explore scan in `updatePlayer` marks cells explored only when `inPlayerVision && losToCell` — walls block discovery (no peeking around corners). The scan box is sized from `player.vision` (`ceil(vision)+1`), so gear/power-ups extend discovery range.
+- **Vision sources:** Hawkeye power-up (+1.5), Farsight power-up (+2.5), Eagle Eye Band (uncommon ring, +1), Amulet of Farsight (magic amulet, +1.5). Equipment deltas flow through `eqTot.vis` in `recalcEquipment` (floored at 4 cells); `resetPlayerStats()` restores base; pause card has a VISION row.
+- **Minimap:** a translucent warm **view-cone wedge** (±45°, radius `player.vision`) is drawn under markers, and **enemy dots render only when the enemy is inside the vision cone AND has clear LOS** (`inPlayerVision(e.x,e.z) && losToCell`) — enemies outside the cone or behind a wall never show.
+- Tests: `test_vision.py` (cone geometry + no-peek invariants), `test_vision_stat.py` (stat, power-ups, gear), `test_minimap_vision.py` (cone wedge + enemy gating), `run_test.py` (loot/draft flows).
+
 ## Enemy roster (`ETYPES`, keyed)
 | key | display | hp | dmg | speed | minFloor | notes |
 |---|---|---|---|---|---|---|
@@ -89,6 +96,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
 
 ## Commit history (newest first)
+- vision rework: 90° cone (±45°) replaces 360° discovery; reach = `player.vision` stat (base 6.5) raised by Hawkeye/Farsight power-ups + Eagle Eye Band/Amulet of Farsight; minimap draws the cone wedge and hides enemies outside the cone or behind walls; test suites added
 - `497490c` bestiary discovery: Mimic hidden until revealed this floor; below-minFloor Golem hidden until secret-room nest found (`door.reward` tag); flags reset per floor in `genLevel`
 - `062b062` run-stats/enemy-stats window now opens as a centered modal overlay (dim backdrop, z-index above pause menu; click backdrop or BACK to close) instead of in-flow below the player card
 - skills removed from starting loadout (only dash remains) and re-homed to chest loot: `openChest` grants one random undiscovered skill as a loot card; skill bar hides empty slots; verified headless (empty start, 5-chest drain, no dupes, exhausted fallback, cast + no-op guards)

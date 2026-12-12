@@ -762,6 +762,18 @@ function losToCell(ti,tj){
   }
   return true;
 }
+/* ---- player vision: 90° cone in front (±45° off facing), reach = player.vision stat ----
+   A small always-known periphery keeps the cell the player stands on (and
+   immediate neighbours) visible even when facing away, so the minimap arrow
+   never sits on blank space. */
+const BASE_VISION=6.5, VISION_PERIPHERY=1.25, VISION_COS=Math.cos(Math.PI/4);
+function inPlayerVision(x,z){
+  const dx=x-player.x,dz=z-player.z,d=Math.hypot(dx,dz);
+  if(d<VISION_PERIPHERY)return true;
+  if(d>=player.vision)return false;
+  const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
+  return (dx*fx+dz*fz)/d>=VISION_COS;
+}
 function free(x,z,r){
   const i0=Math.floor(x-r),i1=Math.floor(x+r),j0=Math.floor(z-r),j1=Math.floor(z+r);
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
@@ -1197,12 +1209,13 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,thorns:0,
+  vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
   skillOrder:[],skillCd:{},skillLv:{}}; /* skills are not starting gear — chests hide them */
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,
-    thorns:0,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
+    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=[];player.skillCd={};player.skillLv={};
   for(const k in owned)delete owned[k];
@@ -1245,9 +1258,11 @@ const ITEMS={
   copperband:{name:'Copper Band',slot:'ring',crit:0.03,rarity:'common'},
   bloodstone:{name:'Bloodstone Ring',slot:'ring',ls:0.05,rarity:'magic'},
   vitalsignet:{name:'Signet of Vitality',slot:'ring',hp:25,rarity:'rare'},
+  eagleye:{name:'Eagle Eye Band',slot:'ring',vis:1,rarity:'uncommon'},
   /* --- amulet --- */
   bonecharm:{name:'Bone Charm',slot:'amulet',hp:10,invuln:0.1,rarity:'common'},
   riftcharm:{name:'Amulet of the Rift',slot:'amulet',dashCd:0.80,rarity:'magic'},
+  farsight:{name:'Amulet of Farsight',slot:'amulet',vis:1.5,rarity:'magic'},
   stormtalis:{name:'Talisman of Storms',slot:'amulet',shockOnHit:true,rarity:'epic'}
 };
 let inventory={};   // slot -> item id | null
@@ -1437,6 +1452,19 @@ vitalsignet:(R,P,c)=>{ // gold signet ring with a vital-green gem
   R(22,10,20,14,'#b8860b');R(24,12,16,10,'#ffd94a');
   P([32,13,38,19,32,24,26,19],'#3fae5c');C_(c,32,16,2,'#8affab');
 },
+eagleye:(R,P,c)=>{ // bronze band set with a hawk-blue gem
+  c.lineWidth=9;c.strokeStyle='#8a6a3a';c.beginPath();c.arc(32,38,15,0,6.29);c.stroke();
+  c.lineWidth=3;c.strokeStyle='#c9a45c';c.beginPath();c.arc(32,38,15,3.6,5.1);c.stroke();
+  P([32,7,41,18,32,29,23,18],'#2e7fc9');P([32,10,38,18,32,25],'#57c7ff');
+  C_(c,29,14,2,'#bfe9ff');
+},
+farsight:(R,P,c)=>{ // chain and pendant holding an all-seeing eye
+  c.lineWidth=4;c.strokeStyle='#8b94a3';c.beginPath();c.arc(32,16,12,3.34,6.08);c.stroke();
+  C_(c,21,25,2.5,'#c9d1dc');C_(c,43,25,2.5,'#c9d1dc');
+  P([10,38,32,25,54,38,32,51],'#2c3550');
+  P([14,38,32,28,50,38,32,48],'#d8dce8');
+  C_(c,32,38,7,'#2e7fc9');C_(c,32,38,3.4,'#10131c');C_(c,34.5,35.5,1.4,'#ffffff');
+},
 bonecharm:(R,P,c)=>{ // an old bone dangling from a cord
   c.lineWidth=5;c.strokeStyle='#7d6a4a';c.beginPath();c.arc(32,20,13,3.34,6.08);c.stroke();
   R(30,32,4,10,'#7d6a4a');
@@ -1484,25 +1512,26 @@ function itemTipHTML(it){
 function equippedWeapon(){return inventory.rhand?ITEMS[inventory.rhand]:null;}
 /* currently-applied equipment bonuses (delta bookkeeping so power-up stat
    changes and gear changes can coexist without clobbering each other) */
-let eqTot={hp:0,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,kbM:1,dashM:1,shock:false};
+let eqTot={hp:0,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,kbM:1,dashM:1,shock:false};
 function recalcEquipment(hard){
   const w=equippedWeapon();
   player.baseDmg=w?w.dmg[0]:22;
   player.dmgAdd=w?w.dmg[1]-w.dmg[0]:8;
   player.baseAtkSpd=w?w.atkSpd:1.5;
   /* sum bonuses from every equipped item */
-  const n={hp:0,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,kbM:1,dashM:1,shock:false};
+  const n={hp:0,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,kbM:1,dashM:1,shock:false};
   for(const s of INV_SLOTS){
     const it=inventory[s]?ITEMS[inventory[s]]:null;if(!it)continue;
     n.hp+=it.hp||0;n.dr+=it.dr||0;n.crit+=it.crit||0;n.ls+=it.ls||0;n.spd+=it.spd||0;
     n.aspd+=it.aspd||0;n.dmgPct+=it.dmgPct||0;n.thorns+=it.thorns||0;n.invuln+=it.invuln||0;
+    n.vis+=it.vis||0;
     if(it.kb)n.kbM*=it.kb;
     if(it.dashCd)n.dashM*=it.dashCd;
     if(it.shockOnHit)n.shock=true;
   }
   /* hard=true: player stat fields were just reset to baseline, so only the
      maxhp contribution needs undoing (maxhp persists across resets) */
-  const o=hard?{hp:eqTot.hp,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,kbM:1,dashM:1,shock:false}:eqTot;
+  const o=hard?{hp:eqTot.hp,dr:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,kbM:1,dashM:1,shock:false}:eqTot;
   const dHp=n.hp-o.hp;
   if(dHp>0)player.hp+=dHp; /* equipping HP gear heals the gained amount */
   player.maxhp+=dHp;
@@ -1511,6 +1540,7 @@ function recalcEquipment(hard){
   player.critBonus+=n.crit-o.crit;
   player.lifesteal+=n.ls-o.ls;
   player.speedMul=Math.max(0.2,player.speedMul+n.spd-o.spd);
+  player.vision=Math.max(4,player.vision+n.vis-o.vis); /* vision distance stat (cells) */
   player.atkSpdMul*=(1+o.aspd)/(1+n.aspd); /* same convention as Bladed Haste: lower = faster */
   player.dmgMul+=n.dmgPct-o.dmgPct;
   player.thorns=Math.max(0,player.thorns+n.thorns-o.thorns);
@@ -1530,6 +1560,7 @@ function itemStatLines(it){
   if(it.crit)L.push('+'+Math.round(it.crit*100)+'% crit');
   if(it.ls)L.push('+'+Math.round(it.ls*100)+'% lifesteal');
   if(it.spd)L.push('+'+Math.round(it.spd*100)+'% move speed');
+  if(it.vis)L.push('+'+it.vis+' vision distance');
   if(it.aspd)L.push('+'+Math.round(it.aspd*100)+'% attack speed');
   if(it.dmgPct)L.push('+'+Math.round(it.dmgPct*100)+'% damage');
   if(it.kb)L.push('+'+Math.round((it.kb-1)*100)+'% knockback');
@@ -1644,6 +1675,13 @@ function puIcon(id){
       L(42,8,24,58,5,'#7a4a22');
       c.strokeStyle='#cfd6e6';c.lineWidth=6;c.lineCap='round';
       c.beginPath();c.arc(34,16,20,2.4,4.9);c.stroke();break;
+    case 'hawk': // wide-open eye
+      P([6,32,32,15,58,32,32,49],'#d8dce8');
+      C(32,32,10,'#2e7fc9');C(32,32,4.5,'#10131c');C(35.5,28.5,2,'#ffffff');break;
+    case 'farsee': // eye with radiating sight-lines
+      L(32,4,32,12,3,'#b98fff');L(10,14,16,20,3,'#b98fff');L(54,14,48,20,3,'#b98fff');
+      P([6,38,32,22,58,38,32,54],'#d8dce8');
+      C(32,38,9,'#6a3ac9');C(32,38,4,'#10131c');C(35,35,1.8,'#ffffff');break;
     default:
       C(32,32,18,'#8b93a8');C(32,32,10,'#cfd6e6');
   }
@@ -1659,7 +1697,8 @@ const SI={
   ls:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0.6 C6 0.6 1.9 5.2 1.9 7.7 A4.1 4.1 0 0 0 10.1 7.7 C10.1 5.2 6 0.6 6 0.6 Z' fill='#ff4f8b'/><circle cx='4.6' cy='8' r='1' fill='#ffb3cd'/></svg>",
   dr:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0.4 L11 2.2 V6 C11 9 8.9 11 6 11.7 C3.1 11 1 9 1 6 V2.2 Z' fill='#9fc5e8'/><path d='M6 2 L9.6 3.3 V6 C9.6 8.1 8 9.6 6 10.2 C4 9.6 2.4 8.1 2.4 6 V3.3 Z' fill='#3d5a75'/></svg>",
   kb:"<svg class='si' viewBox='0 0 12 12'><path d='M0.8 6 H7.6' stroke='#ffb45c' stroke-width='1.7'/><path d='M5.6 2.8 L8.8 6 L5.6 9.2' fill='none' stroke='#ffb45c' stroke-width='1.7'/><path d='M10.4 1.4 L11.6 2.6 M10.4 10.6 L11.6 9.4' stroke='#ffb45c' stroke-width='1.2'/></svg>",
-  dash:"<svg class='si' viewBox='0 0 12 12'><path d='M0.6 3.4 H3.4 M0.6 6 H2.4 M0.6 8.6 H3.4' stroke='#cfa9ff' stroke-width='1.3'/><path d='M6 2.4 L10.4 6 L6 9.6 Z' fill='#cfa9ff'/></svg>"
+  dash:"<svg class='si' viewBox='0 0 12 12'><path d='M0.6 3.4 H3.4 M0.6 6 H2.4 M0.6 8.6 H3.4' stroke='#cfa9ff' stroke-width='1.3'/><path d='M6 2.4 L10.4 6 L6 9.6 Z' fill='#cfa9ff'/></svg>",
+  vis:"<svg class='si' viewBox='0 0 12 12'><path d='M0.6 6 C2.6 2.6 9.4 2.6 11.4 6 C9.4 9.4 2.6 9.4 0.6 6 Z' fill='#57c7ff'/><circle cx='6' cy='6' r='2.4' fill='#10131c'/><circle cx='6.9' cy='5.1' r='0.8' fill='#ffffff'/></svg>"
 };
 function dico(d){return d.replace(/\{(\w+)\}/g,(m,k)=>SI[k]||m);}
 const POWERUPS=[
@@ -1670,11 +1709,13 @@ const POWERUPS=[
   {id:'inst', r:'uncommon',       name:'Killer Instinct',    desc:'+5% {crit}critical chance',                            f:()=>{player.critBonus+=0.05;}},
   {id:'fleet', r:'uncommon',      name:'Fleet Foot',         desc:'+15% {spd}move speed',                                f:()=>{player.speedMul+=0.15;}},
   {id:'grit', r:'uncommon',       name:'Iron Will',          desc:'+0.2s mercy after taking hits',                  f:()=>{player.invulnBonus+=0.2;}},
+  {id:'hawk', r:'uncommon',       name:'Hawkeye',            desc:'+1.5 {vis}vision distance',                          f:()=>{player.vision+=1.5;}},
   {id:'haste', r:'uncommon',      name:'Bladed Haste',       desc:'+15% {as}attack speed',                              f:()=>{player.atkSpdMul*=1/1.15;}},
   {id:'frost', r:'magic',      name:'Frost Brand',        desc:'Hits chill enemies: -45% {spd}speed for 2s',          f:()=>{player.slowOnHit=true;}},
   {id:'adr', r:'magic',        name:'Adrenaline',         desc:'+20% {as}attack speed',                              f:()=>{player.atkSpdMul*=1/1.20;}},
   {id:'jug', r:'magic',        name:'Juggernaut',         desc:'Take 20% less {dr}damage',                           f:()=>{player.dr=Math.min(0.6,player.dr+0.20);}},
   {id:'heavy', r:'magic',      name:'Heavy Blade',        desc:'+35% {kb}knockback and +10% {dmg}damage',                 f:()=>{player.kbMul*=1.35;player.dmgMul+=0.10;}},
+  {id:'farsee', r:'magic',      name:'Farsight',           desc:'+2.5 {vis}vision distance',                          f:()=>{player.vision+=2.5;}},
   {id:'vamp', r:'rare',       name:'Vampire Lord',       desc:'+14% {ls}lifesteal',                                 f:()=>{player.lifesteal+=0.14;}},
   {id:'wind', r:'rare',       name:'Wind Dancer',        desc:'{dash}Dash cooldown -35%',                             f:()=>{player.dashCdMul*=0.65;}},
   {id:'spine', r:'rare',      name:'Retaliation Spines',  desc:'Reflect 40% of {dr}damage taken',                    f:()=>{player.thorns+=0.4;}},
@@ -2033,6 +2074,7 @@ function renderPlayerCard(){
     ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
     ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
     ['SPD','<b>'+(3.0*player.speedMul).toFixed(2)+'</b>'],
+    ['VISION','<b>'+player.vision.toFixed(1)+'</b>'],
     ['ATK SPD','<span><b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span></span>'],
     ['ATK SPD MULT','<b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'],
     ['DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>']
@@ -2618,11 +2660,14 @@ function updatePlayer(dt){
     moveEnt(player,mx*spd*dt,mz*spd*dt,0.32);
   }
   if(player.moving)player.bobT+=dt*9.5;
-  // explore + field
+  // explore + field — only cells inside the 90° vision cone AND with clear
+  // line of sight are revealed; walls block discovery (no peeking around corners).
+  // Scan box follows the current vision stat so gear/power-ups extend reach.
   const ci=Math.floor(player.x),cj=Math.floor(player.z);
-  for(let j=Math.max(0,cj-6);j<Math.min(GH,cj+7);j++)
-    for(let i=Math.max(0,ci-6);i<Math.min(GW,ci+7);i++)
-      if(Math.hypot(i+0.5-player.x,j+0.5-player.z)<6.5)explored[j*GW+i]=1;
+  const vr=Math.ceil(player.vision)+1;
+  for(let j=Math.max(0,cj-vr);j<Math.min(GH,cj+vr+1);j++)
+    for(let i=Math.max(0,ci-vr);i<Math.min(GW,ci+vr+1);i++)
+      if(inPlayerVision(i+0.5,j+0.5)&&losToCell(i,j))explored[j*GW+i]=1;
   fieldTimer-=dt;
   if(fieldTimer<=0){computeField();fieldTimer=0.15;}
   // chest proximity prompt
@@ -3376,7 +3421,8 @@ function drawMinimap(){
     if(!secretCells[idx]||secretSeen[idx])continue;
     const i=idx%GW,j=(idx/GW)|0;
     const ddx=i+0.5-player.x,ddz=j+0.5-player.z;
-    if(!losToCell(i,j)&&ddx*ddx+ddz*ddz>=2.6)continue;
+    const wallHug=ddx*ddx+ddz*ddz<2.6; // standing right against it still reveals
+    if(!(inPlayerVision(i+0.5,j+0.5)&&(wallHug||losToCell(i,j))))continue;
     secretSeen[idx]=1;
     const stack=[idx];
     while(stack.length){
@@ -3405,6 +3451,21 @@ function drawMinimap(){
       if(border){mapCtx.fillStyle='#4a4a5c';mapCtx.fillRect(i*S,j*S,S,S);}
     }
   }
+  // current view-cone highlight: ±45° wedge off facing, reaching the
+  // vision-distance stat — drawn under markers so they stay readable
+  {
+    const a=Math.atan2(-Math.cos(player.yaw),-Math.sin(player.yaw));
+    const r=player.vision*S;
+    mapCtx.beginPath();
+    mapCtx.moveTo(player.x*S,player.z*S);
+    mapCtx.arc(player.x*S,player.z*S,r,a-Math.PI/4,a+Math.PI/4);
+    mapCtx.closePath();
+    mapCtx.fillStyle='rgba(255,224,144,0.13)';
+    mapCtx.fill();
+    mapCtx.strokeStyle='rgba(255,224,144,0.35)';
+    mapCtx.lineWidth=1;
+    mapCtx.stroke();
+  }
   // exit
   {
     const i=Math.floor(exitPos.x),j=Math.floor(exitPos.z);
@@ -3425,6 +3486,9 @@ function drawMinimap(){
     if(e.state==='dead')continue;
     const i=Math.floor(e.x),j=Math.floor(e.z);
     if(i<0||j<0||i>=GW||j>=GH||!explored[j*GW+i]||secretCells[j*GW+i])continue;
+    // minimap radar respects the vision cone: enemies outside the 90° view —
+    // or behind a wall inside it — get no dot until the player looks at them
+    if(!inPlayerVision(e.x,e.z)||!losToCell(i,j))continue;
     mapCtx.fillStyle=e.type==='golem'?'#ff9020':e.type==='wraith'?'#50e8ff':e.type==='brute'?'#ff6030':e.type==='mimic'?'#d09030':'#e03030';
     mapCtx.beginPath();mapCtx.arc((i+0.5)*S,(j+0.5)*S,e.type==='golem'?S*0.55:S*0.42,0,6.29);mapCtx.fill();
   }

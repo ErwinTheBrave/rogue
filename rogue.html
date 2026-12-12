@@ -2173,7 +2173,8 @@ function openChest(c){
       '<div class="rn" style="color:'+col+'">'+it.rarity.toUpperCase()+' \u00b7 '+(SLOT_LABEL[it.slot]||it.slot).toUpperCase()+'</div>'+
       '<div class="pd">'+itemStatLines(it).join('<br>')+'</div>';
     body.appendChild(card);
-  }else{
+  }else if(!skId && !upId){
+    /* skill / skill-up drops show their own card(s) — no empty-cache placeholder */
     card.innerHTML='<div class="lootgold">THE CACHE IS EMPTY</div>';
     body.appendChild(card);
   }

@@ -60,6 +60,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .dmgnum.crit{font-size:calc(28px*var(--us));color:#ff9d2e;text-shadow:0 2px 4px #000,0 0 14px rgba(255,120,20,.7)}
 .dmgnum.hurt{color:#ff5040;font-size:calc(22px*var(--us))}
 .dmgnum.heal{color:#6dff8f}
+.dmgnum.miss{color:#9fd8ff;font-style:italic;font-size:calc(21px*var(--us))}
 @keyframes floatUp{0%{opacity:1;margin-top:0}70%{opacity:1}100%{opacity:0;margin-top:-52px}}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,rgba(190,0,0,.62) 100%);opacity:0;transition:opacity .55s ease-out}
 #vig.low{animation:lowpulse 1.1s ease-in-out infinite}
@@ -735,6 +736,7 @@ function sfx(name){
     case 'pickup':aTone('sine',620,1150,0.09,0.3); aTone('sine',950,1600,0.1,0.24,0.07); break;
     case 'gem':   aTone('sine',880,1320,0.08,0.26); aTone('sine',1320,1980,0.1,0.2,0.06); break;
     case 'dash':  aNoise(0.17,0.2,'bandpass',280,1500,1.4); break;
+    case 'dodge': aNoise(0.12,0.2,'bandpass',700,2400,1.8); aTone('sine',1200,1800,0.08,0.1,0.02); break;
     case 'rift':  aTone('sine',280,560,0.5,0.3); aTone('sine',420,840,0.5,0.2); aNoise(0.5,0.1,'bandpass',600,2400,3); break;
     case 'die':   aTone('sawtooth',210,36,0.9,0.4); aNoise(0.7,0.25,'lowpass',900,100); break;
     case 'windup':aTone('triangle',160,240,0.18,0.14); break;
@@ -1276,7 +1278,7 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   level:1,xp:0,gold:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
-  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,
+  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,evasion:0,
   mana:50,maxmana:50,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,shockOnHit:false,
@@ -1285,7 +1287,7 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,
     mana:50,maxmana:50,hpRegen:0,manaRegen:0,
-    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,shockOnHit:false,
+    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=[];player.skillCd={};player.skillLv={};
   for(const k in owned)delete owned[k];
@@ -2433,6 +2435,7 @@ function renderPlayerCard(){
     ['DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>'],
     ['SKILL CD','<b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>'] /* skill cd reduction: effective cd = base × this */
   ];
+  if(player.evasion>0)rows.push(['EVASION','<b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>']); /* hidden at the 0 baseline */
   if(player.lifesteal>0)rows.push(['LIFESTEAL','<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.hpRegen>0)rows.push(['HP REGEN','<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push(['MANA REGEN','<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
@@ -2963,6 +2966,12 @@ function damageEnemy(e,dmg,crit,nx,nz){
 }
 function damagePlayer(dmg,src){
   if(player.invuln>0||mode!=='play')return;
+  /* evasion stat: chance to dodge the hit entirely — no damage, no thorns, no i-frames */
+  if(player.evasion>0&&rng()<Math.min(player.evasion,0.9)){
+    spawnDmgScreen('MISS','miss');
+    sfx('dodge');
+    return;
+  }
   /* armor first: damage × 0.95^armor (each point removes 5% of remaining damage), then flat block subtracted */
   dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,player.armor)-player.dr));
   player.hp-=dmg;player.invuln=0.55+player.invulnBonus;
@@ -3793,7 +3802,8 @@ function updateStats(){
     IC.spd+'SPD <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
     IC.as+'ATK SPD <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
     IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'+ /* HUD line only when the stat is modified */
-    (player.skillCdMul!==1?'<br>'+IC.dash+'SKILL CD <b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>':'');
+    (player.skillCdMul!==1?'<br>'+IC.dash+'SKILL CD <b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>':'')+
+    (player.evasion>0?'<br>'+IC.spd+'EVASION <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':''); /* HUD line only while the stat is non-zero */
   const tags=[];
   if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');
   if(player.armor>0)tags.push('ARM '+player.armor);

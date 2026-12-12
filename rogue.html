@@ -195,7 +195,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 <body>
 <canvas id="gl"></canvas>
 <div id="hud">
-  <div id="topbar">FLOOR <b id="hFloor">1</b> &nbsp;·&nbsp; LV <b id="hLevel">1</b> &nbsp;·&nbsp; KILLS <b id="hKills">0</b> &nbsp;·&nbsp; GOLD <b id="hGold">0</b> &nbsp;·&nbsp; SCORE <b id="hScore">0</b></div>
+  <div id="topbar">FLOOR <b id="hFloor">1</b> &nbsp;·&nbsp; LV <b id="hLevel">1</b> &nbsp;·&nbsp; KILLS <b id="hKills">0</b> &nbsp;·&nbsp; GOLD <b id="hGold">0</b></div>
   <div id="skillbar"></div>
   <div id="hpwrap"><div id="hpbar"></div><div id="hptext">100 / 100</div></div>
   <div id="mpwrap"><div id="mpbar"></div><div id="mptext">50 / 50</div></div>
@@ -1112,12 +1112,12 @@ function genLevel(fl,seedOverride){
 
 /* ========================= ENTITIES ============================== */
 const ETYPES={
-  grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:42,  speed:1.7, dmg:11,range:1.25,score:10,xp:10,name:'Goblin',col:[0.45,0.85,0.30],kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
-  imp:   {tex:()=>texImp,    w:0.6, h:0.66, hp:26,  speed:2.7, dmg:7, range:1.05,score:15,xp:12,name:'Imp',   col:[0.75,0.50,1.00],kb:1.35,minFloor:4,tip:'Tiny, fragile, painfully fast'},
-  brute: {tex:()=>texBrute,  w:1.0, h:1.35, hp:95,  speed:1.1, dmg:22,range:1.55,score:30,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.46,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
-  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:70,  speed:2.35,dmg:14,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, score:25,xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.55,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
-  golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:190, speed:0.85,dmg:34,range:1.85,score:60,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.60,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
-  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:120, speed:2.45,dmg:26,range:1.45,score:75,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.22,kb:0.55,minFloor:1,tip:'A chest that bites — fast, brutal, guards real loot'}
+  grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:42,  speed:1.7, dmg:11,range:1.25,xp:10,name:'Goblin',col:[0.45,0.85,0.30],kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
+  imp:   {tex:()=>texImp,    w:0.6, h:0.66, hp:26,  speed:2.7, dmg:7, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],kb:1.35,minFloor:4,tip:'Tiny, fragile, painfully fast'},
+  brute: {tex:()=>texBrute,  w:1.0, h:1.35, hp:95,  speed:1.1, dmg:22,range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.46,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
+  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:70,  speed:2.35,dmg:14,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.55,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
+  golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:190, speed:0.85,dmg:34,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.60,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
+  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:120, speed:2.45,dmg:26,range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.22,kb:0.55,minFloor:1,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[];
 /* ---- enemy home-leash AI tuning ----
@@ -1236,7 +1236,7 @@ function computeField(){
 /* ========================== GAME STATE =========================== */
 let mode='title';           // title | play | dead
 let paused=false;
-let floorNum=1,score=0,kills=0;
+let floorNum=1,kills=0;
 // XP curve: level 1→2 costs 100 XP; each step adds 20×(current level−1) more:
 // cost(l) = cost(l−1) + (l−1)×20  (independent of floor)
 function xpNeed(lv){let n=100;for(let l=2;l<=lv;l++)n+=(l-1)*20;return n;}
@@ -2423,7 +2423,7 @@ function showRunStats(){
   html+='<div class="sw-row"><span class="sw-name">CHESTS</span><span class="sw-num"><b>'+runStats.chests+'</b></span><span class="sw-tip">opened this run</span></div>';
   html+='<div class="sw-row"><span class="sw-name">MIMICS</span><span class="sw-num"><b>'+runStats.mimics+'</b></span><span class="sw-tip">ambushed you this run</span></div>';
   html+='<div class="sw-row"><span class="sw-name">POTIONS</span><span class="sw-num"><b>'+runStats.potions+'</b></span><span class="sw-tip">quaffed (+35 HP each)</span></div>';
-  html+='<div class="sw-row"><span class="sw-name">CRYSTALS</span><span class="sw-num"><b>'+runStats.crystals+'</b></span><span class="sw-tip">ancient gems (+50 score each)</span></div>';
+  html+='<div class="sw-row"><span class="sw-name">CRYSTALS</span><span class="sw-num"><b>'+runStats.crystals+'</b></span><span class="sw-tip">ancient gems (+20 mana each)</span></div>';
   html+='<div class="sw-row"><span class="sw-name">GOLD</span><span class="sw-num"><b>'+runStats.gold+'</b></span><span class="sw-tip">coins looted from kills this run</span></div>';
   html+='<div class="sw-row"><span class="sw-name">SECRETS</span><span class="sw-num"><b>'+runStats.secretsFound+' / '+runStats.secretsMade+'</b></span><span class="sw-tip">chambers opened / generated so far</span></div>';
   $('swTitle').textContent='RUN STATS — FLOOR '+floorNum;
@@ -2757,12 +2757,12 @@ function damageEnemy(e,dmg,crit,nx,nz){
     e.state='dead';e.deadT=0;
     deathBurst(e.x,e.h*0.5,e.z,t.col);
     sfx('kill');
-    kills++;score+=t.score;
+    kills++;
     runStats.kills[e.type]=(runStats.kills[e.type]||0)+1;
     if(player.killStack)player.dmgMul+=0.02;
     const xpGain=e.xp||t.xp||0;
     gainXp(xpGain);
-    toast(t.name+' slain  +'+t.score+'  ·  +'+xpGain+' XP','gold');
+    toast(t.name+' slain  ·  +'+xpGain+' XP','gold');
     shake=Math.min(shake+0.3,1.2);
     // gold drops: mimics ALWAYS drop 60–80% of their xp reward as coins;
     // every other enemy has a 50% chance to drop 10–20% of its xp reward
@@ -2805,7 +2805,7 @@ function damagePlayer(dmg,src){
     player.hp=0;mode='dead';
     document.exitPointerLock&&document.exitPointerLock();
     sfx('die');
-      $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b><br>kills <b>'+kills+'</b> · gold <b>'+player.gold+'</b> · score <b>'+score+'</b>';
+      $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b><br>kills <b>'+kills+'</b> · gold <b>'+player.gold+'</b>';
     setTimeout(()=>$('deathOv').classList.remove('hidden'),450);
   }
 }
@@ -2902,9 +2902,10 @@ function updatePlayer(dt){
         sfx('gem');
         sparkBurst(p.x,0.5,p.z,16,[1,0.82,0.3],1.8,1);
       }else{
-        score+=50;sfx('gem');
+        player.mana=Math.min(player.maxmana,player.mana+20);
+        sfx('gem');
         runStats.crystals++;
-        toast('Ancient gem  +50','cyan');
+        toast('Ancient gem  +20 mana','cyan');
         sparkBurst(p.x,0.5,p.z,16,[0.3,0.9,1],1.8,1);
       }
       pickups.splice(i,1);
@@ -3622,7 +3623,6 @@ function updateHUD(){
   $('hLevel').textContent=player.level;
   $('hKills').textContent=kills;
   $('hGold').textContent=player.gold;
-  $('hScore').textContent=score;
   $('xpbar').style.width=Math.min(100,player.xp/xpNeed(player.level)*100)+'%';
   $('xptext').textContent='LV '+player.level+' \u2014 '+Math.floor(player.xp)+' / '+xpNeed(player.level);
   updateSkillbar();
@@ -3732,7 +3732,7 @@ function drawMinimap(){
 /* ========================= STATE / LOOP ========================== */
 function startGame(){
   initAudio();
-  floorNum=1;score=0;kills=0;
+  floorNum=1;kills=0;
   if(urlSeed===null)runSeed=(Math.random()*2147483647)|0;
   newRunStats();
   player.hp=player.maxhp;player.invuln=0;player.atkCd=0;player.swingT=9;
@@ -3757,7 +3757,7 @@ function startGame(){
   toast('Find the cyan rift and descend','cyan');
 }
 function descend(){
-  floorNum++;score+=100;
+  floorNum++;
   player.hp=Math.min(player.maxhp,player.hp+15);
   genLevel(floorNum);
   player.x=startPos.x;player.z=startPos.z;

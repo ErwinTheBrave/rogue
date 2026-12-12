@@ -1255,13 +1255,13 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   level:1,xp:0,gold:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
-  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,thorns:0,
+  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,thorns:0,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
   skillOrder:[],skillCd:{},skillLv:{}}; /* skills are not starting gear — chests hide them */
 function resetPlayerStats(){
-  Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,
+  Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,
     thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=[];player.skillCd={};player.skillLv={};
@@ -2243,6 +2243,7 @@ function renderPlayerCard(){
     ['DMG','<span><b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span></span>'],
     ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
     ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
+    ['CRIT DMG','<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b>'],
     ['SPD','<b>'+(3.0*player.speedMul).toFixed(2)+'</b>'],
     ['VISION','<b>'+player.vision.toFixed(1)+'</b>'],
     ['ATK SPD','<span><b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span></span>'],
@@ -2540,7 +2541,7 @@ function playerAttack(){
     hitAny=true;
     const crit=rng()<0.10+player.critBonus;
     let dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*player.dmgMul*(rage?1.6:1);
-    if(crit)dmg*=2;
+    if(crit)dmg*=player.critDmg;
     damageEnemy(e,dmg,crit,dx/Math.max(d,0.001),dz/Math.max(d,0.001));
     if(player.slowOnHit&&e.state!=='dead')e.slowT=2;
     if(player.burnOnHit&&e.state!=='dead')e.burnT=3;
@@ -3573,7 +3574,7 @@ function updateStats(){
   const IC=SI;
   const l1=IC.dmg+'DMG <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span><br>'+
     IC.dmg+'DMG MULT <b>\u00d7'+dm.toFixed(2)+'</b><br>'+
-    IC.crit+'CRIT <b>'+Math.round((0.10+player.critBonus)*100)+'%</b><br>'+
+    IC.crit+'CRIT <b>'+Math.round((0.10+player.critBonus)*100)+'%</b> \u00d7<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b><br>'+
     IC.spd+'SPD <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
     IC.as+'ATK SPD <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
     IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>';

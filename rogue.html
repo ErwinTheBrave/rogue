@@ -36,6 +36,7 @@ body.touch #map{top:52px}
 /* Skill bar — sits above the health/dash bars; slot 1–5 + locked dash */
 #skillbar{position:absolute;left:50%;bottom:calc(66px*var(--us));display:flex;gap:calc(6px*var(--us));transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;pointer-events:none}
 .skl{position:relative;width:calc(40px*var(--us));height:calc(40px*var(--us));background:rgba(10,14,24,.82);border:1px solid #2c425e;overflow:hidden}
+.skl.empty{display:none}
 .skl .skg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(24px*var(--us));text-shadow:0 0 6px #000}
 .skl .skn{position:absolute;right:3px;bottom:1px;font-size:calc(9px*var(--us));color:#8b93a8;text-shadow:0 1px 2px #000;z-index:2}
 .skl .skcd{position:absolute;left:0;top:0;width:100%;height:0%;background:rgba(3,5,9,.8);z-index:1}
@@ -85,6 +86,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .sw-tip{color:#767e94;font-size:calc(11px*var(--us));flex:1}
 .sw-center{display:flex;justify-content:center;margin-top:calc(16px*var(--us))}
 .sw-empty{color:#7d86a0;text-align:center;padding:calc(12px*var(--us)) 0;letter-spacing:2px;font-size:calc(12.5px*var(--us))}
+.skglyph{font-size:calc(30px*var(--us));line-height:1.2;text-shadow:0 0 10px currentColor}
 .sw-cards{display:flex;flex-wrap:wrap;gap:calc(12px*var(--us));justify-content:center}
 .bcard{width:calc(102px*var(--us));background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(10px*var(--us)) calc(9px*var(--us))}
 .bc-name{font-size:calc(13px*var(--us));letter-spacing:1px;margin-bottom:calc(8px*var(--us));text-align:center;white-space:nowrap;overflow:hidden}
@@ -1194,12 +1196,12 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,thorns:0,
   invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
-  skillOrder:['firanova','frostnova','mend','whirl','chain'],skillCd:{}};
+  skillOrder:[],skillCd:{}}; /* skills are not starting gear — chests hide them */
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,
     thorns:0,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
-  player.skillOrder=['firanova','frostnova','mend','whirl','chain'];player.skillCd={};
+  player.skillOrder=[];player.skillCd={};
   for(const k in owned)delete owned[k];
   resetInventory();recalcEquipment(true);
 }
@@ -1737,6 +1739,10 @@ function openChest(c){
   const goldAmt=Math.round((18+floorNum*9)*(0.7+rng()*0.6));
   player.gold+=goldAmt;runStats.gold+=goldAmt;
   const id=rollChestItem(),it=id?ITEMS[id]:null;
+  /* chests are also where skills are found: one random undiscovered skill, if any are left */
+  const known=new Set(player.skillOrder.filter(Boolean));
+  const unknown=Object.keys(SKILLS).filter(k=>!known.has(k));
+  const skId=unknown.length?unknown[Math.floor(rng()*unknown.length)]:null;
   chestOpen=true;paused=true;
   if(document.exitPointerLock)document.exitPointerLock();
   const col=it?rarCol(it.rarity):'#a8a8b2';
@@ -1756,19 +1762,48 @@ function openChest(c){
     card.innerHTML='<div class="lootgold">THE CACHE IS EMPTY</div>';
     body.appendChild(card);
   }
+  if(skId){
+    const sk=SKILLS[skId];
+    const sc=document.createElement('div');
+    sc.className='lootcard';
+    sc.style.borderColor=sk.col;
+    sc.style.boxShadow='0 0 18px '+sk.col+'55';
+    const nSlot=player.skillOrder.length+1;
+    sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
+      '<div class="pn">'+sk.name+'</div>'+
+      '<div class="rn" style="color:'+sk.col+'">NEW SKILL \u00b7 SLOT '+nSlot+'</div>'+
+      '<div class="pd">'+dico(sk.desc)+'<br>KEY '+nSlot+' \u00b7 CD '+sk.cd+'s</div>';
+    body.appendChild(sc);
+  }
   const gl=document.createElement('div');
   gl.className='lootgold';gl.textContent='+ '+goldAmt+' GOLD';
   body.appendChild(gl);
   const row=document.createElement('div');row.className='btnrow';
   const ok=document.createElement('button');
-  ok.className='obtn gold';ok.textContent='TAKE THE GOLD';
+  ok.className='obtn gold';ok.textContent=skId?'TAKE THE LOOT':'TAKE THE GOLD';
   ok.addEventListener('click',()=>{
     chestOpen=false;paused=false;
     $('lootOv').classList.add('hidden');
     lastStatsKey='';updateHUD();
-    if(!id)return;
-    if(inventory[it.slot])showSwap(id); // slot occupied — ask before changing
-    else{equipItem(id);toast(it.name+' equipped  \u00b7  +'+goldAmt+' gold','gold');lockPointer();}
+    let msg='';
+    if(skId&&player.skillOrder.length<5){
+      player.skillOrder.push(skId);player.skillCd[skId]=0;
+      buildSkillBar();
+      msg=SKILLS[skId].name+' learned \u2014 press '+(player.skillOrder.length)+' to cast';
+    }
+    if(!id){
+      if(msg)toast(msg,'gold');
+      else toast('+'+goldAmt+' gold','gold');
+      lockPointer();return;
+    }
+    if(inventory[it.slot]){
+      if(msg)toast(msg,'gold');
+      showSwap(id); // slot occupied — ask before changing
+    }else{
+      equipItem(id);
+      toast(it.name+' equipped  \u00b7  +'+goldAmt+' gold'+(msg?'  \u00b7  '+msg:''),'gold');
+      lockPointer();
+    }
   });
   row.appendChild(ok);
   body.appendChild(row);
@@ -1998,6 +2033,7 @@ function renderPlayerCard(){
         '<div class="tk-desc">'+dico(s.desc)+'</div>'+
         '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>CD <b class="cd">'+s.cd+'s</b></span></div></div></div>';
   }
+  if(!skHtml)skHtml='<div class="sw-empty">NO SKILLS YET \u2014 TREASURE CHESTS HIDE THEM</div>';
   const skillsHtml='<div class="skwrap">'+
     '<div class="pc-head">SKILLS</div>'+
     '<div class="skrow">'+
@@ -2008,7 +2044,7 @@ function renderPlayerCard(){
           '<div class="tk-desc">Quick dash burst in your movement direction. Permanent skill — the SHIFT key cannot be unbound or swapped.</div>'+
           '<div class="tk-meta"><span>KEY <b>SHIFT</b></span><span>CD <b class="cd">'+dashCd+'s</b></span></div></div></div>'+skHtml+
     '</div>'+
-    '<div class="skhint">DRAG A SKILL ONTO ANOTHER SLOT TO SWAP THEM \u00b7 KEYS 1\u20135 / TAP ON TOUCH</div>'+
+    '<div class="skhint">SKILLS ARE FOUND IN TREASURE CHESTS \u00b7 DRAG A SKILL ONTO ANOTHER SLOT TO SWAP THEM \u00b7 KEYS 1\u20135 / TAP ON TOUCH</div>'+
   '</div>';
   const eqHtml=renderEquipmentDoll();
   const html='<div class="pc">'+
@@ -2392,7 +2428,9 @@ function buildSkillBar(){
 }
 function refreshSkillbar(){
   for(let i=0;i<5;i++){
-    const s=SKILLS[player.skillOrder[i]];if(!s)continue;
+    const s=SKILLS[player.skillOrder[i]];
+    skCells[i].el.classList.toggle('empty',!s);
+    if(!s)continue;
     skCells[i].g.textContent=s.glyph;
     skCells[i].g.style.color=s.col;
     skCells[i].el.title=s.name+' — '+(i+1)+' · CD '+s.cd+'s';

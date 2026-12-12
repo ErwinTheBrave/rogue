@@ -1,0 +1,62 @@
+# ROGUE — Enemy Reference
+
+All enemy data lives in the `ETYPES` registry in `rogue.html` (keyed by internal type).
+Values below are the **current post-buff** stats (all six types got +HP / +DMG on 2026-12-12).
+
+## Base stats (`ETYPES`)
+
+| key | display | HP | DMG | speed | attack range | minFloor | XP (fallback) | size (w×h) | kb resist | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `grunt` | Goblin | **60** | **15** | 1.7 | 1.25 | 1 | 10 | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
+| `imp` | Imp | **38** | **10** | 2.7 | 1.05 | 4 | 12 | 0.60×0.66 | 1.35 | Tiny, fragile, painfully fast |
+| `brute` | Brute | **140** | **30** | 1.1 | 1.55 | 3 | 25 | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.46) |
+| `wraith` | Wraith | **100** | **19** | 2.35 | 7.5 (min 3.2) | 4 | 22 | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance |
+| `golem` | Golem | **280** | **46** | 0.85 | 1.85 | 6 | 55 | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.60), drops loot |
+| `mimic` | Mimic | **170** | **35** | 2.45 | 1.45 | 1 | 60 | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
+
+Buff applied 2026-12-12 (old → new): Goblin 42/11→60/15 · Imp 26/7→38/10 · Brute 95/22→140/30 ·
+Wraith 70/14→100/19 · Golem 190/34→280/46 · Mimic 120/26→170/35. Roughly **+45% HP, +36% DMG** per type.
+
+## Per-floor scaling (`genLevel`)
+
+- Enemy count per floor: `min(4 + floor*2, 18)`.
+- Mix weights (floor-gated): `grunt` 10 · `imp` 5 (f≥4) · `brute` 5 (f≥3) · `wraith` 6 (f≥4) · `golem` `3+min(f−6,5)` (f≥6).
+- HP multiplier: `1 + 0.07×(floor−1)` · DMG multiplier: `1 + 0.05×(floor−1)`.
+- Spawn positions: random free cells in non-start rooms, ≥9 cells from the player start.
+
+## Bonus / ambush spawns
+
+- **Mimics** hide in chests (20% chance of one extra chest per floor is a mimic). On reveal (`revealMimic`) it spawns with HP ×(1+0.07(f−1))×**1.4** and DMG ×(1+0.05(f−1))×**1.15**, instantly in `chase` state with no windup grace (`atkCd` 0.3) — it ambushed you.
+- **Golem nests** in secret chambers (30% of chambers roll chest / portal / golem nest).
+
+## XP rewards (`enemyXp(type)`, scale with floor)
+
+| enemy | formula |
+|---|---|
+| Goblin | `19 + floor` |
+| Imp | `24 + floor` |
+| Brute | `50 + floor×2` |
+| Wraith | `40 + floor×2` |
+| Golem | `100 + floor×4` |
+| Mimic | `125 + floor×5` |
+
+XP is stored per-enemy as `e.xp` at spawn; kill rewards use `e.xp || t.xp || 0`.
+
+## Gold drops (on kill, from `damageEnemy`)
+
+- **Mimic:** always drops a coin pickup worth **60–80%** of its XP reward.
+- **Everyone else:** **50% chance** to drop **10–20%** of XP reward. Minimum 1 gold.
+
+## AI (home-leash system)
+
+- Each enemy records a **home** position (`hx/hz`, spawn spot / guarded chest / nest) and home room.
+- `ENEMY_AGGRO = 15` — player closer than this wakes the enemy (idle → chase).
+- `ENEMY_LEASH = 18` — player farther than this from home makes it give chase (chase → return); return pathing uses cached BFS flow fields toward home (`homeFields`).
+- `ENEMY_REAGGRO = 8` — while returning, a player this close makes it turn and fight.
+- Knockback on hit scales with `ETYPES[key].kb` (golem 0.22 = nearly immune; imp 1.35 = flies furthest).
+
+## Bestiary (pause menu → ENEMY STATS)
+
+- Mimic card hidden until a mimic is revealed on the current floor (`mimicSeenFloor`).
+- Golem card hidden below minFloor 6 until the floor's secret golem nest is found (`golemNestSeenFloor`); from floor 6 always shown.
+- Both flags reset per floor in `genLevel`.

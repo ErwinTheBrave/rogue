@@ -6,7 +6,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - `items.md` → item catalog, per-item-type bonus pools, damage/block formula (`python sync_items.py`)
 - `enemies.md` → enemy base stats, XP formulas, gold drops, scaling, AI tuning (`python sync_enemies.py`)
 - `powers.md` → power-up draft pool, rarities, effects (`python sync_powers.py`)
-- `skills.md` → the `SKILLS` registry: names, glyphs, colors, cooldowns, mana costs, cast effects (`python sync_skills.py`)
+- `skills.md` → skill data table: names, descriptions, cooldowns, mana costs, dmg/heal params with level formulas (`python sync_skills.py` regenerates the `SKPARAMS` block)
 
 ## Working rules (how this repo is managed)
 - **Canonical file:** `F:\unsloth projects\rogue\rogue.html` (git repo, branch `main`). Edit THIS copy — the chat sandbox (`C:\Users\Stanislav\.unsloth\studio\sandbox\__LOCALID_6WHeWRz\rogue.html`) holds an old duplicate; ignore it. `C:\Users\Stanislav\Downloads\rogue.html` is a stale pre-XP version.
@@ -43,7 +43,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 
 ## Skills system (current design)
 - **6 skills total:** DASH is permanent with a fixed unchangeable key **SHIFT** (existing `tryDash`); 5 slots bound to keyboard **1–5** (`Digit1–5` + `Numpad1–5` → `useSkill(slot)`) and **direct tap on the HUD icons** on touch devices (`body.touch .skl{pointer-events:auto}`, touchstart → `useSkill`/`tryDash`; the old `#tDash` round button still works).
-- **Registry `SKILLS`** (id → {name, glyph, col, cd, mp, desc, cast()}) — **source of truth is `skills.md`**: edit the JS block there, run `python sync_skills.py` (validates required fields + bracket balance + esprima parse of the full script, aborts without writing on failure). Data-driven — a new skill = new entry in the doc + extend `player.skillOrder`. Skills are learned via chest loot (see Inventory section), not owned from the start.
+- **Registry split:** `SKILLS` (in code, id → {glyph, col, cast()}) holds visuals + cast logic only; **`SKPARAMS`** (generated block between `SKPARAMS-START/END` markers) holds all tunable data — name, desc, cd, mp and dmg/heal params — and **`skills.md` is the source of truth**: edit the table there, run `python sync_skills.py` (validates rows, numeric cd/mp, numeric params, id set must match the code registry, esprima parse; aborts without writing on failure). Casts read params via `SKPARAMS.<id>`; UI reads name/desc/cd/mp from `SKPARAMS`. A new skill = new doc row + new `SKILLS` entry + extend `player.skillOrder`. Skills are learned via chest loot (see Inventory section), not owned from the start.
 - **State:** `player.skillOrder` = array of 5 ids (slot i → id), `player.skillCd` = {id: seconds}; both reset in `resetPlayerStats()`. CDs tick in `updatePlayer`. Cooldowns are keyed by skill id, so they follow a skill when slots are swapped.
 - **Health/XP bar width:** `#hpwrap`/`#xpwrap` width = `calc(clamp(260px,32vw,620px)/var(--us))` — the `/var(--us)` cancels the UI scale, so the rendered on-screen width is exactly `clamp(260px, 32vw, 620px)`; the 260px floor keeps it readable on vertical/narrow screens (67% of a 390px-wide phone).
 - **HUD:** `#skillbar` centered above the health/dash bars (bottom 76px): locked dash cell (» SHIFT, synced to dash cd) + 5 slot cells with glyph, slot number, dark cooldown fill (top-down) and `ready` glow; refreshed each frame in `updateHUD` → `updateSkillbar()`.

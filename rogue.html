@@ -2142,7 +2142,7 @@ function openChest(c){
   if(document.exitPointerLock)document.exitPointerLock();
   const col=it?rarCol(it.rarity):'#a8a8b2';
   $('lootSub').textContent='+'+goldAmt+' GOLD'+(it?'  \u00b7  '+drop.rar.toUpperCase()
-    :upId?'  \u00b7  '+SKILLS[upId].name+' \u2192 LEVEL '+((player.skillLv[upId]||1)+1)
+    :upId?'  \u00b7  '+SKPARAMS[upId].name+' \u2192 LEVEL '+((player.skillLv[upId]||1)+1)
     :skId?'  \u00b7  A SKILL HAS BEEN FOUND':'');
   const body=$('lootBody');body.innerHTML='';
   const card=document.createElement('div');
@@ -2160,7 +2160,7 @@ function openChest(c){
     body.appendChild(card);
   }
   if(upId){
-    const sk=SKILLS[upId];
+    const sk=SKILLS[upId],P=SKPARAMS[upId];
     const lv=(player.skillLv[upId]||1)+1;
     const sc=document.createElement('div');
     sc.className='lootcard';
@@ -2168,13 +2168,13 @@ function openChest(c){
     sc.style.boxShadow='0 0 18px '+sk.col+'55';
     const uSlot=player.skillOrder.indexOf(upId)+1;
     sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
-      '<div class="pn">'+sk.name+' \u2192 LV '+lv+'</div>'+
+      '<div class="pn">'+P.name+' \u2192 LV '+lv+'</div>'+
       '<div class="rn" style="color:'+sk.col+'">LEVEL UP \u00b7 SLOT '+uSlot+' \u00b7 +20% EFFECT</div>'+
-      '<div class="pd">'+dico(sk.desc)+'<br>KEY '+uSlot+' \u00b7 CD '+sk.cd+'s \u00b7 EFFECT \u00d7'+skLvl(upId).toFixed(2)+'</div>';
+      '<div class="pd">'+dico(P.desc)+'<br>KEY '+uSlot+' \u00b7 CD '+P.cd+'s \u00b7 EFFECT \u00d7'+skLvl(upId).toFixed(2)+'</div>';
     body.appendChild(sc);
   }
   if(skId){
-    const sk=SKILLS[skId];
+    const sk=SKILLS[skId],P=SKPARAMS[skId];
     const sc=document.createElement('div');
     sc.className='lootcard';
     sc.style.borderColor=sk.col;
@@ -2182,9 +2182,9 @@ function openChest(c){
     const nSlot=player.skillOrder.length+1;
     const nLv=skLv(skId)+1;
     sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
-      '<div class="pn">'+sk.name+'</div>'+
+      '<div class="pn">'+P.name+'</div>'+
       '<div class="rn" style="color:'+sk.col+'">NEW SKILL \u00b7 SLOT '+nSlot+' \u00b7 WOULD BE LV '+nLv+'</div>'+
-      '<div class="pd">'+dico(sk.desc)+'<br>KEY '+nSlot+' \u00b7 CD '+sk.cd+'s</div>';
+      '<div class="pd">'+dico(P.desc)+'<br>KEY '+nSlot+' \u00b7 CD '+P.cd+'s</div>';
     body.appendChild(sc);
   }
   const gl=document.createElement('div');
@@ -2201,12 +2201,12 @@ function openChest(c){
     if(upId){
       player.skillLv[upId]=(player.skillLv[upId]||1)+1;
       refreshSkillbar();
-      msg=SKILLS[upId].name+' \u2192 LEVEL '+(player.skillLv[upId])+' (\u00d7'+skLvl(upId).toFixed(2)+' effect)';
+      msg=SKPARAMS[upId].name+' \u2192 LEVEL '+(player.skillLv[upId])+' (\u00d7'+skLvl(upId).toFixed(2)+' effect)';
     }
     if(skId&&player.skillOrder.length<5){
       player.skillOrder.push(skId);player.skillCd[skId]=0;player.skillLv[skId]=1;
       buildSkillBar();
-      msg=(msg?msg+'  \u00b7  ':'')+SKILLS[skId].name+' learned \u2014 press '+(player.skillOrder.length)+' to cast';
+      msg=(msg?msg+'  \u00b7  ':'')+SKPARAMS[skId].name+' learned \u2014 press '+(player.skillOrder.length)+' to cast';
     }
     if(!it){
       if(msg)toast(msg,'gold');
@@ -2452,14 +2452,15 @@ function renderPlayerCard(){
   let skHtml='';
   for(let i=0;i<5;i++){
     const s=SKILLS[player.skillOrder[i]];if(!s)continue;
+    const p=SKPARAMS[player.skillOrder[i]];
     const lv=skLvl(player.skillOrder[i]);
     skHtml+='<div class="skchip" data-slot="'+i+'" style="--sc:'+s.col+'">'+
       '<span class="skk">'+(i+1)+'</span>'+
       (lv>1?'<span class="sklv2">LV '+lv+'</span>':'')+
       '<span class="skg" style="color:'+s.col+'">'+s.glyph+'</span>'+
-      '<span class="skname">'+s.name+'</span>'+
-      '<div class="sktip"><div class="tk-name" style="color:'+s.col+'">'+s.name+(lv>1?' \u00b7 LV '+lv:'')+'</div>'+
-        '<div class="tk-desc">'+dico(s.desc)+'</div>'+
+      '<span class="skname">'+p.name+'</span>'+
+      '<div class="sktip"><div class="tk-name" style="color:'+s.col+'">'+p.name+(lv>1?' \u00b7 LV '+lv:'')+'</div>'+
+        '<div class="tk-desc">'+dico(p.desc)+'</div>'+
         '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>CD <b class="cd">'+s.cd+'s</b></span>'+
         '<span>EFFECT \u00b7 <b>\u00d7'+skLvl(player.skillOrder[i]).toFixed(2)+'</b></span></div></div></div>';
   }
@@ -2744,26 +2745,24 @@ const MANA_REGEN=0.1;
 /* skill level: +20% effect per level (damage / heal amount), cast time & radius unchanged */
 function skLvl(id){return player.skillLv[id]||1;}
 const SKILLS={
-  firanova:{name:'FIRE NOVA',glyph:'✹',col:'#ff9a4a',cd:9,mp:25,
-    desc:'Burst of flame around you — damage + burn',
+  firanova:{glyph:'✹',col:'#ff9a4a',
     cast(){
-      const R=3.6,d=(26+player.level*2)*player.dmgMul*skLvl('firanova');
+      const P=SKPARAMS.firanova,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('firanova');
       sparkBurst(player.x,0.7,player.z,26,[1,0.55,0.15],5,1.2);
       let any=false;
       for(const e of enemies){
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
-        damageEnemy(e,d*(1-0.35*dd/R),false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
-        if(e.state!=='dead')e.burnT=3;
+        damageEnemy(e,d*(1-P.falloff*dd/R),false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        if(e.state!=='dead')e.burnT=P.burn;
       }
       if(any){hitstop=0.05;shake=Math.min(shake+0.35,1);}
       sfx('cast');
     }},
-  frostnova:{name:'FROST NOVA',glyph:'❆',col:'#7cd4ff',cd:12,mp:30,
-    desc:'Chill everything nearby — heavy slow + light damage',
+  frostnova:{glyph:'❆',col:'#7cd4ff',
     cast(){
-      const R=4.4,d=(14+player.level)*player.dmgMul*skLvl('frostnova');
+      const P=SKPARAMS.frostnova,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('frostnova');
       sparkBurst(player.x,0.7,player.z,30,[0.5,0.85,1],4,0.6);
       let any=false;
       for(const e of enemies){
@@ -2771,15 +2770,15 @@ const SKILLS={
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
         damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
-        if(e.state!=='dead')e.slowT=4;
+        if(e.state!=='dead')e.slowT=P.slow;
       }
       if(any)shake=Math.min(shake+0.25,1);
       sfx('cast');
     }},
-  mend:{name:'MEND',glyph:'✚',col:'#6dff8f',cd:18,mp:35,
-    desc:'Restore 25% of max HP',
+  mend:{glyph:'✚',col:'#6dff8f',
     cast(){
-      const h=Math.round(player.maxhp*0.25*skLvl('mend'));
+      const P=SKPARAMS.mend;
+      const h=Math.round(player.maxhp*P.healPct*skLvl('mend'));
       player.hp=Math.min(player.maxhp,player.hp+h);
       for(let i=0;i<16;i++)
         addP(player.x+(rng()-0.5)*0.6,0.2+rng()*1.2,player.z+(rng()-0.5)*0.6,
@@ -2787,15 +2786,14 @@ const SKILLS={
       spawnDmgScreen('+'+h,'heal');
       sfx('gem');
     }},
-  whirl:{name:'WHIRLWIND',glyph:'↻',col:'#e8c66a',cd:8,mp:20,
-    desc:'360° strike — 1.8× melee damage all around',
+  whirl:{glyph:'↻',col:'#e8c66a',
     cast(){
-      const R=2.6;let any=false;
+      const P=SKPARAMS.whirl,R=P.r;let any=false;
       for(const e of enemies){
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
-        const dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*1.8*player.dmgMul*skLvl('whirl');
+        const dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*P.mult*player.dmgMul*skLvl('whirl');
         damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
       }
       for(let i=0;i<18;i++){
@@ -2806,41 +2804,51 @@ const SKILLS={
       if(any){hitstop=0.05;shake=Math.min(shake+0.4,1);}
       sfx('swing');
     }},
-  chain:{name:'CHAIN LIGHTNING',glyph:'ϟ',col:'#c06aff',cd:11,mp:30,
-    desc:'Arc between up to 4 enemies (needs a target)',
+  chain:{glyph:'ϟ',col:'#c06aff',
     cast(){
-      let cur=null,best=10;
+      const P=SKPARAMS.chain;
+      let cur=null,best=P.range;
       for(const e of enemies){
         if(e.state==='dead')continue;
         const d=Math.hypot(e.x-player.x,e.z-player.z);
         if(d<best){best=d;cur=e;}
       }
       if(!cur)return false; // no target — don't burn the cooldown
-      const hit=new Set();let dmg=(20+player.level*2)*player.dmgMul*skLvl('chain');
-      for(let k=0;k<4&&cur;k++){
+      const hit=new Set();let dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('chain');
+      for(let k=0;k<P.maxTargets&&cur;k++){
         hit.add(cur);
         damageEnemy(cur,dmg,false,0,0);
         sparkBurst(cur.x,cur.h*0.6,cur.z,10,[0.7,0.45,1],3,0.4);
-        let nx=null,nd=5;
+        let nx=null,nd=P.arcRange;
         for(const e of enemies){
           if(e.state==='dead'||hit.has(e))continue;
           const d=Math.hypot(e.x-cur.x,e.z-cur.z);
           if(d<nd){nd=d;nx=e;}
         }
-        cur=nx;dmg*=0.75;
+        cur=nx;dmg*=P.jumpFalloff;
       }
       sfx('cast');sfx('hit');shake=Math.min(shake+0.25,1);
     }}
 };
+/*SKPARAMS-START — generated from skills.md by `python sync_skills.py`; do not hand-edit*/
+const SKPARAMS={
+  firanova:{name:'FIRE NOVA',cd:9,mp:25,desc:'Burst of flame around you — damage + burn',r:3.6,dmg:26,dmgPerLv:2,falloff:0.35,burn:3},
+  frostnova:{name:'FROST NOVA',cd:12,mp:30,desc:'Chill everything nearby — heavy slow + light damage',r:4.4,dmg:14,dmgPerLv:1,slow:4},
+  mend:{name:'MEND',cd:18,mp:35,desc:'Restore 25% of max HP',healPct:0.25},
+  whirl:{name:'WHIRLWIND',cd:8,mp:20,desc:'360° strike — 1.8× melee damage all around',r:2.6,mult:1.8},
+  chain:{name:'CHAIN LIGHTNING',cd:11,mp:30,desc:'Arc between up to 4 enemies (needs a target)',dmg:20,dmgPerLv:2,range:10,maxTargets:4,arcRange:5,jumpFalloff:0.75},
+};
+/*SKPARAMS-END*/
 function useSkill(slot){
   if(mode!=='play'||paused||wantPause||chestOpen||transition)return;
   const id=player.skillOrder[slot];if(!id)return;
   const s=SKILLS[id];if(!s)return;
+  const p=SKPARAMS[id];if(!p)return;
   if((player.skillCd[id]||0)>0)return;
-  if(player.mana<(s.mp||0)){toast('Not enough mana  —  need '+(s.mp||0),'');return;}
+  if(player.mana<(p.mp||0)){toast('Not enough mana  —  need '+(p.mp||0),'');return;}
   if(s.cast()===false)return;
-  player.mana-=(s.mp||0);
-  player.skillCd[id]=s.cd;
+  player.mana-=(p.mp||0);
+  player.skillCd[id]=p.cd;
   updateSkillbar();
 }
 /* --- HUD skill bar: locked dash cell + 5 slot cells --- */
@@ -2867,13 +2875,14 @@ function refreshSkillbar(){
     const s=SKILLS[player.skillOrder[i]];
     skCells[i].el.classList.toggle('empty',!s);
     if(!s)continue;
+    const p=SKPARAMS[player.skillOrder[i]];
     skCells[i].g.textContent=s.glyph;
     skCells[i].g.style.color=s.col;
     const lv=skLvl(player.skillOrder[i]);
     skCells[i].lv.textContent=lv>1?'LV '+lv:'';
     skCells[i].el.classList.toggle('maxlv',lv>=5);
-    if(skCells[i].mp)skCells[i].mp.textContent=(s.mp||0)+'mp';
-    skCells[i].el.title=s.name+(lv>1?' LV '+lv:'')+' — '+(i+1)+' · CD '+s.cd+'s · '+(s.mp||0)+' mana';
+    if(skCells[i].mp)skCells[i].mp.textContent=(p.mp||0)+'mp';
+    skCells[i].el.title=p.name+(lv>1?' LV '+lv:'')+' — '+(i+1)+' · CD '+p.cd+'s · '+(p.mp||0)+' mana';
   }
 }
 function updateSkillbar(){
@@ -2884,11 +2893,11 @@ function updateSkillbar(){
     $('sklDash').classList.toggle('ready',p<=0);
   }
   for(let i=0;i<5;i++){
-    const id=player.skillOrder[i],s=SKILLS[id];if(!s)continue;
+    const id=player.skillOrder[i],s=SKILLS[id],p=SKPARAMS[id];if(!s||!p)continue;
     const cd=player.skillCd[id]||0;
-    skCells[i].cd.style.height=clamp(cd/s.cd,0,1)*100+'%';
-    skCells[i].el.classList.toggle('ready',cd<=0&&player.mana>=(s.mp||0));
-    skCells[i].el.classList.toggle('nomana',player.mana<(s.mp||0));
+    skCells[i].cd.style.height=clamp(cd/p.cd,0,1)*100+'%';
+    skCells[i].el.classList.toggle('ready',cd<=0&&player.mana>=(p.mp||0));
+    skCells[i].el.classList.toggle('nomana',player.mana<(p.mp||0));
   }
 }
 buildSkillBar();

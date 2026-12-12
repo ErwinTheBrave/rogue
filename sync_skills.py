@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""sync_skills.py - skills.md is the SOURCE OF TRUTH for the skill registry.
+"""sync_skills.py - skills.md is the SOURCE OF TRUTH for skill tunable data.
 
-Pushes the JS block between <!--SKILLS_JS--> markers in skills.md into the
-`const SKILLS={...};` registry in rogue.html. Aborts without writing if:
-- the markers/block are missing in the doc,
-- a skill entry is missing required fields (name/glyph/col/cd/mp/desc/cast),
-- the new registry block has unbalanced brackets,
+Parses the skill table in skills.md (id | name | description | cd | mp | effect
+params) and regenerates the `const SKPARAMS={...};` block in rogue.html
+(between the SKPARAMS-START / SKPARAMS-END markers). Cast logic, glyphs and
+colors live in the SKILLS registry in code and are never touched here.
+Aborts without writing if:
+- the table or a row is malformed (id/name/cd/mp/params missing, cd/mp not numeric),
+- the params cell is not a simple JS object of numbers,
+- the id set no longer matches the SKILLS registry in rogue.html,
 - or the resulting rogue.html script does not parse (esprima, if available).
 After editing skills.md run:  python sync_skills.py
 """
@@ -13,77 +16,86 @@ import re, sys, pathlib
 
 DOC = pathlib.Path("skills.md")
 GAME = pathlib.Path("rogue.html")
-REQUIRED = ("name:", "glyph:", "col:", "cd:", "mp:", "desc:", "cast(")
+START = "/*SKPARAMS-START"
+END = "/*SKPARAMS-END*/"
+NUM = re.compile(r"^-?\d+(?:\.\d+)?$")
 
-def doc_block():
+def parse_table():
     txt = DOC.read_text(encoding="utf-8")
-    m = re.search(r"<!--SKILLS_JS-->\n(.*?)\n<!--/SKILLS_JS-->", txt, re.S)
-    if not m:
-        print("skills.md: SKILLS_JS marker block not found"); sys.exit(1)
-    return m.group(1)
+    rows = []
+    for line in txt.splitlines():
+        line = line.strip()
+        if not line.startswith("|") or "---" in line:
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) != 6 or cells[0] == "id":
+            continue
+        sid, name, desc, cd, mp, params = cells
+        sid = sid.strip("`")
+        if not re.fullmatch(r"\w+", sid):
+            print(f"bad skill id in row: {cells[0]!r}"); sys.exit(1)
+        if not name or not desc:
+            print(f"skill {sid}: name/description required"); sys.exit(1)
+        if not NUM.match(cd) or not NUM.match(mp):
+            print(f"skill {sid}: cd/mp must be plain numbers, got {cd!r}/{mp!r}"); sys.exit(1)
+        pm = re.fullmatch(r"`\{(.*)\}`", params)
+        if not pm:
+            print(f"skill {sid}: params cell must be a backticked {{...}} object"); sys.exit(1)
+        kv = []
+        for part in pm.group(1).split(","):
+            km = re.fullmatch(r"\s*(\w+):(-?\d+(?:\.\d+)?)\s*", part)
+            if not km:
+                print(f"skill {sid}: bad param {part!r} (want key:number)"); sys.exit(1)
+            kv.append((km.group(1), km.group(2)))
+        rows.append((sid, name, desc, cd, mp, kv))
+    if not rows:
+        print("skills.md: no skill rows found in table"); sys.exit(1)
+    ids = [r[0] for r in rows]
+    if len(set(ids)) != len(ids):
+        print("skills.md: duplicate skill id in table"); sys.exit(1)
+    return rows
 
-def validate(block):
-    if not block.startswith("const SKILLS={"):
-        print("block must start with 'const SKILLS={'"); sys.exit(1)
-    if not block.rstrip().endswith("};"):
-        print("block must end with '};'"); sys.exit(1)
-    # per-entry sanity: split on "  <id>:{name:"
-    ids = re.findall(r"^  (\w+):\{name:", block, re.M)
-    if not ids:
-        print("no skill entries found (expected lines like \"  firanova:{name:...\")"); sys.exit(1)
-    for i, skid in enumerate(ids):
-        a = block.index("  " + skid + ":{name:")
-        b = block.index("  " + ids[i + 1] + ":{name:") if i + 1 < len(ids) else len(block)
-        entry = block[a:b]
-        for req in REQUIRED:
-            if req not in entry:
-                print(f"skill {skid} is missing {req}"); sys.exit(1)
-    # bracket balance
-    bal = {"{": 0, "[": 0, "(": 0}
-    pairs = {"}": "{", "]": "[", ")": "("}
-    in_s = None
-    j = 0
-    while j < len(block):
-        c = block[j]
-        if in_s:
-            if c == "\\": j += 2; continue
-            if c == in_s: in_s = None
-        elif c in "'\"`": in_s = c
-        elif c == "/" and block[j:j+2] == "//":
-            k = block.find("\n", j); j = len(block) if k < 0 else k; continue
-        elif c == "/" and block[j:j+2] == "/*":
-            k = block.find("*/", j+2); j = len(block) if k < 0 else k+2; continue
-        elif c in bal: bal[c] += 1
-        elif c in pairs:
-            bal[pairs[c]] -= 1
-            if bal[pairs[c]] < 0:
-                print(f"unbalanced {c!r} in block"); sys.exit(1)
-        j += 1
-    if any(v != 0 for v in bal.values()):
-        print(f"unbalanced brackets in block: {bal}"); sys.exit(1)
-    return ids
+def js_str(s):
+    return "'" + s.replace("\\", "\\\\").replace("'", "\'") + "'"
+
+def build_block(rows):
+    lines = [START + " — generated from skills.md by `python sync_skills.py`; do not hand-edit*/",
+             "const SKPARAMS={"]
+    for sid, name, desc, cd, mp, kv in rows:
+        fields = [f"name:{js_str(name)}", f"cd:{cd}", f"mp:{mp}", f"desc:{js_str(desc)}"]
+        fields += [f"{k}:{v}" for k, v in kv]
+        lines.append(f"  {sid}:{{{','.join(fields)}}},")
+    lines.append("};")
+    lines.append(END)
+    return "\n".join(lines)
 
 def main():
-    block = doc_block()
-    ids = validate(block)
+    rows = parse_table()
+    block = build_block(rows)
     src = GAME.read_text(encoding="utf-8")
-    b0 = src.index("const SKILLS={")
-    b1 = src.index("\n};\n", b0) + 4
+    m = re.search(r"const SKILLS=\{", src)
+    if not m:
+        print("rogue.html: SKILLS registry not found"); sys.exit(1)
+    reg_ids = re.findall(r"^  (\w+):\{glyph:", src[m.end():m.end() + 8000], re.M)
+    doc_ids = [r[0] for r in rows]
+    if set(reg_ids) != set(doc_ids):
+        print(f"id mismatch: code {sorted(reg_ids)} vs doc {sorted(doc_ids)}"); sys.exit(1)
+    b0 = src.index(START)
+    b1 = src.index(END) + len(END)
     old = src[b0:b1]
-    if old == block + "\n":
-        print("already in sync:", ", ".join(ids)); return
-    new_src = src[:b0] + block + "\n" + src[b1:]
-    # esprima check on the full inline script if available
+    if old == block:
+        print("already in sync:", ", ".join(doc_ids)); return
+    new_src = src[:b0] + block + src[b1:]
     try:
         import esprima
-        m = re.search(r"<script>(.*)</script>", new_src, re.S)
-        esprima.parseScript(m.group(1))
+        m2 = re.search(r"<script>(.*)</script>", new_src, re.S)
+        esprima.parseScript(m2.group(1))
     except ImportError:
         pass
     except Exception as e:
         print("esprima: resulting script does not parse:", e); sys.exit(1)
     GAME.write_text(new_src, encoding="utf-8")
-    print("skills.md -> rogue.html OK:", ", ".join(ids))
+    print("skills.md -> rogue.html OK:", ", ".join(doc_ids))
 
 if __name__ == "__main__":
     main()

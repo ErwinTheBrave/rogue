@@ -2105,20 +2105,22 @@ function openDraft(){
 }
 /* ---- chests: gold + ONE drop, rolled as: slot 1/9 (8 slots + skill) → rarity → random item of it ----
    If no item of that slot+rarity exists, reroll the whole chest from the start (Old Sword is never dropped).
-   Owned skills still occupy the "skill" option (50/50 with an undiscovered one): finding a skill you
+   Owned skills still occupy the "skill" option, but a duplicate is only 35% likely: finding a skill you
    already have LEVELS IT UP instead of teaching a new one. */
+const CHEST_DUP_SKILL_P=0.35; /* chance a skill chest rolls a skill you already own (→ level-up) */
 function rollChestDrop(){
   const known=player.skillOrder.filter(Boolean);
   const unk=Object.keys(SKILLS).filter(k=>!known.includes(k));
   const skLeft=unk.length>0;
   if(!known.length&&!skLeft)return{type:'none'};
-  const skPool=known.concat(skLeft?[unk[Math.floor(rng()*unk.length)]]:[]); // learned first, or a random newcomer
+
   const kinds=INV_SLOTS.concat((known.length||skLeft)?['skill']:[]); // normally 9 equal options
   for(let guard=0;guard<200;guard++){
     const kind=kinds[Math.floor(rng()*kinds.length)];
     if(kind==='skill'){
-      const pick=skPool[Math.floor(rng()*skPool.length)];
-      return known.includes(pick)?{type:'skillup',id:pick}:{type:'skill',id:pick};
+      if(skLeft&&known.length&&rng()<CHEST_DUP_SKILL_P)return{type:'skillup',id:known[Math.floor(rng()*known.length)]};
+      if(!skLeft)return{type:'skillup',id:known[Math.floor(rng()*known.length)]};
+      return{type:'skill',id:unk[Math.floor(rng()*unk.length)]};
     }
     const rar=rollRarity(floorNum)[0];
     const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].slot===kind&&ITEMS[id].rarity===rar&&id!=='oldsword');

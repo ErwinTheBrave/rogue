@@ -16,7 +16,7 @@ RAR_ORDER = {r:i for i,r in enumerate(RARS)}
 def statstr(it):
     parts=[]
     if 'dmg' in it: parts.append(f"{it['dmg'][0]}–{it['dmg'][1]} dmg @ {it['atkSpd']} spd, DPS \u2248{(it['dmg'][0]+it['dmg'][1])/2*it['atkSpd']:.1f}")
-    for k,fmt in [('hp','+{} max HP'),('armor','{} armor (×0.95/pt)'),('dr','{} dmg reduction'),('crit','{}% crit'),
+    for k,fmt in [('hp','+{} max HP'),('armor','{} armor (×0.95/pt)'),('dr','−{} dmg per hit (flat)'),('crit','{}% crit'),
                   ('ls','{}% lifesteal'),('spd','{}% move speed'),('aspd','{}% attack speed'),
                   ('dmgPct','{}% damage'),('thorns','{} thorns'),('invuln','+{}s mercy'),
                   ('vis','{} vision'),('kb','×{} knockback'),('dashCd','×{} dash cd'),
@@ -24,7 +24,7 @@ def statstr(it):
                   ('mregen','+{} mana/s regen'),('mmax','+{} max mana')]:
         if k in it:
             v=it[k]
-            if k in ('dr','crit','ls','spd','aspd','dmgPct'): v=round(v*100)
+            if k in ('crit','ls','spd','aspd','dmgPct'): v=round(v*100)
             if k=='critDmg': v=round(v*100)
             if k in ('hregen','mregen','vis'): v=round(v,1)
             if k in ('spd','aspd','vis') and it[k]<0: fmt=fmt.replace('+','') # keep the minus sign
@@ -48,7 +48,7 @@ L+= ["| **Helmet** | HP · armor · vision (can be negative on 3+ bonus items) �
     "| **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd |",
     "| **Weapon** | dmg mult · crit · crit mult · lifesteal · atk spd mult · knockback — plus the weapon's base DMG range and ATK SPD |",
     "| **Shield** | armor · damage reduction · thorns · atk spd mult (**only negative**) · move speed (**only negative**) |","",
-    "**Armor vs damage reduction:** armor is flat points — every point multiplies damage taken by 0.95 (removes 5% of the *remaining* damage, diminishing, never fully immune). Damage reduction is applied *after* armor. Total: `dmg × 0.95^armor × (1 − dmgRed)`.","",
+    "**Armor vs damage reduction:** armor is flat points — every point multiplies damage taken by 0.95 (removes 5% of the *remaining* damage, diminishing, never fully immune). Damage reduction is a flat number subtracted *after* armor (min damage 1). Total: `max(1, dmg × 0.95^armor − dmgRed)`.","",
     "**Bonus count by rarity:** common 1 · uncommon 2 · magic 2 · rare 3 · epic 3 · legendary 4 (values scale up per tier; Old Sword stays bonus-free).",
     ""]
 for slot,label in SLOTS:

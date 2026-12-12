@@ -77,11 +77,11 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 | brute | Brute | 140 | 30 | 1.1 | 3 | heavy hitter |
 | wraith | Wraith | 100 | 19 | 2.35 | 4 | ranged bolts |
 | golem | Golem | 280 | 46 | 0.85 | 6 | knockback-proof, drops loot |
-| mimic | Mimic | 170 | 35 | 2.45 | 1 | ambushes from chests |
+| mimic | Mimic | 200 | 50 | 2.45 | 1 | ambushes from chests |
 
 - Floor enemy count: `min(4 + floor*2, 18)`. Mix weights per floor: grunt 10; imp 5 (f≥4); brute 5 (f≥3); wraith 6 (f≥4); golem `3+min(f-6,5)` (f≥6).
 - Floor scaling: HP ×(1+0.07(f−1)), DMG ×(1+0.05(f−1)).
-- Bonus spawns: chest mimics (`revealMimic`, ×1.4 HP / ×1.15 DMG), secret-chamber golem nests (30% of chambers roll chest / portal / golem nest).
+- Bonus spawns: chest mimics (`revealMimic`, no ambush bonus — same floor scaling as normal spawns), secret-chamber golem nests (30% of chambers roll chest / portal / golem nest).
 
 ## Other systems (frequently referenced)
 - **Power-ups:** `POWERUPS` array (22 items), rarities `RARITIES` (common→legendary, floor-scaled weights, `rollRarity`). **Drafted on LEVEL UP** (`gainXp` → `openDraft`, 3 cards, overlay `#chestOv` re-used; subtitle `LEVEL N — CHOOSE YOUR POWER-UP`) — chests no longer draft power-ups. Owned counts in `owned{}`. `puIcon(id)` draws 64px pixel-art icons; `dico()` inlines stat icons `{dmg}` etc.

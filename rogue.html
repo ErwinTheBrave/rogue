@@ -1131,7 +1131,7 @@ const ETYPES={
   brute: {tex:()=>texBrute,  w:1.0, h:1.35, hp:140, speed:1.1, dmg:30,range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.46,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
   wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.35,dmg:19,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.55,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
   golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:0.85,dmg:46,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.60,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
-  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:170, speed:2.45,dmg:35,range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.22,kb:0.55,minFloor:1,tip:'A chest that bites — fast, brutal, guards real loot'}
+  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:200, speed:2.45,dmg:50,range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.22,kb:0.55,minFloor:1,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[];
 /* ---- enemy home-leash AI tuning ----
@@ -2152,7 +2152,7 @@ function revealMimic(c){
       0.5+rng()*0.5,0.05+rng()*0.06,gold?0.95:0.42,gold?0.72:0.27,gold?0.22:0.11,0.95,5,gold);
   }
   sfx('growl');sfx('secret');
-  const hpM=(1+0.07*(floorNum-1))*1.4,dmgM=(1+0.05*(floorNum-1))*1.15;
+  const hpM=(1+0.07*(floorNum-1)),dmgM=(1+0.05*(floorNum-1)); // no ambush bonus — same floor scaling as normal spawns
   spawnEnemy('mimic',c.x,c.z,hpM,dmgM);
   const e=enemies[enemies.length-1];
   e.state='chase';e.atkCd=0.3; // no windup grace — it ambushed you

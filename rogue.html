@@ -30,17 +30,23 @@ body.touch #map{top:52px}
 #hpwrap{position:absolute;left:50%;bottom:calc(22px*var(--us));width:calc(clamp(260px,32vw,620px)/var(--us));height:26px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#160b0b;border:1px solid #5a3030;box-shadow:0 0 12px #000}
 #hpbar{height:100%;width:100%;background:linear-gradient(180deg,#e85744 0%,#a02417 60%,#7c150c 100%);transition:width .12s ease-out}
 #hptext{position:absolute;inset:0;text-align:center;font-size:15px;line-height:25px;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:2px}
-#xpwrap{position:absolute;left:50%;bottom:calc(50px*var(--us));width:calc(clamp(260px,32vw,620px)/var(--us));height:10px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#120b1e;border:1px solid #4a3570;box-shadow:0 0 10px #000}
+#mpwrap{position:absolute;left:50%;bottom:calc(50px*var(--us));width:calc(clamp(260px,32vw,620px)/var(--us));height:10px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#0a1322;border:1px solid #2e4a72;box-shadow:0 0 10px #000}
+#mpbar{height:100%;width:100%;background:linear-gradient(180deg,#54a8ff,#2260cf);transition:width .12s ease-out}
+#mptext{position:absolute;inset:0;text-align:center;font-size:9px;line-height:9px;color:#d8ecff;text-shadow:0 1px 2px #000;letter-spacing:1px}
+#xpwrap{position:absolute;left:50%;bottom:calc(62px*var(--us));width:calc(clamp(260px,32vw,620px)/var(--us));height:10px;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;background:#120b1e;border:1px solid #4a3570;box-shadow:0 0 10px #000}
 #xpbar{height:100%;width:0%;background:linear-gradient(180deg,#b06cff,#7a2fe0);transition:width .15s ease-out}
 #xptext{position:absolute;inset:0;text-align:center;font-size:9px;line-height:9px;color:#e6d9ff;text-shadow:0 1px 2px #000;letter-spacing:1px}
 /* Skill bar — sits above the health/dash bars; slot 1–5 + locked dash */
-#skillbar{position:absolute;left:50%;bottom:calc(66px*var(--us));display:flex;gap:calc(6px*var(--us));transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;pointer-events:none}
+#skillbar{position:absolute;left:50%;bottom:calc(78px*var(--us));display:flex;gap:calc(6px*var(--us));transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;pointer-events:none}
 .skl{position:relative;width:calc(40px*var(--us));height:calc(40px*var(--us));background:rgba(10,14,24,.82);border:1px solid #2c425e;overflow:hidden}
 .skl.empty{display:none}
 .skl .skg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(24px*var(--us));text-shadow:0 0 6px #000}
 .skl .skn{position:absolute;right:3px;bottom:1px;font-size:calc(9px*var(--us));color:#8b93a8;text-shadow:0 1px 2px #000;z-index:2}
 .skl .skcd{position:absolute;left:0;top:0;width:100%;height:0%;background:rgba(3,5,9,.8);z-index:1}
 .skl .sklv{position:absolute;left:calc(3px*var(--us));bottom:0;font-size:calc(8.5px*var(--us));color:#e8c66a;text-shadow:0 1px 2px #000;z-index:2;letter-spacing:0}
+.skl .skm{position:absolute;left:calc(3px*var(--us));top:1px;font-size:calc(8.5px*var(--us));color:#7cc0ff;text-shadow:0 1px 2px #000;z-index:2;letter-spacing:0}
+.skl.nomana .skg{opacity:.35;filter:grayscale(.8)}
+.skl.nomana .skm{color:#ff6a6a}
 .skl.maxlv .sklv{color:#ffd94a}
 .skl.ready{border-color:#5a86b8;box-shadow:0 0 8px rgba(90,150,220,.28)}
 .skl.dash{width:calc(66px*var(--us));border-color:rgba(124,212,255,.5)}
@@ -192,6 +198,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
   <div id="topbar">FLOOR <b id="hFloor">1</b> &nbsp;·&nbsp; LV <b id="hLevel">1</b> &nbsp;·&nbsp; KILLS <b id="hKills">0</b> &nbsp;·&nbsp; GOLD <b id="hGold">0</b> &nbsp;·&nbsp; SCORE <b id="hScore">0</b></div>
   <div id="skillbar"></div>
   <div id="hpwrap"><div id="hpbar"></div><div id="hptext">100 / 100</div></div>
+  <div id="mpwrap"><div id="mpbar"></div><div id="mptext">50 / 50</div></div>
   <div id="xpwrap"><div id="xpbar"></div><div id="xptext">LV 1 — 0 / 100</div></div>
   <div id="blCorner"><div id="stats"><div id="stLine1"></div><div id="stLine2"></div></div></div>
   <canvas id="map" width="152" height="152"></canvas>
@@ -1256,12 +1263,14 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,thorns:0,
+  mana:50,maxmana:50,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
   skillOrder:[],skillCd:{},skillLv:{}}; /* skills are not starting gear — chests hide them */
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,
+    mana:50,maxmana:50,
     thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=[];player.skillCd={};player.skillLv={};
@@ -2240,6 +2249,7 @@ function renderPlayerCard(){
     ['XP',Math.floor(player.xp)+' / '+xpNeed(player.level)],
     ['GOLD','<b style="color:#e8c66a">'+player.gold+'</b>'],
     ['HP','<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
+    ['MANA','<b style="color:#54a8ff">'+Math.floor(player.mana)+' / '+player.maxmana+'</b>'],
     ['DMG','<span><b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span></span>'],
     ['DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
     ['CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
@@ -2564,10 +2574,12 @@ function playerAttack(){
 // 6 skills total: DASH is permanent (SHIFT, never rebindable) + 5 slots on keys 1–5.
 // Slot order is player.skillOrder (swappable via drag-n-drop in the pause menu);
 // cooldowns are keyed by skill id, so they follow a skill when its slot changes.
+/* skills cost mana (mp field); passive regen MANA_REGEN per second */
+const MANA_REGEN=2;
 /* skill level: +20% effect per level (damage / heal amount), cast time & radius unchanged */
 function skLvl(id){return player.skillLv[id]||1;}
 const SKILLS={
-  firanova:{name:'FIRE NOVA',glyph:'✹',col:'#ff9a4a',cd:9,
+  firanova:{name:'FIRE NOVA',glyph:'✹',col:'#ff9a4a',cd:9,mp:10,
     desc:'Burst of flame around you — damage + burn',
     cast(){
       const R=3.6,d=(26+player.level*2)*player.dmgMul*skLvl('firanova');
@@ -2583,7 +2595,7 @@ const SKILLS={
       if(any){hitstop=0.05;shake=Math.min(shake+0.35,1);}
       sfx('cast');
     }},
-  frostnova:{name:'FROST NOVA',glyph:'❆',col:'#7cd4ff',cd:12,
+  frostnova:{name:'FROST NOVA',glyph:'❆',col:'#7cd4ff',cd:12,mp:12,
     desc:'Chill everything nearby — heavy slow + light damage',
     cast(){
       const R=4.4,d=(14+player.level)*player.dmgMul*skLvl('frostnova');
@@ -2599,7 +2611,7 @@ const SKILLS={
       if(any)shake=Math.min(shake+0.25,1);
       sfx('cast');
     }},
-  mend:{name:'MEND',glyph:'✚',col:'#6dff8f',cd:18,
+  mend:{name:'MEND',glyph:'✚',col:'#6dff8f',cd:18,mp:15,
     desc:'Restore 25% of max HP',
     cast(){
       const h=Math.round(player.maxhp*0.25*skLvl('mend'));
@@ -2610,7 +2622,7 @@ const SKILLS={
       spawnDmgScreen('+'+h,'heal');
       sfx('gem');
     }},
-  whirl:{name:'WHIRLWIND',glyph:'↻',col:'#e8c66a',cd:8,
+  whirl:{name:'WHIRLWIND',glyph:'↻',col:'#e8c66a',cd:8,mp:8,
     desc:'360° strike — 1.8× melee damage all around',
     cast(){
       const R=2.6;let any=false;
@@ -2629,7 +2641,7 @@ const SKILLS={
       if(any){hitstop=0.05;shake=Math.min(shake+0.4,1);}
       sfx('swing');
     }},
-  chain:{name:'CHAIN LIGHTNING',glyph:'ϟ',col:'#c06aff',cd:11,
+  chain:{name:'CHAIN LIGHTNING',glyph:'ϟ',col:'#c06aff',cd:11,mp:12,
     desc:'Arc between up to 4 enemies (needs a target)',
     cast(){
       let cur=null,best=10;
@@ -2660,7 +2672,9 @@ function useSkill(slot){
   const id=player.skillOrder[slot];if(!id)return;
   const s=SKILLS[id];if(!s)return;
   if((player.skillCd[id]||0)>0)return;
+  if(player.mana<(s.mp||0)){toast('Not enough mana  —  need '+(s.mp||0),'');return;}
   if(s.cast()===false)return;
+  player.mana-=(s.mp||0);
   player.skillCd[id]=s.cd;
   updateSkillbar();
 }
@@ -2676,10 +2690,10 @@ function buildSkillBar(){
   for(let i=0;i<5;i++){
     const c=document.createElement('div');
     c.className='skl';
-    c.innerHTML='<div class="skg"></div><div class="skn">'+(i+1)+'</div><div class="sklv"></div><div class="skcd"></div>';
+    c.innerHTML='<div class="skg"></div><div class="skn">'+(i+1)+'</div><div class="sklv"></div><div class="skm"></div><div class="skcd"></div>';
     ((slot)=>{c.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();useSkill(slot);},{passive:false});})(i);
     bar.appendChild(c);
-    skCells.push({el:c,g:c.querySelector('.skg'),lv:c.querySelector('.sklv'),cd:c.querySelector('.skcd')});
+    skCells.push({el:c,g:c.querySelector('.skg'),lv:c.querySelector('.sklv'),mp:c.querySelector('.skm'),cd:c.querySelector('.skcd')});
   }
   refreshSkillbar();updateSkillbar();
 }
@@ -2693,7 +2707,8 @@ function refreshSkillbar(){
     const lv=skLvl(player.skillOrder[i]);
     skCells[i].lv.textContent=lv>1?'LV '+lv:'';
     skCells[i].el.classList.toggle('maxlv',lv>=5);
-    skCells[i].el.title=s.name+(lv>1?' LV '+lv:'')+' — '+(i+1)+' · CD '+s.cd+'s';
+    if(skCells[i].mp)skCells[i].mp.textContent=(s.mp||0)+'mp';
+    skCells[i].el.title=s.name+(lv>1?' LV '+lv:'')+' — '+(i+1)+' · CD '+s.cd+'s · '+(s.mp||0)+' mana';
   }
 }
 function updateSkillbar(){
@@ -2707,7 +2722,8 @@ function updateSkillbar(){
     const id=player.skillOrder[i],s=SKILLS[id];if(!s)continue;
     const cd=player.skillCd[id]||0;
     skCells[i].cd.style.height=clamp(cd/s.cd,0,1)*100+'%';
-    skCells[i].el.classList.toggle('ready',cd<=0);
+    skCells[i].el.classList.toggle('ready',cd<=0&&player.mana>=(s.mp||0));
+    skCells[i].el.classList.toggle('nomana',player.mana<(s.mp||0));
   }
 }
 buildSkillBar();
@@ -2803,6 +2819,7 @@ function updatePlayer(dt){
   player.dashCd=Math.max(0,player.dashCd-dt);
   player.dashT=Math.max(0,player.dashT-dt);
   for(const k in player.skillCd)player.skillCd[k]=Math.max(0,player.skillCd[k]-dt);
+  if(player.mana<player.maxmana)player.mana=Math.min(player.maxmana,player.mana+MANA_REGEN*dt);
   player.invuln=Math.max(0,player.invuln-dt);
   // move
   let mx=0,mz=0;
@@ -3598,6 +3615,8 @@ function updateStats(){
 function updateHUD(){
   $('hpbar').style.width=(player.hp/player.maxhp*100)+'%';
   $('hptext').textContent=Math.ceil(player.hp)+' / '+player.maxhp;
+  $('mpbar').style.width=clamp(player.mana/player.maxmana*100,0,100)+'%';
+  $('mptext').textContent=Math.floor(player.mana)+' / '+player.maxmana;
   updateStats();
   $('hFloor').textContent=floorNum;
   $('hLevel').textContent=player.level;

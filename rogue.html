@@ -1722,14 +1722,24 @@ function openDraft(){
   $('chestOv').querySelector('.sub').textContent='LEVEL '+player.level+' — CHOOSE YOUR POWER-UP';
   $('chestOv').classList.remove('hidden');
 }
-/* ---- chests: gold + one random item (swap prompt if the slot is filled) ---- */
-/* roll an item for the chest: prefer its natural rarity, but any slot may hold any rarity.
-   If nothing of the rolled rarity exists, fall back to a random item instead of nothing. */
-function rollChestItem(){
-  const rar=rollRarity(floorNum,0.55); // chests favour common/uncommon a bit more
-  let pool=Object.keys(ITEMS).filter(id=>ITEMS[id].rarity===rar[0]&&id!=='oldsword');
-  if(!pool.length)pool=Object.keys(ITEMS).filter(id=>id!=='oldsword');
-  return pool.length?pool[Math.floor(rng()*pool.length)]:null;
+/* ---- chests: gold + ONE drop, rolled as: slot 1/9 (8 slots + skill) → rarity → random item of it ----
+   If no item of that slot+rarity exists, reroll the whole chest from the start (Old Sword is never dropped). */
+function rollChestDrop(){
+  const known=new Set(player.skillOrder.filter(Boolean));
+  const skLeft=Object.keys(SKILLS).some(k=>!known.has(k));
+  const kinds=INV_SLOTS.concat(skLeft?['skill']:[]); // normally 9 equal options
+  for(let guard=0;guard<200;guard++){
+    const kind=kinds[Math.floor(rng()*kinds.length)];
+    if(kind==='skill'){ // skill side of the roll: rarity still decides, but skills are rarity-free
+      const unk=Object.keys(SKILLS).filter(k=>!known.has(k));
+      return{type:'skill',id:unk[Math.floor(rng()*unk.length)]};
+    }
+    const rar=rollRarity(floorNum)[0];
+    const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].slot===kind&&ITEMS[id].rarity===rar&&id!=='oldsword');
+    if(pool.length)return{type:'item',id:pool[Math.floor(rng()*pool.length)],rar:rar};
+    // slot+rarity combo empty → reroll from the start
+  }
+  return{type:'none'};
 }
 function openChest(c){
   c.opened=true;chestNear=null;
@@ -1738,22 +1748,20 @@ function openChest(c){
   sfx('chest');
   const goldAmt=Math.round((18+floorNum*9)*(0.7+rng()*0.6));
   player.gold+=goldAmt;runStats.gold+=goldAmt;
-  const id=rollChestItem(),it=id?ITEMS[id]:null;
-  /* chests are also where skills are found: one random undiscovered skill, if any are left */
-  const known=new Set(player.skillOrder.filter(Boolean));
-  const unknown=Object.keys(SKILLS).filter(k=>!known.has(k));
-  const skId=unknown.length?unknown[Math.floor(rng()*unknown.length)]:null;
+  const drop=rollChestDrop();
+  const it=drop.type==='item'?ITEMS[drop.id]:null;
+  const skId=drop.type==='skill'?drop.id:null;
   chestOpen=true;paused=true;
   if(document.exitPointerLock)document.exitPointerLock();
   const col=it?rarCol(it.rarity):'#a8a8b2';
-  $('lootSub').textContent='+'+goldAmt+' GOLD';
+  $('lootSub').textContent='+'+goldAmt+' GOLD'+(it?'  \u00b7  '+drop.rar.toUpperCase():skId?'  \u00b7  A SKILL HAS BEEN FOUND':'');
   const body=$('lootBody');body.innerHTML='';
   const card=document.createElement('div');
   card.className='lootcard';
   if(it){
     card.style.borderColor=col;
     card.style.boxShadow='0 0 18px '+col+'55';
-    card.innerHTML='<img class="pi" src="'+itemIcon(id)+'">'+
+    card.innerHTML='<img class="pi" src="'+itemIcon(drop.id)+'">'+
       '<div class="pn">'+it.name+'</div>'+
       '<div class="rn" style="color:'+col+'">'+it.rarity.toUpperCase()+' \u00b7 '+it.slot.toUpperCase()+'</div>'+
       '<div class="pd">'+itemStatLines(it).join('<br>')+'</div>';
@@ -1791,16 +1799,16 @@ function openChest(c){
       buildSkillBar();
       msg=SKILLS[skId].name+' learned \u2014 press '+(player.skillOrder.length)+' to cast';
     }
-    if(!id){
+    if(!it){
       if(msg)toast(msg,'gold');
       else toast('+'+goldAmt+' gold','gold');
       lockPointer();return;
     }
     if(inventory[it.slot]){
       if(msg)toast(msg,'gold');
-      showSwap(id); // slot occupied — ask before changing
+      showSwap(drop.id); // slot occupied — ask before changing
     }else{
-      equipItem(id);
+      equipItem(drop.id);
       toast(it.name+' equipped  \u00b7  +'+goldAmt+' gold'+(msg?'  \u00b7  '+msg:''),'gold');
       lockPointer();
     }

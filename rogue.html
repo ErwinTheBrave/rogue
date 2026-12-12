@@ -277,7 +277,8 @@ function fitUI(){
 fitUI();addEventListener('resize',fitUI);
 function fitMap(){
   const dpr=Math.min(window.devicePixelRatio||1,2);
-  const css=Math.round(Math.min(260,Math.max(130,Math.min(innerWidth,innerHeight)*0.23)));
+  // 260px cap / 130px floor, scaled 20% up (user request)
+  const css=Math.round(1.2*Math.min(260,Math.max(130,Math.min(innerWidth,innerHeight)*0.23)));
   mapCv.style.width=css+'px';mapCv.style.height=css+'px';
   mapCv.width=mapCv.height=Math.round(css*dpr);
 }

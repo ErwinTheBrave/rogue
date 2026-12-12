@@ -2198,7 +2198,7 @@ function openChest(c){
     sc.style.borderColor=sk.col;
     sc.style.boxShadow='0 0 18px '+sk.col+'55';
     const nSlot=player.skillOrder.length+1;
-    const nLv=skLv(skId)+1;
+    const nLv=skLvl(skId)+1;
     sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
       '<div class="pn">'+P.name+'</div>'+
       '<div class="rn" style="color:'+sk.col+'">NEW SKILL \u00b7 SLOT '+nSlot+' \u00b7 WOULD BE LV '+nLv+'</div>'+

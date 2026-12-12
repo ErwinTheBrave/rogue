@@ -1,7 +1,7 @@
 import pathlib, json
 from playwright.sync_api import sync_playwright
 
-url = pathlib.Path('rogue.html').resolve().as_uri()
+url = (pathlib.Path(__file__).parent.parent / 'rogue.html').as_uri()
 results = {}
 
 with sync_playwright() as pw:

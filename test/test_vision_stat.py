@@ -1,7 +1,7 @@
 import pathlib, json
 from playwright.sync_api import sync_playwright
 
-url = pathlib.Path('rogue.html').resolve().as_uri()
+url = (pathlib.Path(__file__).parent.parent / 'rogue.html').as_uri()
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
     pg = b.new_page(viewport={'width':1280,'height':720})
@@ -40,9 +40,9 @@ with sync_playwright() as pw:
       // --- gear: recalc delta bookkeeping ---
       player.vision=BASE_VISION; recalcEquipment(true);
       inventory.ring='eagleye'; recalcEquipment(false);
-      out.ringVision=player.vision;                  // 6.5+1
+      out.ringVision=player.vision;                  // 5+1
       inventory.ring=null; recalcEquipment(false);
-      out.ringUnequipVision=player.vision;           // back to 6.5
+      out.ringUnequipVision=player.vision;           // back to 5
       inventory.amulet='farsight'; recalcEquipment(false);
       out.amuletVision=player.vision;                // +1.5
       out.statLine = itemStatLines(ITEMS.farsight).join('|');
@@ -71,7 +71,7 @@ with sync_playwright() as pw:
           for(let ii=Math.max(0,i-vr);ii<Math.min(GW,i+vr+1);ii++)
             if(inPlayerVision(ii+0.5,jj+0.5)&&losToCell(ii,jj))explored[jj*GW+ii]=1;
         const d8=[i+0.5,j-8+0.5];
-        out.base8Hidden = explored[(j-8)*GW+i]===0;                 // beyond 6.5 at base
+        out.base8Hidden = explored[(j-8)*GW+i]===0;                 // beyond 5 at base
         player.vision=10;
         explored.fill(0);
         const vr2=Math.ceil(player.vision)+1;
@@ -94,8 +94,8 @@ with sync_playwright() as pw:
             'hawkDescResolves','itemIcons','base8Hidden','vision10_reaches8','cardHasVision']
     okFalse=['fwd7_base','fwd95_boosted','fwd7_restored','backStillBlocked']
     bad=[k for k in okTrue if not res.get(k)]+[k for k in okFalse if res.get(k) is not False]
-    for k,v in (('defaultStat',6.5),('hawkDelta',1.5),('farseeDelta',4),('ringVision',7.5),
-                ('ringUnequipVision',6.5),('amuletVision',8),('resetVision',6.5)):
+    for k,v in (('defaultStat',5),('hawkDelta',1.5),('farseeDelta',4),('ringVision',6),
+                ('ringUnequipVision',5),('amuletVision',6.5),('resetVision',5)):
         if res.get(k)!=v: bad.append(k)
     if errs: bad.append('pageerrors:'+str(errs))
     print("FAILURES:", bad if bad else "none")

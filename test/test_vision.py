@@ -2,7 +2,7 @@
 import pathlib, json
 from playwright.sync_api import sync_playwright
 
-url = pathlib.Path('rogue.html').resolve().as_uri()
+url = (pathlib.Path(__file__).parent.parent / 'rogue.html').as_uri()
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
     pg = b.new_page(viewport={'width':1280,'height':720})

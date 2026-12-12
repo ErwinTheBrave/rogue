@@ -124,7 +124,7 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Marching Boots** | `marchboots` | uncommon | 3 armor, 5% move speed |
 | **Swiftstep Boots** | `swiftstep` | magic | x0.8 dash cd, 10% move speed |
 | **Moss-Tread Boots** | `mosstread` | magic | 5% move speed, 4 block |
-| **Boots of the Charger** | `chargerboots` | rare | +25 max HP, 5 armor, 15% move spped |
+| **Boots of the Charger** | `chargerboots` | rare | +25 max HP, 5 armor, 15% move speed |
 | **Silent Stalkers** | `stalkers` | rare | 5 block, x0.7 dash cd, 12% move speed |
 | **Groundshaker Boots** | `groundshaker` | epic | +30 max HP, 8 armor, 7 block |
 | **Stormstrider Greaves** | `stormstrider` | epic | 20% move speed, 6 block, ×0.6 dash cd |

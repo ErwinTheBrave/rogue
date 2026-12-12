@@ -27,7 +27,7 @@ only the numbers below are doc-driven.
 |---|---|---|---|---|---|
 | `firanova` | FIRE NOVA | Burst of flame around you — damage + burn | 9 | 25 | `{r:3.6,dmg:26,dmgPerLv:2,falloff:0.35,burn:3}` |
 | `frostnova` | FROST NOVA | Chill everything nearby — heavy slow + light damage | 12 | 30 | `{r:4.4,dmg:14,dmgPerLv:1,slow:4}` |
-| `mend` | MEND | Restore 25% of max HP | 18 | 35 | `{healPct:0.25}` |
+| `mend` | MEND | Restore 25% of max HP | 18 | 35 | `{healPct:0.1}` |
 | `whirl` | WHIRLWIND | 360° strike — 1.8× melee damage all around | 8 | 20 | `{r:2.6,mult:1.8}` |
 | `chain` | CHAIN LIGHTNING | Arc between up to 4 enemies (needs a target) | 11 | 30 | `{dmg:20,dmgPerLv:2,range:10,maxTargets:4,arcRange:5,jumpFalloff:0.75}` |
 

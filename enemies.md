@@ -10,12 +10,12 @@ as-is; prose sections are documentation, not synced).
 
 | key | display | HP | DMG | speed | attack range | minFloor | XP (fallback) | size (w×h) | kb resist | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `grunt` | Goblin | **60** | **15** | 1.7 | 1.25 | 1 | 10 | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
-| `imp` | Imp | **38** | **10** | 2.7 | 1.05 | 4 | 12 | 0.60×0.66 | 1.35 | Tiny, fragile, painfully fast |
-| `brute` | Brute | **140** | **30** | 1.1 | 1.55 | 3 | 25 | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.46) |
-| `wraith` | Wraith | **100** | **19** | 2.35 | 7.5 (min 3.2) | 4 | 22 | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance |
-| `golem` | Golem | **280** | **46** | 0.85 | 1.85 | 6 | 55 | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.60), drops loot |
-| `mimic` | Mimic | **200** | **50** | 2.45 | 1.45 | 1 | 60 | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
+| `grunt` | Goblin | **60** | **15** | 2.5 | 1.25 | 1 | 10 | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
+| `imp` | Imp | **38** | **10** | 3.5 | 1.05 | 4 | 12 | 0.60×0.66 | 1.35 | Tiny, fragile, painfully fast |
+| `brute` | Brute | **140** | **30** | 2 | 1.55 | 3 | 25 | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.46) |
+| `wraith` | Wraith | **100** | **19** | 2.8 | 7.5 (min 3.2) | 4 | 22 | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance |
+| `golem` | Golem | **280** | **46** | 1.75 | 1.85 | 6 | 55 | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.60), drops loot |
+| `mimic` | Mimic | **200** | **50** | 3.2 | 1.45 | 1 | 60 | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
 
 Buff applied 2026-12-12 (old → new): Goblin 42/11→60/15 · Imp 26/7→38/10 · Brute 95/22→140/30 ·
 Wraith 70/14→100/19 · Golem 190/34→280/46 · Mimic 120/26→200/50 (first buffed to 170/35,

@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""sync_items.py - items.md is the SOURCE OF TRUTH for item stats.
+
+Parses the item tables in items.md and rewrites the bonus-application
+block inside rogue.html (the DOC_BONUS / DOC_WEAPON tables).
+After editing items.md run:  python sync_items.py
+
+Stat notation understood (comma-separated tokens per item):
+  22-30 dmg @ 1.5 spd        weapon base damage range + attack speed
+  N armor / N dmg reduction  armor points / flat damage reduction
+  N% thorns | +N max hp | N vision (may be negative)
+  +N max mana | +N mana/s regen | +N hp/s regen
+  N% move speed | N% attack speed | N% damage | N% crit (mult|dmg) | N% lifesteal
+  xN knockback | xN dash cd  (multipliers; both x and × accepted)
+"""
+import re, sys, pathlib
+
+DOC = pathlib.Path("items.md")
+GAME = pathlib.Path("rogue.html")
+
+NUM = r"([+-]?[\d.]+)"
+PATTERNS = [
+    (re.compile(NUM + r"\s*armor$", re.I),                "armor",   1,    int),
+    (re.compile(NUM + r"\s*dmg reduction$", re.I),        "dr",      1,    int),
+    (re.compile(NUM + r"%\s*thorns$", re.I),              "thorns",  0.01, None),
+    (re.compile(r"\+?" + NUM + r"\s*max hp$", re.I),      "hp",      1,    int),
+    (re.compile(NUM + r"\s*vision$", re.I),               "vis",     1,    None),
+    (re.compile(r"\+?" + NUM + r"\s*max mana$", re.I),    "mmax",    1,    int),
+    (re.compile(NUM + r"\s*mana/s regen$", re.I),         "mregen",  1,    None),
+    (re.compile(NUM + r"\s*hp/s regen$", re.I),           "hregen",  1,    None),
+    (re.compile(NUM + r"%\s*move s[pe]+d$", re.I),        "spd",     0.01, None),
+    (re.compile(NUM + r"%\s*a(?:ttack|tack|tk) speed$", re.I),  "aspd",    0.01, None),
+    (re.compile(NUM + r"%\s*dmg$", re.I),                 "dmgPct",  0.01, None),
+    (re.compile(NUM + r"%\s*damage$", re.I),              "dmgPct",  0.01, None),
+    (re.compile(NUM + r"%\s*crit dmg$", re.I),            "critDmg", 0.01, None),
+    (re.compile(NUM + r"%\s*crit damage$", re.I),         "critDmg", 0.01, None),
+    (re.compile(NUM + r"%\s*crit mult$", re.I),           "critDmg", 0.01, None),
+    (re.compile(NUM + r"%\s*crit$", re.I),                "crit",    0.01, None),
+    (re.compile(NUM + r"%\s*lifesteal$", re.I),           "ls",      0.01, None),
+    (re.compile(r"[x\u00d7]" + NUM + r"\s*knockback$", re.I), "kb",     1,    None),
+    (re.compile(r"[x\u00d7]" + NUM + r"\s*dash cd$", re.I),   "dashCd",   1,    None),
+]
+ROW = re.compile(r"^\|\s*\*\*(.+?)\*\*\s*\|\s*`(\w+)`\s*\|\s*(\w+)\s*\|\s*(.+?)\s*\|\s*$")
+SLOT = re.compile(r"^## .*\(`(\w+)`\)")
+BASE = re.compile(r"([\d.]+)\s*[\u2013\u2014-]\s*([\d.]+)\s*dmg\s*@\s*([\d.]+)\s*spd", re.I)
+
+def fmt(v):
+    if v is None: return "0"
+    s = f"{v:.4f}".rstrip("0").rstrip(".")
+    return s if s not in ("", "-0") else "0"
+
+def main():
+    lines = DOC.read_text(encoding="utf-8").splitlines()
+    slot = None
+    bonus, weapons, unknown, ids = {}, {}, [], []
+    for ln in lines:
+        m = SLOT.match(ln)
+        if m:
+            slot = m.group(1); continue
+        m = ROW.match(ln)
+        if not (m and slot): continue
+        name, iid, rarity, stats = m.groups()
+        ids.append(iid)
+        b = {}
+        base = BASE.search(stats)
+        if base:
+            weapons[iid] = [float(base.group(1)), float(base.group(2)), float(base.group(3))]
+            stats = stats[base.end():]
+        for tok in (t.strip() for t in stats.split(",")):
+            if not tok or tok.upper().startswith("DPS"): continue
+            for pat, field, mult, cast in PATTERNS:
+                mm = pat.fullmatch(tok)
+                if mm:
+                    v = float(mm.group(1)) * mult
+                    b[field] = cast(v) if cast else round(v, 4)
+                    break
+            else:
+                unknown.append((iid, tok))
+        if b: bonus[iid] = b
+    if unknown:
+        print("UNPARSED TOKENS:"); [print(" ", i, repr(t)) for i, t in unknown]; sys.exit(1)
+    if len(ids) != len(set(ids)):
+        print("DUPLICATE ids in items.md"); sys.exit(1)
+    print(f"parsed {len(ids)} items, {len(weapons)} weapon bases, {sum(len(v) for v in bonus.values())} bonus fields")
+
+    def jsobj(d):
+        out = []
+        for k, v in d.items():
+            out.append(f"{k}:{"{" if False else ""}")
+        return out
+    # build DOC_BONUS / DOC_WEAPON js
+    def bonustojs(d):
+        parts = []
+        for iid in sorted(d):
+            fstr = ",".join(f"{k}:{fmt(v)}" for k, v in sorted(d[iid].items()))
+            parts.append(f"{iid}:{{{fstr}}}")
+        return "{\n  " + ",\n  ".join(parts) + "\n}"
+    def wepstojs(d):
+        return "{\n  " + ",\n  ".join(f"{i}:[{fmt(w[0])},{fmt(w[1])},{fmt(w[2])}]" for i, w in sorted(d.items())) + "\n}"
+
+    new_block = (
+        "  /* ===== Item bonuses: items.md is the SOURCE OF TRUTH =====\n"
+        "     Generated from items.md by sync_items.py - edit the document, then run:\n"
+        "       python sync_items.py\n"
+        "     Do not hand-edit DOC_BONUS/DOC_WEAPON; the hand-rolled literals in ITEMS\n"
+        "     may carry stale bonuses and are wiped at load below. */\n"
+        "  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns',"
+        "'invuln','vis','kb','dashCd','shockOnHit','hregen','mregen','mmax','critDmg'];\n"
+        f"  const DOC_BONUS={bonustojs(bonus)};\n"
+        f"  const DOC_WEAPON={wepstojs(weapons)};\n"
+        "  for(const id in ITEMS){\n"
+        "    const it=ITEMS[id];\n"
+        "    for(const k of BONUS_FIELDS)delete it[k]; /* wipe stale hand-rolled bonuses */\n"
+        "    const b=DOC_BONUS[id];if(b)Object.assign(it,b);\n"
+        "    const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];}\n"
+        "  }"
+    )
+
+    src = GAME.read_text(encoding="utf-8")
+    # idempotent: replace our generated block if present, else the old rework pass
+    try:
+        start = src.index("  /* ===== Item bonuses: items.md is the SOURCE OF TRUTH")
+        endmark = "const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];}\n  }"
+    except ValueError:
+        start = src.index("  const POOL={")
+        endmark = "else it[f]=+(neg?-v:v).toFixed(3);\n    }\n  }"
+    end = src.index(endmark, start) + len(endmark)
+    src = src[:start] + new_block + src[end:]
+    GAME.write_text(src, encoding="utf-8")
+    print("rogue.html patched: old rework pass replaced with items.md tables")
+
+if __name__ == "__main__":
+    main()

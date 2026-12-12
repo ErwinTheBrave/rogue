@@ -1421,49 +1421,127 @@ const ITEMS={
    Bonus count scales with rarity (1/2/2/3/3/4); negatives only on items with 3+ bonuses.
    Deterministic per item id, so loot & icons stay stable across sessions. */
 (function reworkItemBonuses(){
-  const POOL={
-    helmet:['hp','armor','vis','mregen','mmax'],
-    armor:['hp','armor','hregen','thorns','spd','dr'],
-    gloves:['hp','armor','dmgPct','crit','kb','aspd'],
-    boots:['hp','armor','spd','dashCd','dr'],
-    ring:['crit','critDmg','aspd','ls','hregen','dr'],
-    amulet:['mmax','mregen','hregen','ls','thorns','dashCd'],
-    rhand:['dmgPct','crit','critDmg','ls','aspd','kb'],
-    lhand:['armor','dr','thorns','aspd','spd']
-  }; /* spd/aspd may go negative (armor/shield: always; helmet vis & gloves aspd: 3+ bonuses only) */
-  const CNT={common:1,uncommon:2,magic:2,rare:3,epic:3,legendary:4};
-  const SCALE={common:1,uncommon:1.2,magic:1.45,rare:1.75,epic:2.1,legendary:2.6};
-  const RANGE={hp:[10,26],dr:[2,6],armor:[3,7],vis:[0.6,1.2],mregen:[0.2,0.4],mmax:[5,12],
-    hregen:[0.3,0.7],spd:[0.04,0.08],thorns:[5,12],dmgPct:[0.03,0.07],crit:[0.02,0.05],
-    critDmg:[0.08,0.18],aspd:[0.04,0.09],ls:[0.02,0.045],kb:[0.08,0.25],dashCd:[0.08,0.18]};
+  /* ===== Item bonuses: items.md is the SOURCE OF TRUTH =====
+     Generated from items.md by sync_items.py - edit the document, then run:
+       python sync_items.py
+     Do not hand-edit DOC_BONUS/DOC_WEAPON; the hand-rolled literals in ITEMS
+     may carry stale bonuses and are wiped at load below. */
   const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','shockOnHit','hregen','mregen','mmax','critDmg'];
-  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
-  const rand=(h,k)=>{let x=(h+Math.imul(k,374761393))>>>0;x=(x^(x>>>13))>>>0;x=Math.imul(x,1274126177)>>>0;return ((x^(x>>>16))>>>0)/4294967296;};
+  const DOC_BONUS={
+  adderring:{aspd:0.1,crit:0.07},
+  bandedshield:{armor:7,aspd:-0.05},
+  bastionhelm:{armor:8,hp:50,vis:-1},
+  battlewraps:{armor:2,dmgPct:0.05},
+  blackiron:{armor:15,spd:-0.1,thorns:0.25},
+  bloodfang:{armor:10,dmgPct:0.08,hp:35},
+  bloodstone:{hregen:0.5,ls:0.05},
+  bonecharm:{dashCd:0.9},
+  brassloop:{dr:1},
+  buckler:{armor:2},
+  bulwark:{armor:8,aspd:-0.12,dr:8},
+  chain:{dr:5,spd:-0.05},
+  chargerboots:{armor:5,hp:25,spd:0.15},
+  claymore:{critDmg:0.1,kb:1.2},
+  clothhood:{hp:20},
+  copperband:{hregen:0.2},
+  dawnbreaker:{aspd:0.2,crit:0.1,dmgPct:0.1,ls:0.1},
+  deepcrown:{hp:40,mmax:60,mregen:0.6},
+  dragonbone:{armor:15,dr:15,spd:-0.15,thorns:0.4},
+  dragoneye:{crit:0.15,critDmg:0.5,dr:5,ls:0.1},
+  dreadhelm:{armor:10,hp:80,vis:1.5},
+  dreamcirclet:{mmax:25,mregen:0.2},
+  eagleye:{crit:0.03,critDmg:0.05},
+  echosaber:{crit:0.1,critDmg:0.15,dmgPct:0.05},
+  embersilk:{hp:40,hregen:0.5},
+  emberwall:{armor:12,dr:12,spd:-0.15},
+  eternalshroud:{armor:15,dr:10,hregen:2,spd:-0.1},
+  farsight:{hregen:0.5,mregen:0.3},
+  firstking:{armor:5,aspd:-0.15,dr:30,spd:-0.1},
+  firststar:{dashCd:0.75,hregen:1,ls:0.1,thorns:0.3},
+  forcegaunt:{armor:5,dmgPct:0.1,kb:1.25},
+  ghostweave:{armor:10,dr:5,hregen:1.2},
+  giantgrip:{armor:8,aspd:-0.08,dmgPct:0.15},
+  gloomfang:{aspd:0.1,critDmg:0.07,ls:0.05},
+  glovelets:{armor:1},
+  grandmedal:{dashCd:0.8,mmax:25,mregen:0.4},
+  greaves:{armor:2,hp:20},
+  groundshaker:{armor:8,dr:7,hp:30},
+  hastegloves:{aspd:0.1,crit:0.04},
+  heatershield:{dr:2},
+  huntvisor:{hp:50,vis:1.5},
+  ironblade:{dmgPct:0.05},
+  ironhelm:{armor:3,hp:20},
+  jerkin:{armor:3},
+  kingseal:{aspd:0.25,crit:0.05,critDmg:0.25,hregen:2},
+  leathcap:{armor:1},
+  lionarmor:{armor:15,hp:100,hregen:1,thorns:0.45},
+  luckybead:{mmax:5},
+  marchboots:{armor:3,spd:0.05},
+  martyrband:{critDmg:0.2,hregen:1,ls:0.1},
+  moonlit:{aspd:-0.1,dr:7},
+  moonstone:{mmax:10,mregen:0.2},
+  mosstread:{dr:4,spd:0.05},
+  mountainheart:{hregen:0.8,ls:0.07,thorns:0.25},
+  nightgrips:{armor:10,crit:0.15,dmgPct:0.15,kb:1.5},
+  nightreaver:{aspd:0.1,crit:0.05,critDmg:0.25},
+  ragcloak:{hp:30},
+  riftcharm:{dashCd:0.85,mmax:15},
+  ruinpendant:{dashCd:0.7,hregen:1.5,mmax:50,mregen:0.7},
+  sandals:{dashCd:0.9},
+  shadowfist:{dmgPct:0.07,hp:25},
+  silkrobe:{armor:5,hp:25},
+  silversaber:{aspd:0.07,crit:0.07},
+  skyfall:{critDmg:0.3,dmgPct:0.1,kb:1.35},
+  slateband:{aspd:0.05,ls:0.03},
+  sovereign:{hp:50,mmax:75,mregen:1,vis:3},
+  spikes:{armor:3,thorns:0.1},
+  spikewall:{armor:7,dr:5,thorns:0.2},
+  stalkers:{dashCd:0.7,dr:5,spd:0.12},
+  stormcrown:{armor:14,hp:100,mmax:30,mregen:0.3},
+  stormguard:{armor:10,dr:8,thorns:0.24},
+  stormstrider:{dashCd:0.6,dr:6,spd:0.2},
+  stormtalis:{dashCd:0.75,mmax:35,mregen:0.5},
+  studdedvest:{armor:3,hp:20},
+  sunsever:{aspd:0.15,crit:0.1,critDmg:0.4,kb:1.5},
+  swiftstep:{dashCd:0.8,spd:0.1},
+  tactigloves:{crit:0.03,kb:1.15},
+  talonbeast:{hregen:0.6,ls:0.06,thorns:0.15},
+  thorncrown:{hp:25,mmax:40,mregen:0.4},
+  thunderfists:{aspd:-0.12,crit:0.1,dmgPct:0.25},
+  thurering:{crit:0.08,critDmg:0.15,dr:4},
+  titangants:{armor:15,aspd:-0.1,dmgPct:0.2,hp:60},
+  toothneck:{hregen:0.3,ls:0.03},
+  tortoise:{armor:8,dr:4,spd:-0.1},
+  vampdoublet:{armor:9,dr:6,hregen:1},
+  vitalsignet:{dr:3,hregen:0.7,ls:0.07},
+  voidsignet:{aspd:0.15,crit:0.05,critDmg:0.3},
+  watchhelm:{mmax:15,vis:1},
+  westwind:{armor:10,dashCd:0.5,hp:40,spd:0.25},
+  woodaxe:{critDmg:0.05},
+  workgloves:{hp:10},
+  worldwaker:{armor:12,dashCd:0.7,dr:7,hp:50},
+  wornboots:{dr:2},
+  wyrmscale:{dr:10,spd:-0.14,thorns:0.35}
+};
+  const DOC_WEAPON={
+  claymore:[32,57,1.1],
+  cleaver:[22,48,1.1],
+  dawnbreaker:[48,76,1.4],
+  echosaber:[32,46,1.7],
+  gloomfang:[32,50,1.6],
+  ironblade:[26,34,1.5],
+  nightreaver:[36,54,1.45],
+  oldsword:[22,30,1.5],
+  silversaber:[26,40,1.5],
+  skyfall:[38,58,1.35],
+  sunsever:[46,70,1.5],
+  woodaxe:[26,49,1.2]
+};
   for(const id in ITEMS){
     const it=ITEMS[id];
-    if(id==='oldsword')continue; /* starting weapon stays bare */
-    for(const k of BONUS_FIELDS)delete it[k]; /* wipe hand-rolled bonuses; name/rarity/dmg/atkSpd survive */
-    const pool=POOL[it.slot];if(!pool)continue;
-    const count=Math.min(CNT[it.rarity]||2,pool.length),sc=SCALE[it.rarity]||1,h0=hash(id);
-    const pick=[];let seed=h0;
-    while(pick.length<count){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const f=pool[seed%pool.length];if(pick.indexOf(f)<0)pick.push(f);}
-    for(let i=0;i<pick.length;i++){
-      const f=pick[i],t=rand(hash(id),i*7+1),r=RANGE[f];
-      let v=(r[0]+(r[1]-r[0])*t)*sc;
-      /* negatives only where the design allows: armor/shield speed always,
-         gloves aspd & helmet vision on 3+ bonus items, never elsewhere */
-      let neg=(f==='spd'&&(it.slot==='armor'||it.slot==='lhand'))
-        ||(f==='aspd'&&(it.slot==='lhand'||(it.slot==='gloves'&&pick.length>=3)))
-        ||(f==='vis'&&it.slot==='helmet'&&pick.length>=3&&rand(hash(id+f),3)<0.5);
-      if(f==='kb')it.kb=+(1+v).toFixed(2);
-      else if(f==='dashCd')it.dashCd=+(1-v).toFixed(2);
-      else if(f==='dr')it.dr=Math.round(v); /* flat damage subtracted from each hit */
-      else if(f==='armor')it.armor=Math.round(v);
-      else if(f==='mregen'||f==='hregen')it[f]=+v.toFixed(2);
-      else if(f==='hp'||f==='thorns'||f==='mmax')it[f]=Math.round(v);
-      else if(f==='vis')it.vis=+(neg?-v:v).toFixed(1);
-      else it[f]=+(neg?-v:v).toFixed(3);
-    }
+    for(const k of BONUS_FIELDS)delete it[k]; /* wipe stale hand-rolled bonuses */
+    const b=DOC_BONUS[id];if(b)Object.assign(it,b);
+    const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];}
   }
 })();
 let inventory={};   // slot -> item id | null

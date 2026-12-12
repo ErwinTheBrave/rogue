@@ -1,6 +1,7 @@
 # Item List — 96 items
 
-Auto-generated from `rogue.html`. Every slot × rarity combination has at least 2 items.
+**Source of truth for item stats.** Every slot × rarity combination has at least 2 items.
+After editing this file run `python sync_items.py` — it rewrites the bonus tables in `rogue.html` from here (the code never writes back to this document).
 
 **Rarities (rarest → most common):** legendary · epic · rare · magic · uncommon · common
 

@@ -1279,13 +1279,13 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,
   mana:50,maxmana:50,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
-  invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
+  invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,shockOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
   skillOrder:[],skillCd:{},skillLv:{}}; /* skills are not starting gear — chests hide them */
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,
     mana:50,maxmana:50,hpRegen:0,manaRegen:0,
-    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
+    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=[];player.skillCd={};player.skillLv={};
   for(const k in owned)delete owned[k];
@@ -1985,6 +1985,13 @@ function puIcon(id){
       c.beginPath();c.arc(32,32,18,2.6,5.4);c.stroke();
       c.beginPath();c.arc(26,28,9,2.4,5.6);c.stroke();
       c.beginPath();c.arc(40,40,6,2.0,5.8);c.stroke();break;
+    case 'chrono': // pocket watch — the skill-cooldown power-up
+      C(32,32,22,'#c9a24a');C(32,32,17,'#10131c');C(32,32,15,'#f4e6c0');
+      R(29,4,6,8,'#c9a24a'); /* crown */
+      c.strokeStyle='#10131c';c.lineWidth=4;c.lineCap='round';
+      c.beginPath();c.moveTo(32,32);c.lineTo(32,21);c.stroke(); /* minute hand */
+      c.beginPath();c.moveTo(32,32);c.lineTo(40,36);c.stroke(); /* hour hand */
+      C(32,32,2.6,'#b03a48');break;
     case 'spine': // spiked core
       for(let a=0;a<8;a++){const t=a*Math.PI/4;
         P([32+Math.cos(t)*10,32+Math.sin(t)*10,32+Math.cos(t+0.35)*10,32+Math.sin(t+0.35)*10,32+Math.cos(t)*22,32+Math.sin(t)*22],'#cfd6e6');}
@@ -2055,6 +2062,7 @@ const POWERUPS=[
   {id:'farsee', r:'magic', name:'Farsight', desc:'+2.5 {vis}vision distance', f:()=>{player.vision+=2.5;}},
   {id:'vamp', r:'rare', name:'Vampire Lord', desc:'+14% {ls}lifesteal', f:()=>{player.lifesteal+=0.14;}},
   {id:'wind', r:'rare', name:'Wind Dancer', desc:'{dash}Dash cooldown -35%', f:()=>{player.dashCdMul*=0.65;}},
+  {id:'chrono', r:'rare', name:'Chrono Sigil', desc:'Skill cooldowns -20%', f:()=>{player.skillCdMul*=0.80;}},
   {id:'spine', r:'rare', name:'Retaliation Spines', desc:'Reflect 40% of {dr}damage taken', f:()=>{player.thorns+=0.4;}},
   {id:'storm', r:'rare', name:'Storm Brand', desc:'Hits unleash a shock burst (14 AoE)', f:()=>{player.shockOnHit=true;}},
   {id:'whirl', r:'epic', name:'Whirlwind Style', desc:'Attacks strike everything around you', f:()=>{player.omni=true;}},
@@ -2422,7 +2430,8 @@ function renderPlayerCard(){
     ['VISION','<b>'+player.vision.toFixed(1)+'</b>'],
     ['ATK SPD','<span><b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span></span>'],
     ['ATK SPD MULT','<b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'],
-    ['DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>']
+    ['DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>'],
+    ['SKILL CD','<b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>'] /* skill cd reduction: effective cd = base × this */
   ];
   if(player.lifesteal>0)rows.push(['LIFESTEAL','<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.hpRegen>0)rows.push(['HP REGEN','<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
@@ -2463,7 +2472,7 @@ function renderPlayerCard(){
       '<span class="skname">'+p.name+'</span>'+
       '<div class="sktip"><div class="tk-name" style="color:'+s.col+'">'+p.name+(lv>1?' \u00b7 LV '+lv:'')+'</div>'+
         '<div class="tk-desc">'+dico(p.desc)+'</div>'+
-        '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>CD <b class="cd">'+s.cd+'s</b></span>'+
+        '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>CD <b class="cd">'+((p.cd*player.skillCdMul).toFixed(1))+'s</b></span>'+
         '<span>EFFECT \u00b7 <b>\u00d7'+skLvl(player.skillOrder[i]).toFixed(2)+'</b></span></div></div></div>';
   }
   if(!skHtml)skHtml='<div class="sw-empty">NO SKILLS YET \u2014 TREASURE CHESTS HIDE THEM</div>';
@@ -2850,7 +2859,7 @@ function useSkill(slot){
   if(player.mana<(p.mp||0)){toast('Not enough mana  —  need '+(p.mp||0),'');return;}
   if(s.cast()===false)return;
   player.mana-=(p.mp||0);
-  player.skillCd[id]=p.cd;
+  player.skillCd[id]=p.cd*player.skillCdMul; /* skill CD reduction stat: lower mul = shorter cooldowns */
   updateSkillbar();
 }
 /* --- HUD skill bar: locked dash cell + 5 slot cells --- */
@@ -2884,7 +2893,7 @@ function refreshSkillbar(){
     skCells[i].lv.textContent=lv>1?'LV '+lv:'';
     skCells[i].el.classList.toggle('maxlv',lv>=5);
     if(skCells[i].mp)skCells[i].mp.textContent=(p.mp||0)+'mp';
-    skCells[i].el.title=p.name+(lv>1?' LV '+lv:'')+' — '+(i+1)+' · CD '+p.cd+'s · '+(p.mp||0)+' mana';
+    skCells[i].el.title=p.name+(lv>1?' LV '+lv:'')+' — '+(i+1)+' · CD '+(+(p.cd*player.skillCdMul).toFixed(1))+'s · '+(p.mp||0)+' mana';
   }
 }
 function updateSkillbar(){
@@ -2897,7 +2906,7 @@ function updateSkillbar(){
   for(let i=0;i<5;i++){
     const id=player.skillOrder[i],s=SKILLS[id],p=SKPARAMS[id];if(!s||!p)continue;
     const cd=player.skillCd[id]||0;
-    skCells[i].cd.style.height=clamp(cd/p.cd,0,1)*100+'%';
+    skCells[i].cd.style.height=clamp(cd/(p.cd*player.skillCdMul),0,1)*100+'%'; /* overlay vs effective (reduced) cd */
     skCells[i].el.classList.toggle('ready',cd<=0&&player.mana>=(p.mp||0));
     skCells[i].el.classList.toggle('nomana',player.mana<(p.mp||0));
   }
@@ -3783,7 +3792,8 @@ function updateStats(){
     IC.crit+'CRIT <b>'+Math.round((0.10+player.critBonus)*100)+'%</b> \u00d7<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b><br>'+
     IC.spd+'SPD <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
     IC.as+'ATK SPD <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
-    IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>';
+    IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'+ /* HUD line only when the stat is modified */
+    (player.skillCdMul!==1?'<br>'+IC.dash+'SKILL CD <b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>':'');
   const tags=[];
   if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');
   if(player.armor>0)tags.push('ARM '+player.armor);

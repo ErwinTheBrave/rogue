@@ -28,6 +28,7 @@ Rarity determines draft weight via `rollRarity` (common → legendary).
 | `farsee` | magic | Farsight | +2.5 {vis}vision distance | `player.vision+=2.5;` |
 | `vamp` | rare | Vampire Lord | +14% {ls}lifesteal | `player.lifesteal+=0.14;` |
 | `wind` | rare | Wind Dancer | {dash}Dash cooldown -35% | `player.dashCdMul*=0.65;` |
+| `chrono` | rare | Chrono Sigil | Skill cooldowns -20% | `player.skillCdMul*=0.80;` |
 | `spine` | rare | Retaliation Spines | Reflect 40% of {dr}damage taken | `player.thorns+=0.4;` |
 | `storm` | rare | Storm Brand | Hits unleash a shock burst (14 AoE) | `player.shockOnHit=true;` |
 | `whirl` | epic | Whirlwind Style | Attacks strike everything around you | `player.omni=true;` |

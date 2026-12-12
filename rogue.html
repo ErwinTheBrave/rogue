@@ -811,9 +811,15 @@ function free(x,z,r){
   return true;
 }
 function moveEnt(e,dx,dz,r){
-  if(free(e.x+dx,e.z,r))e.x+=dx;
-  if(free(e.x,e.z+dz,r))e.z+=dz;
+  let moved=false;
+  if(free(e.x+dx,e.z,r)){e.x+=dx;moved=true;}
+  if(free(e.x,e.z+dz,r)){e.z+=dz;moved=true;}
+  return moved;
 }
+/* contact distance between the player (r=0.32) and an enemy body:
+   bigger enemies block from farther away. Used by BOTH collision passes
+   so they can never drift out of sync. */
+function contactR(e){return Math.max(0.3,Math.min(0.55,e.w*0.45))+0.32;}
 
 /* --------------------------- mesh build -------------------------- */
 function pushQuad(v,p1,p2,p3,p4,n,c1,c2,c3,c4){
@@ -1137,10 +1143,14 @@ const ETYPES={
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[];
 /* ---- enemy home-leash AI tuning ----
-   aggro : player closer than this and the enemy wakes up (idle → chase)
-   leash : player farther than this from the enemy's HOME and it gives chase (chase → return)
-   reaggro: while returning, a player this close makes it turn and fight */
-const ENEMY_AGGRO=15,ENEMY_LEASH=18,ENEMY_REAGGRO=8;
+   aggro      : player closer than this AND visible (or closer than HEAR, "heard") → wakes up (idle → chase)
+   leash      : player farther than this away → gives chase (chase → return)
+   homeRadius : enemy farther than this from its HOME also gives chase — caps
+                how far a fast enemy (imps outrun the player) can be dragged
+   pursuit    : seconds of chasing while OUT of attack reach before it loses
+                interest and walks home (anti-kite; melee brawls never tick this)
+   reaggro    : while returning, a player this close makes it turn and fight */
+const ENEMY_AGGRO=15,ENEMY_LEASH=18,ENEMY_REAGGRO=8,ENEMY_HOME_RADIUS=20,ENEMY_PURSUIT=12,ENEMY_HEAR=3;
 let chestOpen=false,chestNear=null;
 let secretDoors=[],secretPortals=[],secretNear=null;
 const secretCells=new Uint8Array(GW*GH); // chamber cells masked off the minimap until opened
@@ -2943,7 +2953,7 @@ function damageEnemy(e,dmg,crit,nx,nz){
   e.hp-=dmg;e.flash=1;
   const kb=(ETYPES[e.type].kb||1)*(crit?7:4.5)*player.kbMul;
   e.kx+=nx*kb;e.kz+=nz*kb;
-  if(e.state==='idle'||e.state==='return')e.state='chase'; // getting hit always wakes it up
+  if(e.state==='idle'||e.state==='return'){e.state='chase';e.chaseT=0;} // getting hit always wakes it up
   const t=ETYPES[e.type];
   bloodBurst(e.x,e.h*0.55,e.z,nx,nz,crit?22:12);
   spawnDmg(e.x,e.h+0.25,e.z,Math.round(dmg),crit?'crit':'');
@@ -3050,6 +3060,23 @@ function updatePlayer(dt){
   }else if(ml>0){
     moveEnt(player,mx*spd*dt,mz*spd*dt,0.32);
   }
+  // mutual solid bodies: living enemies also block the PLAYER (walking or
+  // dashing). Same contact radii as the enemy-side pass in updateEnemies.
+  for(const e of enemies){
+    if(e.state==='dead')continue;
+    const minD=contactR(e);
+    const dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz);
+    if(d<minD){
+      if(d>0.001){
+        const push=minD-d;
+        if(!moveEnt(player,dx/d*push,dz/d*push,0.32)){
+          // direct push blocked by a wall — slide around the enemy instead
+          moveEnt(player,-dz/d*push,dx/d*push,0.32)||moveEnt(player,dz/d*push,-dx/d*push,0.32);
+        }
+      }else{player.x+=0.05;player.z+=0.05;} // exactly on top — nudge out (the
+        // enemy-side pass then pushes it the rest of the way to contact)
+    }
+  }
   if(player.moving)player.bobT+=dt*9.5;
   // explore + field — only cells inside the 90° vision cone AND with clear
   // line of sight are revealed; walls block discovery (no peeking around corners).
@@ -3139,10 +3166,18 @@ function updateEnemies(dt){
     }
     if(e.slowT>0)e.slowT-=dt;
     const dx=pcx-e.x,dz=pcz-e.z,dist=Math.hypot(dx,dz);
-    // home-leash AI: wake up when the player is close, abandon chase when the
-    // player is too far from home, walk back to the home room and settle to idle
-    if(e.state==='idle'&&dist<ENEMY_AGGRO)e.state='chase';
-    if(e.state==='chase'&&dist>ENEMY_LEASH)e.state='return';
+    // home-leash AI: wake up only if the player is close AND actually visible,
+    // abandon chase when the player runs off, the enemy gets too far from home,
+    // or the chase drags on with no chance to connect — then walk back home
+    if(e.state==='idle'&&dist<ENEMY_AGGRO&&(dist<ENEMY_HEAR||losClear(e.x,e.z,pcx,pcz)))e.state='chase';
+    // knocked or shoved far from home while idle? trudge back anyway
+    if(e.state==='idle'&&Math.hypot(e.hx-e.x,e.hz-e.z)>ENEMY_HOME_RADIUS)e.state='return';
+    // pursuit clock: only ticks while out of attack reach, so enemies locked in
+    // melee never give up, but a kiting enemy eventually loses interest
+    e.chaseT=(e.state==='chase'&&dist>t.range+1)?(e.chaseT||0)+dt:0;
+    if(e.state==='chase'&&(dist>ENEMY_LEASH||Math.hypot(e.hx-e.x,e.hz-e.z)>ENEMY_HOME_RADIUS||e.chaseT>ENEMY_PURSUIT)){
+      e.state='return';e.chaseT=0;
+    }
     if(e.state==='chase'){
       e.atkCd=Math.max(0,e.atkCd-dt);
       const inRange=t.ranged?(dist>=t.minRange&&dist<=t.range&&losClear(e.x,e.z,pcx,pcz)):dist<t.range;
@@ -3173,7 +3208,7 @@ function updateEnemies(dt){
       }
     }else if(e.state==='return'){
       // close-range poke mid-retreat? turn around and defend instead of fleeing forever
-      if(dist<ENEMY_REAGGRO){e.state='chase';}
+      if(dist<ENEMY_REAGGRO){e.state='chase';e.chaseT=0;}
       else if(Math.hypot(e.hx-e.x,e.hz-e.z)<0.6){e.state='idle';e.atkCd=0.5+rng();} // home — rest
       else{
         const hf=homeFlowField(e.hx,e.hz);
@@ -3209,6 +3244,23 @@ function updateEnemies(dt){
             addP(e.x,e.y!==undefined?e.y:(e.hover||0)+e.h*0.72,e.z,Math.cos(a)*0.8,rng()*0.8,Math.sin(a)*0.8,0.25+rng()*0.15,0.05,0.4,1.0,1.3,0.9,1,true);}
         }else if(Math.hypot(pcx-e.x,pcz-e.z)<t.range+0.55)damagePlayer(e.dmg,e);
       }
+    }
+  }
+  // solid bodies: enemies can't walk into the player — push them out to the
+  // contact radius (bigger enemies block more). Attack ranges all exceed the
+  // contact distance, so a blocked enemy still winds up and hits from the edge.
+  for(const e of enemies){
+    if(e.state==='dead')continue;
+    const minD=contactR(e);
+    const dx=e.x-player.x,dz=e.z-player.z,d=Math.hypot(dx,dz);
+    if(d<minD){
+      if(d>0.001){
+        const push=minD-d;
+        if(!moveEnt(e,dx/d*push,dz/d*push,0.3)){
+          // direct push blocked by a wall — slide around the player instead
+          moveEnt(e,-dz/d*push,dx/d*push,0.3)||moveEnt(e,dz/d*push,-dx/d*push,0.3);
+        }
+      }else{e.x+=0.05;e.z+=0.05;} // exactly on top of the player — nudge out
     }
   }
   // separation

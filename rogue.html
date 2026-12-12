@@ -329,7 +329,7 @@ function program(vs,fs){
   return {p,u};
 }
 
-/* ---- world shader: lambert + up to 8 point lights + exp fog ---- */
+/* ---- world shader: lambert + up to 8 point lights + distance fog ---- */
 const worldProg=program(`#version 300 es
 layout(location=0) in vec3 aPos;
 layout(location=1) in vec3 aNrm;
@@ -346,7 +346,9 @@ uniform vec4 uLights[8];
 uniform vec3 uLightCols[8];
 uniform vec3 uAmbient;
 uniform vec3 uFogCol;
-uniform float uFogDen;
+uniform float uFogDen;   // fog strength multiplier (1 = full fog, 0 = none, e.g. sword pass)
+uniform float uFogStart; // fog begins here — the player's vision distance (cells)
+uniform float uFogEnd;   // fully fogged beyond this
 uniform float uDirMode;
 uniform vec3 uDirCol;
 uniform float uTexMode;
@@ -404,8 +406,10 @@ void main(){
       col+=base*uLightCols[i]*diff*att;
     }
   }
+  // visual-only fog: everything inside the vision stat is clear, beyond it the
+  // world ramps into fog (uFogDen gates the whole effect per draw pass)
   float dd=length(vPos-uCam);
-  float fog=1.0-exp(-uFogDen*dd);
+  float fog=uFogDen*smoothstep(uFogStart,uFogEnd,dd);
   col=mix(col,uFogCol,clamp(fog,0.0,1.0));
   frag=vec4(col,1.0);
 }`);
@@ -416,17 +420,22 @@ layout(location=0) in vec3 aPos;
 layout(location=1) in vec2 aUV;
 layout(location=2) in vec4 aTint;
 uniform mat4 uVP;
-out vec2 vUV; out vec4 vTint;
-void main(){ vUV=aUV; vTint=aTint; gl_Position=uVP*vec4(aPos,1.0); }
+out vec2 vUV; out vec4 vTint; out vec3 vW;
+void main(){ vUV=aUV; vTint=aTint; vW=aPos; gl_Position=uVP*vec4(aPos,1.0); }
 `,`#version 300 es
 precision highp float;
-in vec2 vUV; in vec4 vTint;
+in vec2 vUV; in vec4 vTint; in vec3 vW;
 uniform sampler2D uTex;
+uniform vec3 uCam; uniform vec3 uFogCol;
+uniform float uFogStart; uniform float uFogEnd;
 out vec4 frag;
 void main(){
   vec4 t=texture(uTex,vUV);
   if(t.a<0.08)discard;
-  frag=vec4(t.rgb*vTint.rgb,t.a*vTint.a);
+  // same vision-scaled distance fog as the world shader, so billboards fade
+  // into the fog exactly where the level mesh does
+  float fog=smoothstep(uFogStart,uFogEnd,length(vW-uCam));
+  frag=vec4(mix(t.rgb*vTint.rgb,uFogCol,fog),t.a*vTint.a);
 }`);
 
 /* ---- particle shader: GL points, soft round ---- */
@@ -436,20 +445,25 @@ layout(location=1) in vec4 aCol;
 layout(location=2) in float aSize;
 uniform mat4 uVP;
 uniform float uPScale;
-out vec4 vCol;
+out vec4 vCol; out vec3 vW;
 void main(){
   vec4 cp=uVP*vec4(aPos,1.0);
   gl_Position=cp;
   gl_PointSize=clamp(aSize*uPScale/max(cp.w,0.1),1.0,90.0);
-  vCol=aCol;
+  vCol=aCol; vW=aPos;
 }`,`#version 300 es
 precision highp float;
-in vec4 vCol;
+in vec4 vCol; in vec3 vW;
+uniform vec3 uCam; uniform vec3 uFogCol;
+uniform float uFogStart; uniform float uFogEnd;
 out vec4 frag;
 void main(){
   float d=length(gl_PointCoord-vec2(0.5));
   float a=smoothstep(0.5,0.08,d);
-  frag=vec4(vCol.rgb*vCol.a*a,vCol.a*a);
+  // vision-scaled distance fog (fog color ≈ near-black, so this also just
+  // dims distant sparks/glow into the murk)
+  float fog=smoothstep(uFogStart,uFogEnd,length(vW-uCam));
+  frag=vec4(mix(vCol.rgb,uFogCol,fog)*vCol.a*a,vCol.a*a);
 }`);
 
 const worldVBO=gl.createBuffer();
@@ -774,7 +788,7 @@ function losToCell(ti,tj){
    A small always-known periphery keeps the cell the player stands on (and
    immediate neighbours) visible even when facing away, so the minimap arrow
    never sits on blank space. */
-const BASE_VISION=6.5, VISION_PERIPHERY=1.25, VISION_COS=Math.cos(Math.PI/4);
+const BASE_VISION=5, VISION_PERIPHERY=1.25, VISION_COS=Math.cos(Math.PI/4);
 function inPlayerVision(x,z){
   const dx=x-player.x,dz=z-player.z,d=Math.hypot(dx,dz);
   if(d<VISION_PERIPHERY)return true;
@@ -2069,6 +2083,9 @@ function openChest(c){
 }
 /* slot already has an item: ask whether to swap */
 function showSwap(newId){
+  /* re-pause: the caller (chest loot handler) unpauses before handing over */
+  chestOpen=true;paused=true;
+  if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
   const it=ITEMS[newId],cur=ITEMS[inventory[it.slot]];
   const col=rarCol(it.rarity);
   $('lootSub2').textContent=it.slot.toUpperCase()+' SLOT';
@@ -3171,7 +3188,9 @@ function render(){
   gl.uniform3f(worldProg.u.uCam,eye[0],eye[1],eye[2]);
   gl.uniform3f(worldProg.u.uAmbient,0.19,0.19,0.24);
   gl.uniform3f(worldProg.u.uFogCol,0.012,0.012,0.022);
-  gl.uniform1f(worldProg.u.uFogDen,0.095);
+  gl.uniform1f(worldProg.u.uFogDen,1); // enemies/chests drawn below inherit this
+  gl.uniform1f(worldProg.u.uFogStart,player.vision);          // clear up to the vision stat…
+  gl.uniform1f(worldProg.u.uFogEnd,player.vision+5);          // …fully fogged 5 cells past it
   gl.uniform1f(worldProg.u.uDirMode,0);
   gl.uniform1f(worldProg.u.uTexMode,1);
   gl.uniform1i(worldProg.u.uLightCount,lc);
@@ -3385,6 +3404,10 @@ function render(){
     gl.useProgram(spriteProg.p);
     gl.uniformMatrix4fv(spriteProg.u.uVP,false,lastVP);
     gl.uniform1i(spriteProg.u.uTex,0);
+    gl.uniform3f(spriteProg.u.uCam,eye[0],eye[1],eye[2]);
+    gl.uniform3f(spriteProg.u.uFogCol,0.012,0.012,0.022);
+    gl.uniform1f(spriteProg.u.uFogStart,player.vision);
+    gl.uniform1f(spriteProg.u.uFogEnd,player.vision+5);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     const ETTEX={grunt:texGoblin,brute:texBrute,imp:texImp,wraith:texWraith,golem:texGolem};
@@ -3456,6 +3479,10 @@ function render(){
   gl.useProgram(pointProg.p);
   gl.uniformMatrix4fv(pointProg.u.uVP,false,lastVP);
   gl.uniform1f(pointProg.u.uPScale,canvas.height/(2*Math.tan(fov/2)));
+  gl.uniform3f(pointProg.u.uCam,eye[0],eye[1],eye[2]);
+  gl.uniform3f(pointProg.u.uFogCol,0.012,0.012,0.022);
+  gl.uniform1f(pointProg.u.uFogStart,player.vision);
+  gl.uniform1f(pointProg.u.uFogEnd,player.vision+5);
   gl.enable(gl.BLEND);gl.depthMask(false);
   gl.bindBuffer(gl.ARRAY_BUFFER,pointVBO);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,32,0);

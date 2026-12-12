@@ -1714,6 +1714,7 @@ function itemStatLines(it){
   const L=[];
   if(it.dmg)L.push('DMG '+it.dmg[0]+'\u2013'+it.dmg[1]);
   if(it.atkSpd)L.push('ATK SPD '+it.atkSpd.toFixed(2));
+  if(it.dmg&&it.atkSpd)L.push('DPS \u2248'+((it.dmg[0]+it.dmg[1])/2*it.atkSpd).toFixed(1)); /* avg dmg per swing \u00d7 swings/sec */
   if(it.hp)L.push('+'+it.hp+' max HP');
   if(it.dr)L.push('Take '+Math.round(it.dr*100)+'% less damage');
   if(it.crit)L.push('+'+Math.round(it.crit*100)+'% crit');

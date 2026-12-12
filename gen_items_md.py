@@ -15,7 +15,7 @@ RAR_ORDER = {r:i for i,r in enumerate(RARS)}
 
 def statstr(it):
     parts=[]
-    if 'dmg' in it: parts.append(f"{it['dmg'][0]}–{it['dmg'][1]} dmg @ {it['atkSpd']} spd")
+    if 'dmg' in it: parts.append(f"{it['dmg'][0]}–{it['dmg'][1]} dmg @ {it['atkSpd']} spd, DPS \u2248{(it['dmg'][0]+it['dmg'][1])/2*it['atkSpd']:.1f}")
     for k,fmt in [('hp','+{} max HP'),('dr','{} dmg reduction'),('crit','{}% crit'),
                   ('ls','{}% lifesteal'),('spd','{}% move speed'),('aspd','{}% attack speed'),
                   ('dmgPct','{}% damage'),('thorns','{} thorns'),('invuln','+{}s mercy'),

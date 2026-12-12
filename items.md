@@ -159,11 +159,11 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Amulet of the Rift** | `riftcharm` | magic | ×0.85 dash cd, +15 max mana |
 | **Amulet of Farsight** | `farsight` | magic | +0.3 mana/s regen, +0.5 HP/s regen |
 | **Talon of the Beast** | `talonbeast` | rare | 6% lifesteal, +0.6 HP/s regen, 15% thorns |
-| **Grand Medallion** | `grandmedal` | rare | +25 max mana, ×0.8 dash cd, +0.4 mana/s regen |
+| **Grand Medallion** | `grandmedal` | rare | +25 max mana, ×0.9 skill cd, +0.4 mana/s regen |
 | **Talisman of Storms** | `stormtalis` | epic | +35 max mana, +0.5 mana/s regen, x0.75 dash cd  |
 | **Heart of the Mountain** | `mountainheart` | epic | 7% lifesteal, +0.8 HP/s regen, 25% thorns|
 | **Star of the First Age** | `firststar` | legendary | 10% lifesteal, 30% thorns, ×0.75 dash cd, +1 HP/s regen |
-| **Pendant of Ruin** | `ruinpendant` | legendary | x0.7 dash cd, +1.5 HP/s regen, +0.7 mana/s regen, +50 max mana |
+| **Pendant of Ruin** | `ruinpendant` | legendary | x0.75 skill cd, +1.5 HP/s regen, +0.7 mana/s regen, +50 max mana |
 
 ---
 

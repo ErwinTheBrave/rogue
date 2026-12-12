@@ -13,17 +13,17 @@ Auto-generated from `rogue.html`. Every slot × rarity combination has at least 
 | Item | ID | Rarity | Stats |
 |---|---|---|---|
 | **Old Sword** | `oldsword` | common | 22–30 dmg @ 1.5 spd, DPS ≈39.0 |
-| **Worn Cleaver** | `cleaver` | common | 20–38 dmg @ 1.1 spd, DPS ≈31.9 |
+| **Worn Cleaver** | `cleaver` | common | 22–48 dmg @ 1.1 spd, DPS ≈38.5 |
 | **Iron Blade** | `ironblade` | uncommon | 26–34 dmg @ 1.5 spd, DPS ≈45.0 |
-| **Woodcutter's Axe** | `woodaxe` | uncommon | 24–40 dmg @ 1.2 spd, DPS ≈38.4 |
-| **Moss-eaten Claymore** | `claymore` | magic | 30–50 dmg @ 1.1 spd, DPS ≈44.0 |
+| **Woodcutter's Axe** | `woodaxe` | uncommon | 26–49 dmg @ 1.2 spd, DPS ≈45.0 |
+| **Moss-eaten Claymore** | `claymore` | magic | 32–57 dmg @ 1.1 spd, DPS ≈49.0 |
 | **Silver Saber** | `silversaber` | magic | 26–42 dmg @ 1.45 spd, DPS ≈49.3 |
+| **Gloomfang** | `gloomfang` | rare | 32–50 dmg @ 1.6 spd, DPS ≈65.6, 5% crit |
 | **Saber of Echoes** | `echosaber` | rare | 32–46 dmg @ 1.7 spd, DPS ≈66.3, 4% crit |
-| **Gloomfang** | `gloomfang` | rare | 30–40 dmg @ 1.6 spd, DPS ≈56.0, 5% crit |
 | **Skyfall** | `skyfall` | epic | 38–58 dmg @ 1.35 spd, DPS ≈64.8, 8% crit |
 | **Nightreaver** | `nightreaver` | epic | 36–54 dmg @ 1.45 spd, DPS ≈65.2, 5% lifesteal |
+| **Dawnbreaker** | `dawnbreaker` | legendary | 48–76 dmg @ 1.4 spd, DPS ≈86.8, 10% crit |
 | **Sunsever** | `sunsever` | legendary | 46–70 dmg @ 1.5 spd, DPS ≈87.0, 10% crit |
-| **Dawnbreaker** | `dawnbreaker` | legendary | 42–58 dmg @ 1.4 spd, DPS ≈70.0, 10% crit |
 
 ## Left Hand (`lhand`) — 12 items
 

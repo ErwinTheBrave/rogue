@@ -8,7 +8,7 @@ with sync_playwright() as pw:
     b.close()
 ITEMS = json.loads(data)
 
-SLOTS = [('rhand','Right Hand'),('lhand','Left Hand'),('helmet','Helmet'),('armor','Armor'),
+SLOTS = [('rhand','Weapon (right hand)'),('lhand','Shield (left hand)'),('helmet','Helmet'),('armor','Armor'),
          ('gloves','Gloves'),('boots','Boots'),('ring','Ring'),('amulet','Amulet')]
 RARS = ['common','uncommon','magic','rare','epic','legendary']
 RAR_ORDER = {r:i for i,r in enumerate(RARS)}
@@ -19,10 +19,15 @@ def statstr(it):
     for k,fmt in [('hp','+{} max HP'),('dr','{} dmg reduction'),('crit','{}% crit'),
                   ('ls','{}% lifesteal'),('spd','{}% move speed'),('aspd','{}% attack speed'),
                   ('dmgPct','{}% damage'),('thorns','{} thorns'),('invuln','+{}s mercy'),
-                  ('vis','+{} vision'),('kb','×{} knockback'),('dashCd','×{} dash cd')]:
+                  ('vis','{} vision'),('kb','×{} knockback'),('dashCd','×{} dash cd'),
+                  ('critDmg','+{}% crit damage'),('hregen','+{} HP/s regen'),
+                  ('mregen','+{} mana/s regen'),('mmax','+{} max mana')]:
         if k in it:
             v=it[k]
             if k in ('dr','crit','ls','spd','aspd','dmgPct'): v=round(v*100)
+            if k=='critDmg': v=round(v*100)
+            if k in ('hregen','mregen','vis'): v=round(v,1)
+            if k in ('spd','aspd','vis') and it[k]<0: fmt=fmt.replace('+','') # keep the minus sign
             parts.append(fmt.format(v))
     if it.get('shockOnHit'): parts.append('shock on hit')
     return ', '.join(parts) if parts else '—'
@@ -30,8 +35,21 @@ def statstr(it):
 L=[f"# Item List — {len(ITEMS)} items","",
    f"Auto-generated from `rogue.html`. Every slot × rarity combination has at least 2 items.",
    "","**Rarities (rarest → most common):** legendary · epic · rare · magic · uncommon · common","",
-   "**Slot abbreviations:** rhand = right hand (weapon) · lhand = left hand (shield) · vis = vision distance (cells) · mercy = i-frames after hits","",
-   "---"]
+   "**Slot abbreviations:** rhand = weapon · lhand = shield · vis = vision distance (cells)","",
+   "---","",
+   "## Bonuses per item type","",
+   "Each item type rolls bonuses only from its own pool (reworked at load time, deterministic per item).","",
+   "| Slot | Bonus pool |","|---|---|"]
+L+= ["| **Helmet** | HP · armor · vision (can be negative on 3+ bonus items) · mana regen (small) · max mana |",
+    "| **Armor** | HP · armor · HP regen (small) · thorns · move speed (**only negative** — the price of the other bonuses) |",
+    "| **Gloves** | HP · armor · dmg mult · crit · knockback · atk spd mult (can be negative on 3+ bonus items) |",
+    "| **Boots** | HP · armor · move speed · dash cd |",
+    "| **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · armor |",
+    "| **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd |",
+    "| **Weapon** | dmg mult · crit · crit mult · lifesteal · atk spd mult · knockback — plus the weapon's base DMG range and ATK SPD |",
+    "| **Shield** | armor · thorns · atk spd mult (**only negative**) · move speed (**only negative**) |","",
+    "**Bonus count by rarity:** common 1 · uncommon 2 · magic 2 · rare 3 · epic 3 · legendary 4 (values scale up per tier; Old Sword stays bonus-free).",
+    ""]
 for slot,label in SLOTS:
     items=[(i,it) for i,it in ITEMS.items() if it['slot']==slot]
     items.sort(key=lambda x:(RAR_ORDER[x[1]['rarity']], -(x[1].get('dmg',[0,0])[0] if 'dmg' in x[1] else x[1].get('hp',0))))

@@ -40,6 +40,8 @@ body.touch #map{top:52px}
 .skl .skg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(24px*var(--us));text-shadow:0 0 6px #000}
 .skl .skn{position:absolute;right:3px;bottom:1px;font-size:calc(9px*var(--us));color:#8b93a8;text-shadow:0 1px 2px #000;z-index:2}
 .skl .skcd{position:absolute;left:0;top:0;width:100%;height:0%;background:rgba(3,5,9,.8);z-index:1}
+.skl .sklv{position:absolute;left:calc(3px*var(--us));bottom:0;font-size:calc(8.5px*var(--us));color:#e8c66a;text-shadow:0 1px 2px #000;z-index:2;letter-spacing:0}
+.skl.maxlv .sklv{color:#ffd94a}
 .skl.ready{border-color:#5a86b8;box-shadow:0 0 8px rgba(90,150,220,.28)}
 .skl.dash{width:calc(66px*var(--us));border-color:rgba(124,212,255,.5)}
 .skl.dash .skn{left:0;right:0;text-align:center;color:#9adcff;font-size:calc(8px*var(--us));letter-spacing:1px}
@@ -134,6 +136,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .skrow{display:flex;gap:calc(8px*var(--us));flex-wrap:nowrap;justify-content:center}
 .skchip{position:relative;width:calc(64px*var(--us));height:calc(64px*var(--us));flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:rgba(10,14,24,.85);border:1px solid #2c425e;border-radius:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .skchip .skk{position:absolute;top:calc(3px*var(--us));left:calc(4px*var(--us));min-width:calc(13px*var(--us));text-align:center;border:1px solid rgba(232,198,106,.5);border-radius:3px;color:#e8c66a;font-size:calc(9px*var(--us));padding:0 calc(3px*var(--us));letter-spacing:0}
+.skchip .sklv2{position:absolute;top:calc(3px*var(--us));right:calc(4px*var(--us));font-size:calc(9px*var(--us));color:#ffd94a;text-shadow:0 1px 2px #000;letter-spacing:0}
 .skchip .skg{font-size:calc(38px*var(--us));line-height:1;text-shadow:0 0 8px #000;margin-top:calc(6px*var(--us))}
 .skchip .skname{display:none}
 .skchip{transition:border-color .12s,box-shadow .12s,background .12s,transform .12s}
@@ -1196,12 +1199,12 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,thorns:0,
   invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
-  skillOrder:[],skillCd:{}}; /* skills are not starting gear — chests hide them */
+  skillOrder:[],skillCd:{},skillLv:{}}; /* skills are not starting gear — chests hide them */
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,lifesteal:0,dr:0,
     thorns:0,invulnBonus:0,kbMul:1,dashCdMul:1,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
-  player.skillOrder=[];player.skillCd={};
+  player.skillOrder=[];player.skillCd={};player.skillLv={};
   for(const k in owned)delete owned[k];
   resetInventory();recalcEquipment(true);
 }
@@ -1723,16 +1726,21 @@ function openDraft(){
   $('chestOv').classList.remove('hidden');
 }
 /* ---- chests: gold + ONE drop, rolled as: slot 1/9 (8 slots + skill) → rarity → random item of it ----
-   If no item of that slot+rarity exists, reroll the whole chest from the start (Old Sword is never dropped). */
+   If no item of that slot+rarity exists, reroll the whole chest from the start (Old Sword is never dropped).
+   Owned skills still occupy the "skill" option (50/50 with an undiscovered one): finding a skill you
+   already have LEVELS IT UP instead of teaching a new one. */
 function rollChestDrop(){
-  const known=new Set(player.skillOrder.filter(Boolean));
-  const skLeft=Object.keys(SKILLS).some(k=>!known.has(k));
-  const kinds=INV_SLOTS.concat(skLeft?['skill']:[]); // normally 9 equal options
+  const known=player.skillOrder.filter(Boolean);
+  const unk=Object.keys(SKILLS).filter(k=>!known.includes(k));
+  const skLeft=unk.length>0;
+  if(!known.length&&!skLeft)return{type:'none'};
+  const skPool=known.concat(skLeft?[unk[Math.floor(rng()*unk.length)]]:[]); // learned first, or a random newcomer
+  const kinds=INV_SLOTS.concat((known.length||skLeft)?['skill']:[]); // normally 9 equal options
   for(let guard=0;guard<200;guard++){
     const kind=kinds[Math.floor(rng()*kinds.length)];
-    if(kind==='skill'){ // skill side of the roll: rarity still decides, but skills are rarity-free
-      const unk=Object.keys(SKILLS).filter(k=>!known.has(k));
-      return{type:'skill',id:unk[Math.floor(rng()*unk.length)]};
+    if(kind==='skill'){
+      const pick=skPool[Math.floor(rng()*skPool.length)];
+      return known.includes(pick)?{type:'skillup',id:pick}:{type:'skill',id:pick};
     }
     const rar=rollRarity(floorNum)[0];
     const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].slot===kind&&ITEMS[id].rarity===rar&&id!=='oldsword');
@@ -1751,10 +1759,13 @@ function openChest(c){
   const drop=rollChestDrop();
   const it=drop.type==='item'?ITEMS[drop.id]:null;
   const skId=drop.type==='skill'?drop.id:null;
+  const upId=drop.type==='skillup'?drop.id:null; // duplicate skill → level up
   chestOpen=true;paused=true;
   if(document.exitPointerLock)document.exitPointerLock();
   const col=it?rarCol(it.rarity):'#a8a8b2';
-  $('lootSub').textContent='+'+goldAmt+' GOLD'+(it?'  \u00b7  '+drop.rar.toUpperCase():skId?'  \u00b7  A SKILL HAS BEEN FOUND':'');
+  $('lootSub').textContent='+'+goldAmt+' GOLD'+(it?'  \u00b7  '+drop.rar.toUpperCase()
+    :upId?'  \u00b7  '+SKILLS[upId].name+' \u2192 LEVEL '+((player.skillLv[upId]||1)+1)
+    :skId?'  \u00b7  A SKILL HAS BEEN FOUND':'');
   const body=$('lootBody');body.innerHTML='';
   const card=document.createElement('div');
   card.className='lootcard';
@@ -1770,6 +1781,20 @@ function openChest(c){
     card.innerHTML='<div class="lootgold">THE CACHE IS EMPTY</div>';
     body.appendChild(card);
   }
+  if(upId){
+    const sk=SKILLS[upId];
+    const lv=(player.skillLv[upId]||1)+1;
+    const sc=document.createElement('div');
+    sc.className='lootcard';
+    sc.style.borderColor=sk.col;
+    sc.style.boxShadow='0 0 18px '+sk.col+'55';
+    const uSlot=player.skillOrder.indexOf(upId)+1;
+    sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
+      '<div class="pn">'+sk.name+' \u2192 LV '+lv+'</div>'+
+      '<div class="rn" style="color:'+sk.col+'">LEVEL UP \u00b7 SLOT '+uSlot+' \u00b7 +20% EFFECT</div>'+
+      '<div class="pd">'+dico(sk.desc)+'<br>KEY '+uSlot+' \u00b7 CD '+sk.cd+'s \u00b7 EFFECT \u00d7'+skLvl(upId).toFixed(2)+'</div>';
+    body.appendChild(sc);
+  }
   if(skId){
     const sk=SKILLS[skId];
     const sc=document.createElement('div');
@@ -1777,9 +1802,10 @@ function openChest(c){
     sc.style.borderColor=sk.col;
     sc.style.boxShadow='0 0 18px '+sk.col+'55';
     const nSlot=player.skillOrder.length+1;
+    const nLv=skLv(skId)+1;
     sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
       '<div class="pn">'+sk.name+'</div>'+
-      '<div class="rn" style="color:'+sk.col+'">NEW SKILL \u00b7 SLOT '+nSlot+'</div>'+
+      '<div class="rn" style="color:'+sk.col+'">NEW SKILL \u00b7 SLOT '+nSlot+' \u00b7 WOULD BE LV '+nLv+'</div>'+
       '<div class="pd">'+dico(sk.desc)+'<br>KEY '+nSlot+' \u00b7 CD '+sk.cd+'s</div>';
     body.appendChild(sc);
   }
@@ -1788,16 +1814,21 @@ function openChest(c){
   body.appendChild(gl);
   const row=document.createElement('div');row.className='btnrow';
   const ok=document.createElement('button');
-  ok.className='obtn gold';ok.textContent=skId?'TAKE THE LOOT':'TAKE THE GOLD';
+  ok.className='obtn gold';ok.textContent=(skId||upId)?'TAKE THE LOOT':'TAKE THE GOLD';
   ok.addEventListener('click',()=>{
     chestOpen=false;paused=false;
     $('lootOv').classList.add('hidden');
     lastStatsKey='';updateHUD();
     let msg='';
+    if(upId){
+      player.skillLv[upId]=(player.skillLv[upId]||1)+1;
+      refreshSkillbar();
+      msg=SKILLS[upId].name+' \u2192 LEVEL '+(player.skillLv[upId])+' (\u00d7'+skLvl(upId).toFixed(2)+' effect)';
+    }
     if(skId&&player.skillOrder.length<5){
-      player.skillOrder.push(skId);player.skillCd[skId]=0;
+      player.skillOrder.push(skId);player.skillCd[skId]=0;player.skillLv[skId]=1;
       buildSkillBar();
-      msg=SKILLS[skId].name+' learned \u2014 press '+(player.skillOrder.length)+' to cast';
+      msg=(msg?msg+'  \u00b7  ':'')+SKILLS[skId].name+' learned \u2014 press '+(player.skillOrder.length)+' to cast';
     }
     if(!it){
       if(msg)toast(msg,'gold');
@@ -2033,13 +2064,16 @@ function renderPlayerCard(){
   let skHtml='';
   for(let i=0;i<5;i++){
     const s=SKILLS[player.skillOrder[i]];if(!s)continue;
+    const lv=skLvl(player.skillOrder[i]);
     skHtml+='<div class="skchip" data-slot="'+i+'" style="--sc:'+s.col+'">'+
       '<span class="skk">'+(i+1)+'</span>'+
+      (lv>1?'<span class="sklv2">LV '+lv+'</span>':'')+
       '<span class="skg" style="color:'+s.col+'">'+s.glyph+'</span>'+
       '<span class="skname">'+s.name+'</span>'+
-      '<div class="sktip"><div class="tk-name" style="color:'+s.col+'">'+s.name+'</div>'+
+      '<div class="sktip"><div class="tk-name" style="color:'+s.col+'">'+s.name+(lv>1?' \u00b7 LV '+lv:'')+'</div>'+
         '<div class="tk-desc">'+dico(s.desc)+'</div>'+
-        '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>CD <b class="cd">'+s.cd+'s</b></span></div></div></div>';
+        '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>CD <b class="cd">'+s.cd+'s</b></span>'+
+        '<span>EFFECT \u00b7 <b>\u00d7'+skLvl(player.skillOrder[i]).toFixed(2)+'</b></span></div></div></div>';
   }
   if(!skHtml)skHtml='<div class="sw-empty">NO SKILLS YET \u2014 TREASURE CHESTS HIDE THEM</div>';
   const skillsHtml='<div class="skwrap">'+
@@ -2317,11 +2351,13 @@ function playerAttack(){
 // 6 skills total: DASH is permanent (SHIFT, never rebindable) + 5 slots on keys 1–5.
 // Slot order is player.skillOrder (swappable via drag-n-drop in the pause menu);
 // cooldowns are keyed by skill id, so they follow a skill when its slot changes.
+/* skill level: +20% effect per level (damage / heal amount), cast time & radius unchanged */
+function skLvl(id){return player.skillLv[id]||1;}
 const SKILLS={
   firanova:{name:'FIRE NOVA',glyph:'✹',col:'#ff9a4a',cd:9,
     desc:'Burst of flame around you — damage + burn',
     cast(){
-      const R=3.6,d=(26+player.level*2)*player.dmgMul;
+      const R=3.6,d=(26+player.level*2)*player.dmgMul*skLvl('firanova');
       sparkBurst(player.x,0.7,player.z,26,[1,0.55,0.15],5,1.2);
       let any=false;
       for(const e of enemies){
@@ -2337,7 +2373,7 @@ const SKILLS={
   frostnova:{name:'FROST NOVA',glyph:'❆',col:'#7cd4ff',cd:12,
     desc:'Chill everything nearby — heavy slow + light damage',
     cast(){
-      const R=4.4,d=(14+player.level)*player.dmgMul;
+      const R=4.4,d=(14+player.level)*player.dmgMul*skLvl('frostnova');
       sparkBurst(player.x,0.7,player.z,30,[0.5,0.85,1],4,0.6);
       let any=false;
       for(const e of enemies){
@@ -2353,7 +2389,7 @@ const SKILLS={
   mend:{name:'MEND',glyph:'✚',col:'#6dff8f',cd:18,
     desc:'Restore 25% of max HP',
     cast(){
-      const h=Math.round(player.maxhp*0.25);
+      const h=Math.round(player.maxhp*0.25*skLvl('mend'));
       player.hp=Math.min(player.maxhp,player.hp+h);
       for(let i=0;i<16;i++)
         addP(player.x+(rng()-0.5)*0.6,0.2+rng()*1.2,player.z+(rng()-0.5)*0.6,
@@ -2369,7 +2405,7 @@ const SKILLS={
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
-        const dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*1.8*player.dmgMul;
+        const dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*1.8*player.dmgMul*skLvl('whirl');
         damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
       }
       for(let i=0;i<18;i++){
@@ -2390,7 +2426,7 @@ const SKILLS={
         if(d<best){best=d;cur=e;}
       }
       if(!cur)return false; // no target — don't burn the cooldown
-      const hit=new Set();let dmg=(20+player.level*2)*player.dmgMul;
+      const hit=new Set();let dmg=(20+player.level*2)*player.dmgMul*skLvl('chain');
       for(let k=0;k<4&&cur;k++){
         hit.add(cur);
         damageEnemy(cur,dmg,false,0,0);
@@ -2427,10 +2463,10 @@ function buildSkillBar(){
   for(let i=0;i<5;i++){
     const c=document.createElement('div');
     c.className='skl';
-    c.innerHTML='<div class="skg"></div><div class="skn">'+(i+1)+'</div><div class="skcd"></div>';
+    c.innerHTML='<div class="skg"></div><div class="skn">'+(i+1)+'</div><div class="sklv"></div><div class="skcd"></div>';
     ((slot)=>{c.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();useSkill(slot);},{passive:false});})(i);
     bar.appendChild(c);
-    skCells.push({el:c,g:c.querySelector('.skg'),cd:c.querySelector('.skcd')});
+    skCells.push({el:c,g:c.querySelector('.skg'),lv:c.querySelector('.sklv'),cd:c.querySelector('.skcd')});
   }
   refreshSkillbar();updateSkillbar();
 }
@@ -2441,7 +2477,10 @@ function refreshSkillbar(){
     if(!s)continue;
     skCells[i].g.textContent=s.glyph;
     skCells[i].g.style.color=s.col;
-    skCells[i].el.title=s.name+' — '+(i+1)+' · CD '+s.cd+'s';
+    const lv=skLvl(player.skillOrder[i]);
+    skCells[i].lv.textContent=lv>1?'LV '+lv:'';
+    skCells[i].el.classList.toggle('maxlv',lv>=5);
+    skCells[i].el.title=s.name+(lv>1?' LV '+lv:'')+' — '+(i+1)+' · CD '+s.cd+'s';
   }
 }
 function updateSkillbar(){

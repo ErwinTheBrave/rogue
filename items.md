@@ -16,15 +16,15 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | Slot | Bonus pool |
 |---|---|
 | **Helmet** | HP · armor · vision (can be negative on 3+ bonus items) · mana regen (small) · max mana |
-| **Armor** | HP · armor · HP regen (small) · thorns · move speed (**only negative** — the price of the other bonuses) · damage reduction |
+| **Armor** | HP · armor · HP regen (small) · thorns · move speed (**only negative** — the price of the other bonuses) · block |
 | **Gloves** | HP · armor · dmg mult · crit · knockback · atk spd mult (can be negative on 3+ bonus items) |
-| **Boots** | HP · armor · move speed · dash cd · damage reduction |
-| **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · damage reduction |
+| **Boots** | HP · armor · move speed · dash cd · block |
+| **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · block |
 | **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd |
 | **Weapon** | dmg mult · crit · crit mult · lifesteal · atk spd mult · knockback — plus the weapon's base DMG range and ATK SPD |
-| **Shield** | armor · damage reduction · thorns · atk spd mult (**only negative**) · move speed (**only negative**) |
+| **Shield** | armor · block · thorns · atk spd mult (**only negative**) · move speed (**only negative**) |
 
-**Armor vs damage reduction:** armor is flat points — every point multiplies damage taken by 0.95 (removes 5% of the *remaining* damage, diminishing, never fully immune). Damage reduction is a flat number subtracted *after* armor (min damage 1). Total: `max(1, dmg × 0.95^armor − dmgRed)`.
+**Armor vs block:** armor is flat points — every point multiplies damage taken by 0.95 (removes 5% of the *remaining* damage, diminishing, never fully immune). Block is a flat number subtracted *after* armor (min damage 1). Total: `max(1, dmg × 0.95^armor − block)`.
 
 **Bonus count by rarity:** common 1 · uncommon 2 · magic 2 · rare 3 · epic 3 · legendary 4 (values scale up per tier; Old Sword stays bonus-free).
 
@@ -51,17 +51,17 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | Item | ID | Rarity | Stats |
 |---|---|---|---|
 | **Buckler** | `buckler` | common | 2 armor |
-| **Heater Shield** | `heatershield` | common | 2 dmg reduction |
+| **Heater Shield** | `heatershield` | common | 2 block |
 | **Spiked Shield** | `spikes` | uncommon | 3 armor, 10% thorns |
 | **Banded Shield** | `bandedshield` | uncommon | 7 armor, -5% attack speed |
-| **Moonlit Aegis** | `moonlit` | magic | 7 dmg reduction, -10% attack speed |
-| **Tortoise Shield** | `tortoise` | magic | 8 armor, 4 dmg reduction, -10% move speed |
-| **Bulwark of Iron** | `bulwark` | rare | 8 armor, 8 dmg reduction, -12% attack speed |
-| **Spikewall** | `spikewall` | rare | 7 armor, 5 dmg reduction, 20% thorns |
-| **Emberwall** | `emberwall` | epic | 12 armor, 12 dmg reduction, -15% move speed |
-| **Stormguard** | `stormguard` | epic | 10 armor, 8 dmg reduction, 24% thorns |
-| **Aegis of the First King** | `firstking` | legendary | 5 armor, 30 dmg reduction, -15% atk speed, -10% move speed  |
-| **Dragonbone Targe** | `dragonbone` | legendary | 15 armor, 15 dmg reduction, -15% move speed, 40% thorns |
+| **Moonlit Aegis** | `moonlit` | magic | 7 block, -10% attack speed |
+| **Tortoise Shield** | `tortoise` | magic | 8 armor, 4 block, -10% move speed |
+| **Bulwark of Iron** | `bulwark` | rare | 8 armor, 8 block, -12% attack speed |
+| **Spikewall** | `spikewall` | rare | 7 armor, 5 block, 20% thorns |
+| **Emberwall** | `emberwall` | epic | 12 armor, 12 block, -15% move speed |
+| **Stormguard** | `stormguard` | epic | 10 armor, 8 block, 24% thorns |
+| **Aegis of the First King** | `firstking` | legendary | 5 armor, 30 block, -15% atk speed, -10% move speed  |
+| **Dragonbone Targe** | `dragonbone` | legendary | 15 armor, 15 block, -15% move speed, 40% thorns |
 
 ## Helmet (`helmet`) — 12 items
 
@@ -86,15 +86,15 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 |---|---|---|---|
 | **Traveler's Cloak** | `ragcloak` | common | +30 max HP |
 | **Padded Jerkin** | `jerkin` | common | 3 armor |
-| **Chainshirt** | `chain` | uncommon | 5 dmg reduction, -5% move speed |
+| **Chainshirt** | `chain` | uncommon | 5 block, -5% move speed |
 | **Studded Vest** | `studdedvest` | uncommon | 3 armor, +20 max hp |
 | **Silkweave Robe** | `silkrobe` | magic | +25 max HP, 5 armor |
 | **Embersilk Vest** | `embersilk` | magic | +40 max HP, +0.5 hp/s regen |
 | **Blackiron Hauberk** | `blackiron` | rare | -10% move speed, 15 armor, 25% thorns |
-| **Vampire's Doublet** | `vampdoublet` | rare | 9 armor, 6 dmg reduction, +1 hp/s regen |
-| **Wyrmscale Mail** | `wyrmscale` | epic | 10 dmg reduction, -14% move speed, 35% thorns |
-| **Ghostweave Mantle** | `ghostweave` | epic | 10 armor, 5 dmg reduction, +1.2 HP/s regen |
-| **Shroud of the Eternal** | `eternalshroud` | legendary | 10 dmg reduction, 15 armor, +2 hp/s regen, -10% move speed |
+| **Vampire's Doublet** | `vampdoublet` | rare | 9 armor, 6 block, +1 hp/s regen |
+| **Wyrmscale Mail** | `wyrmscale` | epic | 10 block, -14% move speed, 35% thorns |
+| **Ghostweave Mantle** | `ghostweave` | epic | 10 armor, 5 block, +1.2 HP/s regen |
+| **Shroud of the Eternal** | `eternalshroud` | legendary | 10 block, 15 armor, +2 hp/s regen, -10% move speed |
 | **Armor of the Lion King** | `lionarmor` | legendary | 15 armor, +100 max hp, 45% thorns, +1 HP/s regen |
 
 ## Gloves (`gloves`) — 12 items
@@ -118,34 +118,34 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 
 | Item | ID | Rarity | Stats |
 |---|---|---|---|
-| **Worn Boots** | `wornboots` | common | 2 dmg reduction |
+| **Worn Boots** | `wornboots` | common | 2 block |
 | **Strapped Sandals** | `sandals` | common | ×0.9 dash cd |
 | **Ironbark Greaves** | `greaves` | uncommon | +20 max HP, 2 armor |
 | **Marching Boots** | `marchboots` | uncommon | 3 armor, 5% move speed |
 | **Swiftstep Boots** | `swiftstep` | magic | x0.8 dash cd, 10% move speed |
-| **Moss-Tread Boots** | `mosstread` | magic | 5% move speed, 4 dmg reduction |
+| **Moss-Tread Boots** | `mosstread` | magic | 5% move speed, 4 block |
 | **Boots of the Charger** | `chargerboots` | rare | +25 max HP, 5 armor, 15% move spped |
-| **Silent Stalkers** | `stalkers` | rare | 5 dmg reduction, x0.7 dash cd, 12% move speed |
-| **Groundshaker Boots** | `groundshaker` | epic | +30 max HP, 8 armor, 7 dmg reduction |
-| **Stormstrider Greaves** | `stormstrider` | epic | 20% move speed, 6 dmg reduction, ×0.6 dash cd |
+| **Silent Stalkers** | `stalkers` | rare | 5 block, x0.7 dash cd, 12% move speed |
+| **Groundshaker Boots** | `groundshaker` | epic | +30 max HP, 8 armor, 7 block |
+| **Stormstrider Greaves** | `stormstrider` | epic | 20% move speed, 6 block, ×0.6 dash cd |
 | **Treads of the West Wind** | `westwind` | legendary | +40 max HP, 10 armor, 25% move speed, ×0.5 dash cd |
-| **Worldwaker Sabatons** | `worldwaker` | legendary | +50 max HP, 12 armor, 7 dmg reduction, ×0.7 dash cd |
+| **Worldwaker Sabatons** | `worldwaker` | legendary | +50 max HP, 12 armor, 7 block, ×0.7 dash cd |
 
 ## Ring (`ring`) — 12 items
 
 | Item | ID | Rarity | Stats |
 |---|---|---|---|
 | **Copper Band** | `copperband` | common | +0.2 HP/s regen |
-| **Brass Loop** | `brassloop` | common | 1 dmg reduction |
+| **Brass Loop** | `brassloop` | common | 1 block |
 | **Eagle Eye Band** | `eagleye` | uncommon | 3% crit, 5% crit mult |
 | **Slate Band** | `slateband` | uncommon | 3% lifesteal, 5% attack speed |
 | **Bloodstone Ring** | `bloodstone` | magic | 5% lifesteal, +0.5 HP/s regen |
 | **Ring of the Adder** | `adderring` | magic | 7% crit, 10% attack speed |
-| **Signet of Vitality** | `vitalsignet` | rare | 3 dmg reduction, 7% lifesteal, +0.7 HP/s regen |
-| **Thunderfoot Ring** | `thurering` | rare | 4 dmg reduction, 8% crit, 15% crit mult |
+| **Signet of Vitality** | `vitalsignet` | rare | 3 block, 7% lifesteal, +0.7 HP/s regen |
+| **Thunderfoot Ring** | `thurering` | rare | 4 block, 8% crit, 15% crit mult |
 | **Signet of the Void** | `voidsignet` | epic | 15% attack speed, +30% crit mult, 5% crit |
 | **Ring of the Martyr** | `martyrband` | epic | 10% lifesteal, +1 hp/s regen, +20% crit mult |
-| **Eye of the Dragon** | `dragoneye` | legendary | 5 dmg reduction, 15% crit, 10% lifesteal, 50% crit mult |
+| **Eye of the Dragon** | `dragoneye` | legendary | 5 block, 15% crit, 10% lifesteal, 50% crit mult |
 | **Seal of Kings** | `kingseal` | legendary | 5% crit, 25% attack speed, +25% crit mult, +2 HP/s regen |
 
 ## Amulet (`amulet`) — 12 items

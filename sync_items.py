@@ -7,7 +7,7 @@ After editing items.md run:  python sync_items.py
 
 Stat notation understood (comma-separated tokens per item):
   22-30 dmg @ 1.5 spd        weapon base damage range + attack speed
-  N armor / N dmg reduction  armor points / flat damage reduction
+  N armor / N block           armor points / flat damage block
   N% thorns | +N max hp | N vision (may be negative)
   +N max mana | +N mana/s regen | +N hp/s regen
   N% move speed | N% attack speed | N% damage | N% crit (mult|dmg) | N% lifesteal
@@ -21,7 +21,7 @@ GAME = pathlib.Path("rogue.html")
 NUM = r"([+-]?[\d.]+)"
 PATTERNS = [
     (re.compile(NUM + r"\s*armor$", re.I),                "armor",   1,    int),
-    (re.compile(NUM + r"\s*dmg reduction$", re.I),        "dr",      1,    int),
+    (re.compile(NUM + r"\s*block$", re.I),                 "dr",      1,    int),
     (re.compile(NUM + r"%\s*thorns$", re.I),              "thorns",  0.01, None),
     (re.compile(r"\+?" + NUM + r"\s*max hp$", re.I),      "hp",      1,    int),
     (re.compile(NUM + r"\s*vision$", re.I),               "vis",     1,    None),

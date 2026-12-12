@@ -1886,7 +1886,7 @@ function itemStatLines(it){
   if(it.dmg&&it.atkSpd)L.push('DPS \u2248'+((it.dmg[0]+it.dmg[1])/2*it.atkSpd).toFixed(1)); /* avg dmg per swing \u00d7 swings/sec */
   if(it.hp)L.push('+'+it.hp+' max HP');
   if(it.armor)L.push(it.armor+' armor (\u00d70.95/pt dmg taken)');
-  if(it.dr)L.push('Take \u2212'+it.dr+' damage');
+  if(it.dr)L.push('Block '+it.dr);
   if(it.crit)L.push('+'+Math.round(it.crit*100)+'% crit');
   if(it.ls)L.push('+'+Math.round(it.ls*100)+'% lifesteal');
   if(it.spd)L.push((it.spd>0?'+':'')+Math.round(it.spd*100)+'% move speed');
@@ -2050,7 +2050,7 @@ const POWERUPS=[
   {id:'haste', r:'uncommon',      name:'Bladed Haste',       desc:'+15% {as}attack speed',                              f:()=>{player.atkSpdMul*=1/1.15;}},
   {id:'frost', r:'magic',      name:'Frost Brand',        desc:'Hits chill enemies: -45% {spd}speed for 2s',          f:()=>{player.slowOnHit=true;}},
   {id:'adr', r:'magic',        name:'Adrenaline',         desc:'+20% {as}attack speed',                              f:()=>{player.atkSpdMul*=1/1.20;}},
-  {id:'jug', r:'magic',        name:'Juggernaut',         desc:'Take 8 less {dr}damage from every hit',              f:()=>{player.dr+=8;}},
+  {id:'jug', r:'magic',        name:'Juggernaut',         desc:'Block 8 {dr}damage from every hit',              f:()=>{player.dr+=8;}},
   {id:'heavy', r:'magic',      name:'Heavy Blade',        desc:'+35% {kb}knockback and +10% {dmg}damage',                 f:()=>{player.kbMul*=1.35;player.dmgMul+=0.10;}},
   {id:'farsee', r:'magic',      name:'Farsight',           desc:'+2.5 {vis}vision distance',                          f:()=>{player.vision+=2.5;}},
   {id:'vamp', r:'rare',       name:'Vampire Lord',       desc:'+14% {ls}lifesteal',                                 f:()=>{player.lifesteal+=0.14;}},
@@ -2426,7 +2426,7 @@ function renderPlayerCard(){
   if(player.hpRegen>0)rows.push(['HP REGEN','<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push(['MANA REGEN','<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
   if(player.armor>0)rows.push(['ARMOR','<b>'+player.armor+' pts (\u00d7'+Math.pow(0.95,player.armor).toFixed(2)+' dmg)</b>']);
-  if(player.dr>0)rows.push(['DMG RED','<b>-'+Math.round(player.dr)+' dmg/hit</b>']);
+  if(player.dr>0)rows.push(['BLOCK','<b>-'+Math.round(player.dr)+' dmg/hit</b>']);
   if(player.thorns>0)rows.push(['THORNS','<b>'+Math.round(player.thorns*100)+'% reflect</b>']);
   if(player.invulnBonus>0)rows.push(['MERCY','<b>+'+player.invulnBonus.toFixed(1)+'s</b>']);
   const tags=[];
@@ -2943,7 +2943,7 @@ function damageEnemy(e,dmg,crit,nx,nz){
 }
 function damagePlayer(dmg,src){
   if(player.invuln>0||mode!=='play')return;
-  /* armor first: damage × 0.95^armor (each point removes 5% of remaining damage), then flat damage reduction subtracted */
+  /* armor first: damage × 0.95^armor (each point removes 5% of remaining damage), then flat block subtracted */
   dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,player.armor)-player.dr));
   player.hp-=dmg;player.invuln=0.55+player.invulnBonus;
   shake=Math.min(shake+0.25+dmg*0.012,1.5);
@@ -3776,7 +3776,7 @@ function updateStats(){
   const tags=[];
   if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');
   if(player.armor>0)tags.push('ARM '+player.armor);
-  if(player.dr>0)tags.push('DR -'+Math.round(player.dr));
+  if(player.dr>0)tags.push('BLK -'+Math.round(player.dr));
   if(player.thorns>0)tags.push('THORN '+Math.round(player.thorns*100)+'%');
   if(player.omni)tags.push('360\u00b0');
   if(player.slowOnHit)tags.push('CHILL');

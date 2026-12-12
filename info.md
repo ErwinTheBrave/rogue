@@ -2,6 +2,11 @@
 
 Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** (no assets, no build step, ~130 KB, one inline `<script>`).
 
+**Data documents — source of truth, never duplicate their contents here:**
+- `items.md` → item catalog, per-item-type bonus pools, damage/block formula (`python sync_items.py`)
+- `enemies.md` → enemy base stats, XP formulas, gold drops, scaling, AI tuning (`python sync_enemies.py`)
+- `powers.md` → power-up draft pool, rarities, effects (`python sync_powers.py`)
+
 ## Working rules (how this repo is managed)
 - **Canonical file:** `F:\unsloth projects\rogue\rogue.html` (git repo, branch `main`). Edit THIS copy — the chat sandbox (`C:\Users\Stanislav\.unsloth\studio\sandbox\__LOCALID_6WHeWRz\rogue.html`) holds an old duplicate; ignore it. `C:\Users\Stanislav\Downloads\rogue.html` is a stale pre-XP version.
 - **Commit after every round of changes** with a message describing the change. `git add rogue.html` (+ new files if any).
@@ -15,30 +20,20 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 
 ## Player level / XP system (current design)
 - **XP curve (fixed, floor-independent):** level 1→2 costs 100; `cost(l) = cost(l-1) + (l-1)*20`. Cumulative to reach level N: L2=100, L3=220, L4=380, L5=600, L6=900, L7=1300, L8=1820, L9=2480, L10=3300, L11=4300. Implemented in `xpNeed(lv)`.
-- **Enemy XP = per-type formula scaled by floor** (user-specified, replaced an earlier "floor XP plan" system that guaranteed lvl 10 by floor 10 — do NOT reintroduce it):
-  - Goblin (internal key `grunt`): `19 + floor`
-  - Imp: `24 + floor`
-  - Brute: `50 + floor*2`  ← user wrote "grunt" for this; mapped to Brute (the only type without a formula). Assumption flagged, user accepted.
-  - Wraith: `40 + floor*2`
-  - Golem: `100 + floor*4`
-  - Mimic: `125 + floor*5`
-  - Implemented in `enemyXp(type)` using global `floorNum`; stored per-enemy as `e.xp` at spawn (`spawnEnemy`); kill rewards use `e.xp||t.xp||0` in `damageEnemy`.
+- **Enemy XP = per-type formula scaled by floor** (user-specified, replaced an earlier "floor XP plan" system that guaranteed lvl 10 by floor 10 — do NOT reintroduce it). Formulas live in the **XP rewards table in `enemies.md`**; implemented in `enemyXp(type)` using global `floorNum`; stored per-enemy as `e.xp` at spawn (`spawnEnemy`); kill rewards use `e.xp||t.xp||0` in `damageEnemy`. (History: the Brute formula came from an accepted assumption — user wrote "grunt" but meant Brute.)
 - **Level up:** +10 max HP, +20 HP heal, +3% damage (`player.dmgMul`), gold toast + `levelup` sfx, and **opens the power-up draft** (`openDraft`, 3 cards — power-ups are chosen on level up, not from chests). XP bar above health bar; LV badge in topbar.
 - With these formulas: ~level 10 around floor 8–9, level 12 by floor 10 (regular kills only; mimics/secret golems add bonus).
 
 ## Gold system (current design)
 - **Currency:** `player.gold` (counter, reset to 0 in `startGame`). Displayed in the topbar (`GOLD`, `#hGold`, updated in `updateHUD`), pause card row (under XP, gold-colored `#e8c66a`), death screen line, and RUN STATS window (`runStats.gold` = total looted this run, reset in `newRunStats`).
-- **Drops (in `damageEnemy` kill branch):** based on the enemy's xp reward `e.xp`:
-  - **Mimic:** ALWAYS drops a gold-coin pickup worth **60–80%** of its xp reward.
-  - **All other enemies:** **50% chance** to drop **10–20%** of their xp reward.
-  - Amount = `max(1, round(xpGain × (lo+rng()×(hi−lo))))`; minimum 1 gold.
+- **Drops (in `damageEnemy` kill branch):** odds and percentages are documented in the **Gold drops** section of `enemies.md`; amount = `max(1, round(xpGain × pct))`, minimum 1 gold.
 - **Pickup:** `pickups.push({kind:'gold',amt,...})` next to the corpse (mimic coin offset x+0.15/z−0.25, regular x+0.2/z+0.2). Collected within 0.75 like potions/gems: `player.gold+=amt`, `runStats.gold+=amt`, gold toast `Gold +N`, `gem` sfx, gold spark burst.
 - **Rendering:** spinning coin = two flat gold boxes (darker rim 0.20×0.035, brighter face 0.13×0.05) turning via `boxAt` yaw `t*2.2`; gold glow-aura sprite tint `[1.0,0.80,0.30]` (potion=red, gem=cyan).
 - Gold currently has **no spending mechanic** (pure counter) — do NOT add shops/items until asked.
 
 ## Inventory / equipment system (current design)
 - **8 equip slots** (`INV_SLOTS`): `helmet, armor, gloves, boots, lhand, rhand, ring, amulet`. State = `inventory` (slot → item id | null); reset in `resetInventory()` (called from `resetPlayerStats()`).
-- **Item registry `ITEMS`**: `{name, slot, dmg:[min,max], atkSpd, rarity, ...bonus stats}`. Weapon fields: `dmg`+`atkSpd`. Non-weapon bonus fields: `hp/dr/crit/ls/spd/aspd/dmgPct/thorns/invuln` (additive ratios), `kb`/`dashCd` (multipliers), `shockOnHit` (hit flag). **26 items total** — Old Sword (rhand, 22–30, 1.5, common) + 25 catalog items (3 per slot, 5 rhand), see commit `c4d4230`. Items without dedicated sprites show a placeholder diamond via `itemIcon`.
+- **Item registry `ITEMS`**: `{name, slot, dmg:[min,max], atkSpd, rarity, ...bonus stats}`. Weapon fields: `dmg`+`atkSpd`. Non-weapon bonus fields: `hp/dr/crit/ls/spd/aspd/dmgPct/thorns/invuln` (additive ratios), `kb`/`dashCd` (multipliers), `shockOnHit` (hit flag). **The catalog itself (names, slots, stats, per-item-type bonus pools, damage/block formula) lives in `items.md`** — source of truth, `python sync_items.py`. Items without dedicated sprites show a placeholder diamond via `itemIcon`.
 - **Chest loot:** opening a chest (`openChest`) grants **gold** `round((18+floor*9)*(0.7..1.3))` + **exactly ONE drop** rolled by `rollChestDrop()`: pick one of 9 equal kinds (8 equipment slots + "skill", 1/9 each — "skill" only while undiscovered skills remain, else 8 kinds), then for item kinds roll rarity with `rollRarity(floor)` (no bias) and pick a random item of **that exact slot+rarity** (oldsword excluded); **if no item exists for that slot+rarity the whole chest is rerolled from the start** (200-iteration guard; never empty). Skill kind returns a random undiscovered skill (skills are rarity-free). Loot overlay `#lootOv` shows the drop card + `+N GOLD` (subtitle appends rarity or "A SKILL HAS BEEN FOUND"); button `TAKE THE GOLD` (item) / `TAKE THE LOOT` (skill). On take: item → **empty slot → equip immediately; occupied slot → swap prompt** (`showSwap`, overlay `#lootOv2`, "YOU ALREADY CARRY ONE", current-vs-new comparison cards, KEEP / EQUIP buttons — `showSwap` itself sets `chestOpen=paused=true` and drops pointer lock so the game is frozen behind the dialog; both buttons close it and unpause); skill → pushed into next slot + `buildSkillBar()`. `equipItem(id)` = set inventory slot + `recalcEquipment()` + re-render (defensive no-op on unknown ids).
 - **Player always starts with Old Sword equipped** (`resetInventory` sets `rhand:'oldsword'`; `startGame` → `resetPlayerStats` re-equips it every run).
 - **Skills are chest loot, not starting gear:** `player.skillOrder` starts **empty** (only DASH on SHIFT is always available) — reset in both the `player` literal and `resetPlayerStats()`, so learned skills persist for the whole run. Skills enter via the `skill` side of the `rollChestDrop()` kind roll (1/9): the pool mixes **learned and undiscovered** skills (undiscovered picked uniformly, so while some remain it's ~50/50 learn-new vs level-up); a known pick returns `{type:'skillup'}` instead of `'skill'`. New-skill card shows `NEW SKILL · SLOT n`, level-up card shows `SKILL → LV n · LEVEL UP · +20% EFFECT` with the next level's multiplier; either way button becomes `TAKE THE LOOT`. **Skill levels** live in `player.skillLv{}` (1 on learn, +1 per level-up drop, reset with the run); `skLvl(id)` = `skillLv[id]||1` multiplies every skill's effect: firanova/frostnova/chain damage `×skLvl`, whirlwind strike `×skLvl`, mend heal 25%×`skLvl` of max HP (uncapped, can overheal). Badges: HUD cell bottom-left `LV n` (gold, `.skl.maxlv` at LV 5), pause chip gold `LV n` corner badge + tooltip name `SKILL · LV n`, cell hover title. After all 5 are learned the skill kind keeps rolling — every skill drop is a level-up. HUD skill bar hides undiscovered slots (`.skl.empty{display:none}`); pause SKILLS block shows "NO SKILLS YET — TREASURE CHESTS HIDE THEM" until the first find; `useSkill` on an empty slot is a no-op. Skills: firanova/frostnova/mend/whirl/chain.
@@ -69,19 +64,8 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - **Visual fog:** render-only distance fog tied to the same stat — `uFogStart = player.vision`, `uFogEnd = player.vision + 5` cells, `smoothstep` ramp into the near-black fog colour (matches the clear colour) in the world, sprite and particle shaders. Inside the vision stat everything is clear; beyond it the world fades out. `uFogDen` stays as a per-pass multiplier (1 for world/enemies/sprites/particles, 0 for the first-person sword pass). Purely visual — cone/LOS gating above is unchanged.
 - Tests: `test_vision.py` (cone geometry + no-peek invariants), `test_vision_stat.py` (stat, power-ups, gear), `test_minimap_vision.py` (cone wedge + enemy gating), `run_test.py` (loot/draft flows).
 
-## Enemy roster (`ETYPES`, keyed)
-| key | display | hp | dmg | speed | minFloor | notes |
-|---|---|---|---|---|---|---|
-| grunt | Goblin | 60 | 15 | 1.7 | 1 | fodder |
-| imp | Imp | 38 | 10 | 2.7 | 4 | fast, fragile |
-| brute | Brute | 140 | 30 | 1.1 | 3 | heavy hitter |
-| wraith | Wraith | 100 | 19 | 2.35 | 4 | ranged bolts |
-| golem | Golem | 280 | 46 | 0.85 | 6 | knockback-proof, drops loot |
-| mimic | Mimic | 200 | 50 | 2.45 | 1 | ambushes from chests |
-
-- Floor enemy count: `min(4 + floor*2, 18)`. Mix weights per floor: grunt 10; imp 5 (f≥4); brute 5 (f≥3); wraith 6 (f≥4); golem `3+min(f-6,5)` (f≥6).
-- Floor scaling: HP ×(1+0.07(f−1)), DMG ×(1+0.05(f−1)).
-- Bonus spawns: chest mimics (`revealMimic`, no ambush bonus — same floor scaling as normal spawns), secret-chamber golem nests (30% of chambers roll chest / portal / golem nest).
+## Enemy roster
+**See `enemies.md`** — source of truth for base stats (`ETYPES`), XP rewards, gold drops, floor scaling, spawn mix, ambush/nest spawns and the home-leash AI tuning; `python sync_enemies.py` pushes stat/XP edits into `rogue.html`.
 
 ## Other systems (frequently referenced)
 - **Power-ups:** `POWERUPS` array (24 items) — **source of truth is `powers.md`**, run `python sync_powers.py` after editing it (regenerates the array; id-set mismatch aborts). Rarities: `RARITIES` (common→legendary, floor-scaled weights, `rollRarity`). **Drafted on LEVEL UP** (`gainXp` → `openDraft`, 3 cards, overlay `#chestOv` re-used; subtitle `LEVEL N — CHOOSE YOUR POWER-UP`) — chests no longer draft power-ups. Owned counts in `owned{}`. `puIcon(id)` draws 64px pixel-art icons; `dico()` inlines stat icons `{dmg}` etc.

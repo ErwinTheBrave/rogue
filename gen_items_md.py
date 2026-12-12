@@ -16,7 +16,7 @@ RAR_ORDER = {r:i for i,r in enumerate(RARS)}
 def statstr(it):
     parts=[]
     if 'dmg' in it: parts.append(f"{it['dmg'][0]}–{it['dmg'][1]} dmg @ {it['atkSpd']} spd, DPS \u2248{(it['dmg'][0]+it['dmg'][1])/2*it['atkSpd']:.1f}")
-    for k,fmt in [('hp','+{} max HP'),('dr','{} dmg reduction'),('crit','{}% crit'),
+    for k,fmt in [('hp','+{} max HP'),('armor','{} armor (−5%/pt)'),('dr','{} dmg reduction'),('crit','{}% crit'),
                   ('ls','{}% lifesteal'),('spd','{}% move speed'),('aspd','{}% attack speed'),
                   ('dmgPct','{}% damage'),('thorns','{} thorns'),('invuln','+{}s mercy'),
                   ('vis','{} vision'),('kb','×{} knockback'),('dashCd','×{} dash cd'),
@@ -41,13 +41,14 @@ L=[f"# Item List — {len(ITEMS)} items","",
    "Each item type rolls bonuses only from its own pool (reworked at load time, deterministic per item).","",
    "| Slot | Bonus pool |","|---|---|"]
 L+= ["| **Helmet** | HP · armor · vision (can be negative on 3+ bonus items) · mana regen (small) · max mana |",
-    "| **Armor** | HP · armor · HP regen (small) · thorns · move speed (**only negative** — the price of the other bonuses) |",
+    "| **Armor** | HP · armor · HP regen (small) · thorns · move speed (**only negative** — the price of the other bonuses) · damage reduction |",
     "| **Gloves** | HP · armor · dmg mult · crit · knockback · atk spd mult (can be negative on 3+ bonus items) |",
-    "| **Boots** | HP · armor · move speed · dash cd |",
-    "| **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · armor |",
+    "| **Boots** | HP · armor · move speed · dash cd · damage reduction |",
+    "| **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · damage reduction |",
     "| **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd |",
     "| **Weapon** | dmg mult · crit · crit mult · lifesteal · atk spd mult · knockback — plus the weapon's base DMG range and ATK SPD |",
-    "| **Shield** | armor · thorns · atk spd mult (**only negative**) · move speed (**only negative**) |","",
+    "| **Shield** | armor · damage reduction · thorns · atk spd mult (**only negative**) · move speed (**only negative**) |","",
+    "**Armor vs damage reduction:** armor is flat points — every point cuts damage taken by 5% (capped at 75% reduction, i.e. 15 pts). Damage reduction is a percentage applied *after* armor. Total: `dmg × (1 − 0.05·armor) × (1 − dmgRed)`.","",
     "**Bonus count by rarity:** common 1 · uncommon 2 · magic 2 · rare 3 · epic 3 · legendary 4 (values scale up per tier; Old Sword stays bonus-free).",
     ""]
 for slot,label in SLOTS:

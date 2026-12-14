@@ -2822,7 +2822,7 @@ function renderRecordsInner(){
 function recDetailHtml(r,i){
   const row=(name,val,tip)=>'<div class="sw-row"><span class="sw-name">'+name+'</span><span class="sw-num"><b>'+val+'</b></span><span class="sw-tip">'+(tip||'')+'</span></div>';
   let html='<div class="rec-detail"><div class="sw-title">RUN #'+(records.length-i)+' — FLOOR '+(r.floor||0)+' · LEVEL '+(r.lvl||0)+'</div><div class="rec-rows">'+
-    '<div class="sw-head"><span class="sw-name"></span><span class="sw-num">VALUE</span><span class="sw-tip"></span></div>'+
+    '<div class="sw-head"><span class="sw-name"></span><span class="sw-num"></span><span class="sw-tip"></span></div>'+
     row('DIED',fmtDate(r.t||Date.now()))+
     (r.v===GAME_VERSION?'':row('VERSION',r.v==null?'LEGACY':'v'+r.v,'recorded by a different game version — stats may not match current format'))+
     row('SLAIN BY',recCauseLabel(r.cause),'what dealt the killing blow')+

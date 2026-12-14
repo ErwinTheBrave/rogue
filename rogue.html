@@ -91,6 +91,10 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .pbtn.on{border-color:#e8c66a;color:#e8c66a}
 #swPanel,#settingsPanel{display:flex;justify-content:center;width:100%}
 #titleOpts{display:flex;gap:calc(8px*var(--us));justify-content:center;margin-bottom:calc(20px*var(--us))}
+/* big, loud DESCEND button (replaces the old blink hint) */
+#descendBtn{margin-top:calc(6px*var(--us));padding:calc(18px*var(--us)) calc(64px*var(--us));font-size:calc(20px*var(--us));font-weight:bold;letter-spacing:8px;text-indent:8px;color:#171225;background:linear-gradient(180deg,#f4d97e,#d9a93f);border:2px solid #f0d27a;box-shadow:0 0 26px rgba(232,198,106,.4),0 4px 0 #7a5c1e;animation:descendPulse 1.6s ease-in-out infinite}
+#descendBtn:hover{color:#171225;background:linear-gradient(180deg,#ffe89a,#e8b84a);border-color:#fff0c0;box-shadow:0 0 40px rgba(232,198,106,.65),0 4px 0 #7a5c1e}
+@keyframes descendPulse{0%,100%{box-shadow:0 0 18px rgba(232,198,106,.3),0 4px 0 #7a5c1e}50%{box-shadow:0 0 38px rgba(232,198,106,.6),0 4px 0 #7a5c1e}}
 #title #settingsPanel{margin-bottom:calc(20px*var(--us))}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:calc(16px*var(--us));padding:calc(8px*var(--us)) 0;font-size:calc(12.5px*var(--us));letter-spacing:2px;color:#aeb6c8}
 .set-ctl{display:flex;align-items:center;gap:calc(12px*var(--us))}
@@ -241,7 +245,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
     <span>E</span><span>open chests &amp; secret doors</span>
     <span>RIFT</span><span>step into the cyan light to descend</span>
   </div>
-  <div class="blink">CLICK TO DESCEND</div>
+  <div class="pbtn" id="descendBtn">DESCEND</div>
 </div>
 <div id="pauseOv" class="overlay hidden">
   <h1 style="font-size:calc(36px*var(--us));letter-spacing:calc(12px*var(--us))">PAUSED</h1>

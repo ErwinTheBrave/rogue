@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(600)
     res = pg.evaluate("""() => {
       const out={};
-      // helper: hit a fake armoured dummy (golem, armor 12) with dmg 100 and return the hp lost
+      // helper: hit a fake armoured dummy (golem, armor 15) with dmg 100 and return the hp lost
       const hit=(pierce)=>{ const e={type:'golem',hp:1e9,x:0,z:0,h:1.6,state:'chase',kx:0,kz:0,flash:0};
         player.armorPiercing=pierce; damageEnemy(e,100,false,0,0); return 1e9-e.hp; };
 
@@ -27,21 +27,21 @@ with sync_playwright() as pw:
       player.armorPiercing = 5; resetPlayerStats();
       out.afterReset = player.armorPiercing;               // 0
 
-      // --- baseline: golem armor 12 -> 100 * 0.95^12 = 54 ---
-      out.noPierce = hit(0);                               // 54
-      out.noPierceOk = out.noPierce===54;
-      // --- piercing 5: armor 12-5=7 -> 100 * 0.95^7 = 70 ---
-      out.flat5 = hit(5);                                  // 70
-      out.flat5Ok = out.flat5===70;
-      // --- piercing 12: armor fully removed -> 100 ---
-      out.full = hit(12);
+      // --- baseline: golem armor 15 -> 100 * 0.95^15 = 46 ---
+      out.noPierce = hit(0);                               // 46
+      out.noPierceOk = out.noPierce===46;
+      // --- piercing 5: armor 15-5=10 -> 100 * 0.95^10 = 60 ---
+      out.flat5 = hit(5);                                  // 60
+      out.flat5Ok = out.flat5===60;
+      // --- piercing 15: armor fully removed -> 100 ---
+      out.full = hit(15);
       out.fullOk = out.full===100;
       // --- piercing 20 overkills the armor: floor 0 -> still 100 ---
       out.over = hit(20);
       out.overOk = out.over===100;
-      // --- negative piercing clamps at 0 -> still 54 ---
+      // --- negative piercing clamps at 0 -> still 46 ---
       out.neg = hit(-3);
-      out.negOk = out.neg===54;
+      out.negOk = out.neg===46;
       player.armorPiercing=0; resetPlayerStats();
 
       // --- pause card shows ARMOR PIERCING row only while > 0 ---

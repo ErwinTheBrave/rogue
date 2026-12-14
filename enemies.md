@@ -10,12 +10,12 @@ as-is; prose sections are documentation, not synced).
 
 | key | display | HP | DMG | armor | evasion | speed | attack range | minFloor | XP formula | size (w×h) | kb resist | notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `grunt` | Goblin | **60** | **15** | 2 | 0 | 2.5 | 1.25 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
-| `imp` | Imp | **38** | **10** | 0 | 0 | 3.5 | 1.05 | 4 | `24 + floor` | 0.60×0.66 | 1.35 | Tiny, fragile, painfully fast |
-| `brute` | Brute | **140** | **30** | 6 | 0 | 2 | 1.55 | 3 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.46) |
-| `wraith` | Wraith | **100** | **19** | 0 | 0.4 | 2.8 | 7.5 (min 3.2) | 4 | `40 + floor×2` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion |
-| `golem` | Golem | **280** | **46** | 12 | 0 | 1.75 | 1.85 | 6 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.60), drops loot |
-| `mimic` | Mimic | **200** | **50** | 4 | 0 | 3.2 | 1.45 | 1 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
+| `grunt` | Goblin | **60** | **15** | 4 | 0 | 2.5 | 1.25 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
+| `imp` | Imp | **38** | **10** | 2 | 0 | 3.5 | 1.05 | 4 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
+| `brute` | Brute | **140** | **30** | 8 | 0 | 2 | 1.55 | 3 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.46) |
+| `wraith` | Wraith | **100** | **20** | 0 | 0.4 | 2.8 | 7.5 (min 3.2) | 4 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion |
+| `golem` | Golem | **280** | **60** | 15 | 0 | 1.75 | 1.85 | 6 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.60), drops loot |
+| `mimic` | Mimic | **200** | **50** | 10 | 0 | 3.2 | 1.45 | 1 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
 
 ### Armor
 
@@ -40,10 +40,6 @@ Each enemy's reward scales with floor depth per the **XP formula** column above 
 matching `enemyXp` case). XP is stored per-enemy as `e.xp` at spawn; kill rewards use
 `e.xp || t.xp || 0` — the static `xp:` numbers still inside `ETYPES` are only a safety fallback and
 are no longer synced from this doc.
-
-Buff applied 2026-12-12 (old → new): Goblin 42/11→60/15 · Imp 26/7→38/10 · Brute 95/22→140/30 ·
-Wraith 70/14→100/19 · Golem 190/34→280/46 · Mimic 120/26→200/50 (first buffed to 170/35,
-then set to 200/50 and its ambush bonus removed). Roughly **+45% HP, +36% DMG** per type.
 
 ## Attack speed
 

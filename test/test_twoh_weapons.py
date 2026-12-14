@@ -62,7 +62,7 @@ with sync_playwright() as pw:
       out.wielded = inventory.rhand === 'duskrender';
       // weapon stats actually applied
       out.baseDmg = player.baseDmg; out.dmgAdd = player.dmgAdd; out.atkSpd = player.baseAtkSpd;
-      out.weaponApplied = player.baseDmg === 64 && player.dmgAdd === 42 && player.baseAtkSpd === 0.8;
+      out.weaponApplied = player.baseDmg === 64 && player.dmgAdd === 42 && player.baseAtkSpd === 0.95;
       // shield stats gone: recompute expected shield-free totals
       out.noShieldBonus = true;
 

@@ -71,12 +71,12 @@ Two-handed weapons are rhand items flagged `twoh` in `rogue.html`. Equipping one
 
 | Item | ID | Rarity | Stats | Price |
 |---|---|---|---|---|
-| **Rusty Greatsword** | `rustgreatsword` | common | 34–62 dmg @ 0.85 spd, DPS ≈40.8, 5% dmg | 150 g |
-| **Banded Greataxe** | `bandedaxe` | uncommon | 40–74 dmg @ 0.85 spd, DPS ≈48.5, 5% crit dmg, ×1.25 knockback | 210 g |
-| **Runed Greatblade** | `runegreatblade` | magic | 48–82 dmg @ 0.8 spd, DPS ≈52.0, 7% crit, 10% dmg | 280 g |
-| **Duskrender** | `duskrender` | rare | 64–106 dmg @ 0.8 spd, DPS ≈68.0, 10% crit, 15% crit dmg, 5% lifesteal | 360 g |
-| **Eclipse Reaver** | `eclipsereaver` | epic | 70–114 dmg @ 0.78 spd, DPS ≈71.8, 12% dmg, ×1.35 knockback, 8% attack speed | 450 g |
-| **Worldbreaker** | `worldbreaker` | legendary | 84–132 dmg @ 0.8 spd, DPS ≈86.4, 15% crit, 15% dmg, 25% crit dmg, 8% lifesteal | 600 g |
+| **Rusty Greatsword** | `rustgreatsword` | common | 34–62 dmg @ 1 spd, DPS ≈48.0, 5% dmg | 150 g |
+| **Banded Greataxe** | `bandedaxe` | uncommon | 40–74 dmg @ 0.95 spd, DPS ≈54.1, 5% crit dmg, ×1.25 knockback | 210 g |
+| **Runed Greatblade** | `runegreatblade` | magic | 48–82 dmg @ 1.1 spd, DPS ≈71.5, 7% crit, 10% dmg | 280 g |
+| **Duskrender** | `duskrender` | rare | 64–106 dmg @ 0.95 spd, DPS ≈80.8, 10% crit, 15% crit dmg, 5% lifesteal | 360 g |
+| **Eclipse Reaver** | `eclipsereaver` | epic | 70–114 dmg @ 1 spd, DPS ≈92.0, 12% dmg, ×1.35 knockback, 8% attack speed | 450 g |
+| **Worldbreaker** | `worldbreaker` | legendary | 84–132 dmg @ 1.1 spd, DPS ≈118.8, 15% crit, 15% dmg, 25% crit dmg, 8% lifesteal | 600 g |
 
 ## Helmet (`helmet`) — 12 items
 

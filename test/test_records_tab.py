@@ -60,10 +60,10 @@ with sync_playwright() as pw:
     assert pg.evaluate("document.querySelector('.rec-card .rec-date').textContent").endswith('LEGACY')
     # record from an older version -> 'v0.4' tag, no tag for current version
     pg.evaluate("records=[{t:Date.now(),v:'0.4',floor:2,lvl:2,kills:1,time:9,gold:5,cause:'imp'},{t:Date.now(),v:GAME_VERSION,floor:3,lvl:3,kills:2,time:9,gold:5,cause:'imp'}];renderRecords()"); pg.wait_for_timeout(200)
-    print('current-version card date (must have no tag):', pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[0].textContent"))
-    print('old-version card date:', pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[1].textContent"))
-    assert 'v0.4' not in pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[0].textContent")
-    assert 'v0.4' in pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[1].textContent")
+    print('old-version card date:', pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[0].textContent"))
+    print('current-version card date (must have no tag):', pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[1].textContent"))
+    assert 'v0.4' in pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[0].textContent")
+    assert 'v0.4' not in pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[1].textContent")
     # 6) CONTROLS tab still works, settings still works
     pg.evaluate("document.getElementById('titleTabControls').click()"); pg.wait_for_timeout(200)
     print('controls shown:', pg.evaluate("!document.getElementById('titleCtrls').classList.contains('hidden')"), 'records hidden:', pg.evaluate("document.getElementById('titleRecords').classList.contains('hidden')"))

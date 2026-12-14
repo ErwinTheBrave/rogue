@@ -14,9 +14,13 @@ with sync_playwright() as pw:
     print('mode:', pg.evaluate("mode"))
     recs = pg.evaluate("JSON.parse(localStorage.getItem('rogueRecords')||'[]')")
     print('records saved:', len(recs), recs[0] if recs else None)
-    # back to title
-    pg.evaluate("document.getElementById('title').classList.remove('hidden');document.getElementById('deathOv').classList.add('hidden');mode='title'")
-    pg.wait_for_timeout(200)
+    # back to title via a REAL click on the death overlay (must NOT restart the run)
+    pg.wait_for_selector('#deathOv:not(.hidden)', timeout=3000)
+    pg.click('#deathOv'); pg.wait_for_timeout(300)
+    print('mode after death click (must be title):', pg.evaluate("mode"))
+    print('title shown:', pg.evaluate("!document.getElementById('title').classList.contains('hidden')"),
+          '| death hidden:', pg.evaluate("document.getElementById('deathOv').classList.contains('hidden')"),
+          '| run NOT restarted (floor still 3):', pg.evaluate("floorNum===3"))
     # 2) RECORDS tab shows cards with main info
     r = pg.evaluate("document.getElementById('titleRecordsBtn').getBoundingClientRect().toJSON()")
     pg.mouse.click(r['x']+r['width']/2, r['y']+r['height']/2); pg.wait_for_timeout(300)

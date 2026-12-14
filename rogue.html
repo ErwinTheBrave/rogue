@@ -317,7 +317,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
   <h1>YOU DIED</h1>
   <div class="sub">THE DUNGEON KEEPS YOUR BONES</div>
   <div class="stats" id="deathStats"></div>
-  <div class="blink">CLICK TO TRY AGAIN</div>
+  <div class="blink">CLICK TO RETURN TO TITLE</div>
 </div>
 <div id="chestOv" class="overlay hidden">
   <h1 style="font-size:calc(30px*var(--us));letter-spacing:calc(10px*var(--us))">POWER UNLOCKED</h1>
@@ -3098,7 +3098,7 @@ document.querySelectorAll('#pauseOpts .ptab').forEach(b=>{
 $('swPanel').addEventListener('click',e=>e.stopPropagation());
 $('settingsPanel').addEventListener('click',e=>e.stopPropagation());
 applyOpts();
-$('deathOv').addEventListener('click',()=>{startGame();});
+$('deathOv').addEventListener('click',()=>{backToTitle();});
 
 /* ========================= TOUCH CONTROLS ========================= */
 // touch-capable != touch device: touchscreen PCs have maxTouchPoints>0 but a fine pointer.
@@ -4523,6 +4523,22 @@ function drawMinimap(){
 }
 
 /* ========================= STATE / LOOP ========================== */
+/* after death: click returns to the title screen (records tab refreshed) instead of instant-restarting */
+function backToTitle(){
+  mode='title';
+  document.exitPointerLock&&document.exitPointerLock();
+  mouseDown=false;for(const k in keys)delete keys[k];
+  paused=false;chestOpen=false;tradeOpen=false;transition=null;hitstop=0;
+  $('chestOv').classList.add('hidden');
+  $('tradeOv').classList.add('hidden');
+  $('chestPrompt').style.display='none';
+  $('pauseOv').classList.add('hidden');
+  $('deathOv').classList.add('hidden');
+  closeStatsWin();
+  fadeEl.style.opacity=0;
+  $('title').classList.remove('hidden');
+  renderRecords(); /* show the just-finished run among the cards */
+}
 function startGame(){
   initAudio();
   floorNum=1;kills=0;runTime=0;

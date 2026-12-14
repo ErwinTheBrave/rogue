@@ -2087,16 +2087,255 @@ const SLOT_ART={
     P([32,20,44,34,32,52,20,34],A);P([32,26,38,34,32,46,26,34],'#14161f');
   }
 };
+/* ---- name-matched art for items without hand-drawn sprites ----
+   Shared shape helpers (SH) + per-item specs (GEN_ART: [shape, opts]).
+   Body palettes follow each item's name; rarity color stays on the
+   caller side for slot fallbacks. */
+const SH={
+sword(o,R,P,c){ // vertical blade; cu=curved sabre, gs=greatsword, w=blade half-width
+  const b=o.b||'#9aa4b0',e=o.edge||'#cdd6df',g=o.guard||'#77683f',gr=o.grip||'#5c4326';
+  const w=o.w||(o.gs?6:5),L=o.gs?34:38,T=4;
+  if(o.cu){P([24,T,42,T+10,37,T+L,27,T+L+5,21,T+12],b);P([27,T+3,38,T+11,34,T+L-4,30,T+L-4],e);}
+  else{R(32-w,T,w*2,L,b);R(32-w+1,T+2,2,L-4,e);R(32+w-3,T+2,2,L-4,'#00000035');P([32-w,T,32,T-3,32+w,T],e);
+    if(o.rune){R(30,T+8,4,3,o.rune);R(30,T+17,4,3,o.rune);R(30,T+26,4,3,o.rune);}}
+  if(o.echo)R(13,T+2,7,L-2,o.echo); /* ghost-trail echo blade */
+  if(o.stars){R(30,T+7,2,2,'#e8f0fa');R(34,T+14,2,2,'#e8f0fa');R(29,T+22,2,2,'#9ec8ea');R(33,T+29,2,2,'#e8f0fa');}
+  if(o.ice){P([32-w-4,T+6,32-w,T+1,32-w,T+11],'#c9e8fa');P([32+w+4,T+15,32+w,T+10,32+w,T+19],'#c9e8fa');R(28,T+25,3,3,'#e8f6ff');R(34,T+9,3,3,'#e8f6ff');}
+  if(o.rust){R(32-w+1,T+5,3,2,'#8a5a3a');R(32+w-4,T+12,3,3,'#8a5a3a');R(30,T+24,3,2,'#b5713f');R(34,T+31,3,2,'#8a5a3a');P([32-w,T+18,32-w+3,T+20,32-w,T+22],'#14161f');}
+  if(o.moss){R(29,T+26,4,3,'#5a7a4a');R(33,T+31,3,3,'#6a8a52');R(30,T+34,4,2,'#4f6a3e');}
+  if(o.eclipse){C_(c,46,11,9,'#e8b842');C_(c,46,11,7,'#14161f');}
+  if(o.sun){C_(c,32,T+14,7,'#e8b842');C_(c,32,T+14,4,'#f5dd9a');for(let i=0;i<6;i++){const a=i*Math.PI/3;R(32+Math.cos(a)*9-1,T+14+Math.sin(a)*9-1,3,3,'#e8b842');}}
+  R(18,T+L,28,5,g);R(29,T+L+5,6,9,gr);C_(c,32,T+L+18,3.5,g);
+},
+hammer(o,R,P,c){ /* worldbreaker-style warhammer */
+  const h=o.grip||'#4f3a20',b=o.head||'#8f96a2',e=o.edge||'#cdd6df';
+  R(29,18,6,40,h);R(28,54,8,5,'#2e2620');
+  R(14,8,36,16,b);R(14,8,36,3,e);R(14,21,36,3,'#00000035');
+  R(8,10,6,12,e);R(50,10,6,12,e);
+  R(26,10,3,12,'#00000025');R(35,10,3,12,'#00000025');
+},
+axe(o,R,P,c){
+  const h=o.grip||'#4f3a20',b=o.head||'#9aa4b0',e=o.edge||'#cdd6df';
+  R(29,6,6,50,h);R(28,52,8,5,'#2e2620');
+  P([35,5,51,11,51,37,35,43],b);P([51,11,59,19,59,29,51,37],e);
+  P([35,5,51,11,46,14,35,10],'#ffffff22');
+  if(o.band)R(35,21,16,3,o.band);
+},
+shield(o,R,P,c){
+  const b=o.b||'#77808f',t=o.trim||'#9aa4b0',boss=o.boss||'#c9d2dd';
+  if(o.t==='round'){C_(c,32,32,25,t);C_(c,32,32,21,b);C_(c,32,32,6,boss);
+    if(o.spk)for(let i=0;i<8;i++){const a=i*Math.PI/4;P([32+Math.cos(a)*20,32+Math.sin(a)*20,32+Math.cos(a)*30,32+Math.sin(a)*30,32+Math.cos(a+.35)*20,32+Math.sin(a+.35)*20],t);}
+    if(o.moon){C_(c,32,30,11,'#e8f0fa');C_(c,36,27,9,b);}
+    if(o.shell){for(let i=0;i<6;i++){const a=i*Math.PI/3+0.5;C_(c,32+Math.cos(a)*13,32+Math.sin(a)*13,5,'#3a5a36');}C_(c,32,32,6,'#3a5a36');C_(c,32,32,3,'#6a9a5e');}
+  }
+  else if(o.t==='tower'){R(13,5,38,54,b);R(13,5,38,4,t);R(13,55,38,4,t);R(17,9,3,48,t);R(44,9,3,48,t);C_(c,32,30,5,boss);}
+  else if(o.t==='kite'){P([13,6,51,6,47,36,32,58,17,36],b);P([17,10,47,10,44,34,32,52,20,34],t);C_(c,32,26,5,boss);}
+  else{P([12,6,52,6,50,36,32,56,14,36],b);P([15,9,49,9,47,34,32,51,17,34],t);C_(c,32,26,5,boss);
+    if(o.band){R(15,16,34,3,o.bandc||'#b08a3e');R(16,27,32,3,o.bandc||'#b08a3e');}
+    if(o.bolt)P([34,10,26,26,32,26,28,40,40,22,33,22,38,10],'#f0f5fa');
+    if(o.crown)P([20,32,23,20,27,32,32,16,37,32,41,20,44,32],o.crownc||'#e8b842');
+    if(o.ribs){P([17,14,21,14,19,48,15,46],'#d8d2b8');P([47,14,43,14,45,48,49,46],'#d8d2b8');C_(c,32,26,7,'#d8d2b8');C_(c,29,25,2,'#14161f');C_(c,35,25,2,'#14161f');R(29,30,6,3,'#d8d2b8');R(30,31,1,2,'#14161f');R(33,31,1,2,'#14161f');}
+  }
+},
+helm(o,R,P,c){
+  const b=o.b||'#8f96a2';
+  if(o.t==='hood'){P([32,4,46,14,52,30,52,52,40,58,24,58,12,52,12,30,18,14],b);P([32,20,44,30,44,46,32,54,20,46,20,30],'#14161f');R(14,54,36,4,'#00000030');}
+  else if(o.t==='circlet'){R(10,34,44,6,b);C_(c,32,30,6,o.gem||'#8a7ab0');R(16,40,4,8,b);R(44,40,4,8,b);
+    if(o.spark){R(19,18,2,6,'#e8f0fa');R(17,20,6,2,'#e8f0fa');R(43,14,2,6,'#e8f0fa');R(41,16,6,2,'#e8f0fa');}}
+  else if(o.t==='crown'){R(10,36,44,14,b);P([10,36,14,18,20,36],b);P([26,36,32,14,38,36],b);P([44,36,50,18,54,36],b);if(o.gem)C_(c,32,43,4,o.gem);
+    if(o.bolt)P([33,15,37,25,33,25,36,35,28,23,32,23,29,15],'#5fd0e8');}
+  else{
+    if(o.horn){P([14,22,4,6,20,14],'#d8d2b8');P([50,22,60,6,44,14],'#d8d2b8');}
+    P([32,8,52,22,52,40,46,54,18,54,12,40,12,22],b);
+    if(o.eye){R(18,30,28,6,'#14161f');C_(c,32,33,5,'#e8b842');C_(c,32,33,2,'#14161f');}
+    else if(o.skull){C_(c,32,32,9,'#d8d2b8');C_(c,28,31,2.5,'#14161f');C_(c,36,31,2.5,'#14161f');R(28,39,8,4,'#d8d2b8');R(30,39,1,4,'#14161f');R(33,39,1,4,'#14161f');}
+    else R(18,30,28,6,'#14161f');
+    R(14,44,10,12,b);R(40,44,10,12,b);
+    if(o.plume)R(29,2,6,10,o.plume);
+    if(o.wall){R(17,38,9,3,'#00000035');R(28,38,9,3,'#00000035');R(39,38,9,3,'#00000035');R(22,43,9,3,'#00000035');R(33,43,9,3,'#00000035');}
+  }
+},
+armor(o,R,P,c){
+  const b=o.b||'#6a5540',t=o.trim||'#9aa4b0';
+  if(o.t==='cloak'){P([32,6,50,16,54,52,44,46,38,56,32,50,26,56,20,46,10,52,14,16],b);R(24,10,16,6,t);
+    if(o.tatter){P([20,44,26,44,23,52],'#14161f');P([40,42,46,42,43,50],'#14161f');R(28,30,4,4,'#14161f');R(38,24,3,3,'#14161f');}}
+  else if(o.t==='robe'){P([24,10,40,10,52,56,12,56],b);P([24,10,40,10,32,22],t);if(o.trim2)R(13,50,38,4,o.trim2);
+    if(o.sash)P([22,16,28,13,46,48,40,52],o.sash);
+    if(o.ember){R(20,30,3,3,'#e8622e');R(30,38,3,3,'#f09a3e');R(40,28,3,3,'#e8622e');R(26,48,3,3,'#f09a3e');R(36,50,3,3,'#e8622e');}
+    if(o.face){C_(c,27,26,2.5,'#14161f');C_(c,37,26,2.5,'#14161f');P([28,34,32,38,36,34,32,41],'#14161f');}
+    if(o.rune){R(24,30,3,6,'#5fd0e8');R(34,36,3,6,'#5fd0e8');R(28,46,3,6,'#5fd0e8');}}
+  else{
+    P([18,10,46,10,52,22,48,56,16,56,12,22],b);R(24,10,16,8,t);
+    if(o.collar)P([14,12,50,12,45,21,19,21],o.collar);
+    if(o.studs)for(let i=0;i<3;i++){R(23,27+i*9,4,4,t);R(37,27+i*9,4,4,t);}
+    if(o.pauld){P([12,24,18,8,27,17,18,28],t);P([52,24,46,8,37,17,46,28],t);}
+    if(o.lace)for(let i=0;i<4;i++){R(29,24+i*7,6,2,'#d8d2b8');R(31,26+i*7,2,3,'#d8b0a0');}
+    if(o.lion){C_(c,32,34,13,'#d8b04a');for(let i=0;i<8;i++){const a=i*Math.PI/4+0.4;C_(c,32+Math.cos(a)*13,34+Math.sin(a)*13,4,'#d8b04a');}C_(c,32,34,9,'#e8c86a');C_(c,25,26,3,'#e8c86a');C_(c,39,26,3,'#e8c86a');R(28,31,2,3,'#14161f');R(34,31,2,3,'#14161f');P([30,37,34,37,32,41],'#8a5a3a');}
+  }
+},
+gloves(o,R,P,c){
+  const b=o.b||'#b08a5a',t=o.trim||'#77683f';
+  if(o.wing){P([14,30,4,22,10,34],t);P([50,30,60,22,54,34],t);}
+  if(o.wraps){ /* bandage strips instead of fists */
+    for(let i=0;i<5;i++){R(13,22+i*6,23,5,i%2?b:t);R(38,22+i*6,23,5,i%2?t:b);}
+    R(13,52,23,4,t);R(38,52,23,4,t);P([34,46,40,44,38,52],'#c9bfa0');return;
+  }
+  if(o.mitt){ /* rounded mittens with cuffs + stitch */
+    C_(c,24,34,11,b);C_(c,44,34,11,b);R(30,30,8,8,b);
+    R(13,44,22,8,t);R(33,44,22,8,t);
+    R(20,28,2,8,'#00000025');R(40,28,2,8,'#00000025');C_(c,24,48,2,'#77683f');C_(c,44,48,2,'#77683f');return;
+  }
+  const X1=o.big?8:14,X2=o.big?34:40,W=o.big?26:22,Y=o.big?20:24,H=o.big?30:24;
+  R(X1,Y,W,H,b);R(X2,Y,W,H,b);
+  R(X1,Y+H-6,W,6,t);R(X2,Y+H-6,W,6,t);
+  for(let i=0;i<3;i++){R(X1+3+i*7,Y,2,5,'#14161f');R(X2+3+i*7,Y,2,5,'#14161f');}
+  R(X1+W-2,Y+7,6,7,b);R(X2-4,Y+7,6,7,b); /* thumbs point inward */
+  if(o.spk)for(let i=0;i<3;i++){P([X1+4+i*7,Y,X1+7+i*7,Y-9,X1+10+i*7,Y],t);P([X2+4+i*7,Y,X2+7+i*7,Y-9,X2+10+i*7,Y],t);}
+  if(o.fangs)for(let i=0;i<2;i++){P([X1+4+i*9,Y+2,X1+7+i*9,Y+15,X1+10+i*9,Y+2],'#e8e2cc');P([X2+4+i*9,Y+2,X2+7+i*9,Y+15,X2+10+i*9,Y+2],'#e8e2cc');}
+  if(o.plates){R(X1+2,Y+5,W-4,6,t);R(X2+2,Y+5,W-4,6,t);C_(c,X1+W/2,Y+8,2,'#e8b842');C_(c,X2+W/2,Y+8,2,'#e8b842');}
+  if(o.bolt)P([X1+6,Y+8,X1+14,Y+8,X1+9,Y+18,X1+15,Y+18,X1+3,Y+30,X1+7,Y+22,X1+1,Y+22],o.bolt);
+  if(o.glow){R(X1,Y+H-8,W,2,'#5fd0e8');R(X2,Y+H-8,W,2,'#5fd0e8');}
+},
+boots(o,R,P,c){
+  const b=o.b||'#7a5c3a',t=o.trim||'#4f3a20';
+  if(o.t==='sandal'){R(10,50,20,6,t);R(36,50,20,6,t);R(12,34,16,5,b);R(36,34,16,5,b);R(14,38,3,13,b);R(23,38,3,13,b);R(38,38,3,13,b);R(47,38,3,13,b);return;}
+  if(o.cuff){R(11,7,18,5,o.cuff);R(35,7,18,5,o.cuff);if(o.wing){P([11,7,2,0,8,11],o.cuff);P([53,7,62,0,56,11],o.cuff);}}
+  const SY=o.low?24:11,SHt=o.low?14:31;
+  R(15,SY,14,SHt,b);R(35,SY,14,SHt,b);
+  P([15,38,29,38,29,50,4,50,6,44],b);P([35,38,49,38,58,44,60,50,35,50],b);
+  R(4,47,25,5,t);R(35,47,25,5,t);
+  if(o.low){R(13,24,18,4,t);R(33,24,18,4,t);} /* sleek ankle strap */
+  if(o.lace)for(let i=0;i<3;i++){R(19,14+i*7,6,2,'#c9bfa0');R(39,14+i*7,6,2,'#c9bfa0');R(21,16+i*7,2,3,'#c9bfa0');R(41,16+i*7,2,3,'#c9bfa0');}
+  if(o.strap){R(15,15,14,3,t);R(35,15,14,3,t);R(15,25,14,3,t);R(35,25,14,3,t);C_(c,22,16.5,2,'#e8b842');C_(c,42,16.5,2,'#e8b842');}
+  if(o.bolt)P([19,15,24,15,20,26,25,26,17,37,21,29,16,29],o.bolt);
+  if(o.moss){R(17,15,4,4,o.moss);R(43,19,4,4,o.moss);R(21,27,4,4,o.moss);R(41,33,4,4,o.moss);}
+  if(o.crack){R(2,54,9,2,'#14161f');R(15,56,7,2,'#14161f');R(41,55,8,2,'#14161f');R(54,57,8,2,'#14161f');P([24,54,28,58,26,54],'#14161f');}
+  if(o.wind){R(6,18,11,2,'#c9e0da');R(3,25,8,2,'#c9e0da');R(47,15,12,2,'#c9e0da');R(51,22,8,2,'#c9e0da');}
+},
+ring(o,R,P,c){
+  C_(c,32,36,17,o.b||'#b08a3e');C_(c,32,36,9,'#14161f');
+  if(o.gem){const gs=o.gemshape||'round';
+    if(gs==='square')R(27,10,10,10,o.gem);
+    else if(gs==='slit'){C_(c,32,15,7,o.gem);R(31,9,2,12,'#14161f');}
+    else if(gs==='cross'){C_(c,32,15,7,o.gem);R(30,10,4,10,'#f0e8e0');R(27,13,10,4,'#f0e8e0');}
+    else if(gs==='runed'){C_(c,32,15,7,o.gem);R(31,11,2,8,'#e8f0fa');R(29,13,6,2,'#e8f0fa');}
+    else if(gs==='pearl'){C_(c,32,15,6,o.gem);C_(c,30,13,2,'#ffffffaa');}
+    else C_(c,32,15,6,o.gem);
+  }
+  if(o.crest==='crown')P([24,18,26,6,30,15,32,4,34,15,38,6,40,18],o.crestc||'#e8b842');
+  if(o.crest==='void'){P([32,4,42,14,32,24,22,14],o.crestc||'#2e1f4a');C_(c,32,14,3,'#8a5ae8');}
+},
+amulet(o,R,P,c){
+  const ch=o.chain||'#8f8a7a';
+  P([18,8,28,22,26,25,16,11],ch);P([46,8,36,22,38,25,48,11],ch);
+  if(o.p==='bead')C_(c,32,34,9,o.pc);
+  else if(o.p==='clover'){C_(c,28,30,5,o.pc);C_(c,36,30,5,o.pc);C_(c,28,38,5,o.pc);C_(c,36,38,5,o.pc);R(31,42,2,9,'#3a5a36');}
+  else if(o.p==='tooth')P([26,24,38,24,32,46],o.pc);
+  else if(o.p==='gem')P([32,24,42,34,32,46,22,34],o.pc);
+  else if(o.p==='crescent'){C_(c,32,35,10,o.pc);C_(c,36,32,8,'#14161f');}
+  else if(o.p==='heart'){C_(c,27,32,6,o.pc);C_(c,37,32,6,o.pc);P([21,34,43,34,32,48],o.pc);}
+  else if(o.p==='claw')P([26,24,40,27,30,50,25,40],o.pc);
+  else if(o.p==='medal'){C_(c,32,36,12,o.pc);C_(c,32,36,7,'#14161f');R(28,16,8,10,'#a03040');R(30,16,4,10,o.pc);}
+  else if(o.p==='star')P([32,22,36,32,46,32,38,39,41,49,32,43,23,49,26,39,18,32,28,32],o.pc);
+  else if(o.p==='stone'){P([24,24,40,24,44,36,36,48,26,46,20,34],o.pc);R(30,28,2,14,'#14161f');
+    if(o.crack){R(26,28,2,4,'#14161f');R(28,32,2,4,'#14161f');R(26,36,2,4,'#14161f');}}
+}
+};
+const GEN_ART={
+// weapons — right hand
+woodaxe:['axe',{head:'#a8845a',edge:'#d8b880',grip:'#4f3a20'}],
+silversaber:['sword',{cu:1,b:'#c9d2dd',edge:'#f0f5fa',guard:'#b08a3e',grip:'#3e3a46'}],
+claymore:['sword',{gs:1,b:'#9aa4b0',edge:'#d6dee6',guard:'#77683f',grip:'#5c4326',moss:1}],
+echosaber:['sword',{cu:1,b:'#3e8ea6',edge:'#5fd0e8',guard:'#2e3340',grip:'#23262f',echo:'#5fd0e855'}],
+rustgreatsword:['sword',{gs:1,b:'#8a5a3a',edge:'#b5713f',guard:'#4f3a20',grip:'#3a2a1e',rust:1}],
+bandedaxe:['axe',{head:'#9aa4b0',edge:'#cdd6df',grip:'#4f3a20',band:'#b08a3e'}],
+runegreatblade:['sword',{gs:1,b:'#3a4152',edge:'#5a6170',guard:'#23262f',grip:'#14161f',rune:'#5fd0e8'}],
+duskrender:['sword',{cu:1,b:'#5a4a86',edge:'#8a72c2',guard:'#3a2a4a',grip:'#231a30'}],
+eclipsereaver:['sword',{gs:1,b:'#2e2b36',edge:'#f09a3e',guard:'#3a2a1e',grip:'#14161f',eclipse:1}],
+worldbreaker:['hammer',{head:'#8f96a2',edge:'#cdd6df',grip:'#4f3a20'}],
+nightreaver:['sword',{cu:1,b:'#2e3a5e',edge:'#5a72b0',guard:'#23262f',grip:'#1a2030',stars:1}],
+skyfall:['sword',{b:'#9ec8ea',edge:'#e8f2fa',guard:'#c9d2dd',grip:'#5a7a9a',ice:1}],
+sunsever:['sword',{cu:1,b:'#e8b842',edge:'#f5dd9a',guard:'#8a6a2e',grip:'#5c4326',sun:1}],
+// shields — left hand
+heatershield:['shield',{b:'#77808f',trim:'#9aa4b0',boss:'#c9d2dd'}],
+bandedshield:['shield',{b:'#6a7280',trim:'#8f96a2',boss:'#b08a3e',band:1,bandc:'#b08a3e'}],
+moonlit:['shield',{t:'round',b:'#8a9ab8',trim:'#c9d2dd',boss:'#e8f0fa',moon:1}],
+tortoise:['shield',{t:'round',b:'#4f7a4a',trim:'#6a9a5e',boss:'#3a5a36',shell:1}],
+bulwark:['shield',{t:'tower',b:'#4a5160',trim:'#6a7280',boss:'#8f96a2'}],
+spikewall:['shield',{t:'round',b:'#6a7280',trim:'#8f96a2',boss:'#c9d2dd',spk:1}],
+stormguard:['shield',{b:'#3e5a86',trim:'#5a7ab0',boss:'#9ec8ea',bolt:1}],
+firstking:['shield',{b:'#6a7280',trim:'#b08a3e',boss:'#e8b842',crown:1}],
+dragonbone:['shield',{b:'#d8d2b8',trim:'#b0a880',boss:'#a03040',ribs:1}],
+// head
+clothhood:['helm',{t:'hood',b:'#6a5c46'}],
+watchhelm:['helm',{b:'#8f96a2',eye:1}],
+huntvisor:['helm',{b:'#7a5c3a',plume:'#5a7a4a'}],
+dreamcirclet:['helm',{t:'circlet',b:'#8a7ab0',gem:'#5fd0e8',spark:1}],
+bastionhelm:['helm',{b:'#5a6170',plume:'#8a92a6',wall:1}],
+deepcrown:['helm',{t:'crown',b:'#3e5a86',gem:'#5fd0e8'}],
+dreadhelm:['helm',{b:'#2a2d38',horn:1,skull:1}],
+sovereign:['helm',{t:'crown',b:'#e8b842',gem:'#a03040'}],
+stormcrown:['helm',{t:'crown',b:'#c9d2dd',gem:'#5fd0e8',bolt:1}],
+// body
+ragcloak:['armor',{t:'cloak',b:'#6a5540',trim:'#8a7256',tatter:1}],
+studdedvest:['armor',{b:'#7a5c3a',trim:'#b08a3e',studs:1}],
+silkrobe:['armor',{t:'robe',b:'#c9cfe0',trim:'#9aa4b8',sash:'#8a94ac'}],
+embersilk:['armor',{t:'robe',b:'#3a2a2e',trim:'#e8622e',trim2:'#e8622e',ember:1}],
+blackiron:['armor',{b:'#3a3f4a',trim:'#5a6170',studs:1,pauld:1}],
+vampdoublet:['armor',{b:'#8a2e3e',trim:'#b08a3e',studs:1,lace:1}],
+ghostweave:['armor',{t:'robe',b:'#9aa8b8',trim:'#c9d2dd',face:1}],
+lionarmor:['armor',{b:'#b8923e',trim:'#e8c86a',collar:'#d8b04a',lion:1}],
+eternalshroud:['armor',{t:'robe',b:'#463a66',trim:'#8a7ab0',trim2:'#c9d2dd',rune:1}],
+// hands
+workgloves:['gloves',{b:'#b08a5a',trim:'#77683f',mitt:1}],
+battlewraps:['gloves',{b:'#c9bfa0',trim:'#8f8a7a',wraps:1}],
+tactigloves:['gloves',{b:'#2e3340',trim:'#4a5160',plates:1}],
+hastegloves:['gloves',{b:'#9ec8ea',trim:'#5a7a9a',wing:1}],
+giantgrip:['gloves',{b:'#8f96a2',trim:'#5a6170',big:1}],
+bloodfang:['gloves',{b:'#a03040',trim:'#d8d2b8',fangs:1}],
+thunderfists:['gloves',{b:'#8f96a2',trim:'#5a6170',bolt:'#e8b842'}],
+titangants:['gloves',{b:'#6a7280',trim:'#9aa4b0',big:1,spk:1}],
+nightgrips:['gloves',{b:'#23262f',trim:'#5fd0e8',glow:1}],
+// feet
+sandals:['boots',{t:'sandal'}],
+marchboots:['boots',{b:'#7a5c3a',trim:'#4f3a20',lace:1}],
+mosstread:['boots',{b:'#5a7a4a',trim:'#3a5a36',moss:'#7ab05a'}],
+chargerboots:['boots',{b:'#8f96a2',trim:'#5a6170',cuff:'#9aa4b0'}],
+stalkers:['boots',{b:'#3a3f4a',trim:'#23262f',low:1}],
+stormstrider:['boots',{b:'#3e5a86',trim:'#2e3a5e',bolt:'#9ec8ea',cuff:'#5a7ab0',wing:1}],
+groundshaker:['boots',{b:'#5a5244',trim:'#3a352c',crack:1}],
+westwind:['boots',{b:'#7ab0a8',trim:'#4a7a72',cuff:'#c9e0da',wind:1}],
+worldwaker:['boots',{b:'#8a6a3e',trim:'#4f3a20',cuff:'#b08a3e',strap:1}],
+// rings
+brassloop:['ring',{b:'#b08a3e'}],
+slateband:['ring',{b:'#5a6170',gem:'#8a92a6',gemshape:'square'}],
+adderring:['ring',{b:'#b08a3e',gem:'#e8f0fa',gemshape:'pearl'}],
+thurering:['ring',{b:'#3a3f4a',gem:'#8a5ae8',gemshape:'runed'}],
+voidsignet:['ring',{b:'#23262f',crest:'void'}],
+martyrband:['ring',{b:'#9aa4b0',gem:'#a03040',gemshape:'cross'}],
+dragoneye:['ring',{b:'#b08a3e',gem:'#e8622e',gemshape:'slit'}],
+kingseal:['ring',{b:'#e8b842',crest:'crown'}],
+// amulets
+luckybead:['amulet',{p:'clover',pc:'#5a9a4a',chain:'#8f8a7a'}],
+toothneck:['amulet',{p:'tooth',pc:'#e8e2cc',chain:'#6a5c46'}],
+moonstone:['amulet',{p:'crescent',pc:'#9ec8ea',chain:'#9aa4b0'}],
+talonbeast:['amulet',{p:'claw',pc:'#8a6a42',chain:'#6a5540'}],
+grandmedal:['amulet',{p:'medal',pc:'#e8b842',chain:'#b08a3e'}],
+mountainheart:['amulet',{p:'heart',pc:'#8a6a5a',chain:'#6a5540'}],
+firststar:['amulet',{p:'star',pc:'#e8b842',chain:'#c9d2dd'}],
+ruinpendant:['amulet',{p:'stone',pc:'#4a4a56',chain:'#6a7280',crack:1}]
+};
 function itemIcon(id){
   if(ITEM_ICON[id])return ITEM_ICON[id];
   const cv=document.createElement('canvas');cv.width=cv.height=64;
   const c=cv.getContext('2d');
   const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
   const P=(pts,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill();};
+  const it=ITEMS[id];
   let art=ITEM_ART[id];
-  if(!art){ // fall back to the generic slot sprite, tinted with the rarity color
-    const it=ITEMS[id],t=it&&SLOT_ART[it.slot];
-    if(t){const A=rarCol(it.rarity);art=(R2,P2)=>t(R2,P2,A);}
+  if(!art&&GEN_ART[id]){const g=GEN_ART[id],k=g[0],o=g[1];art=(R2,P2,c2)=>SH[k](o,R2,P2,c2);}
+  if(!art&&it&&SLOT_ART[it.slot]){ // last resort: generic slot sprite, rarity-tinted
+    const t=SLOT_ART[it.slot];art=(R2,P2,c2)=>t(R2,P2,rarCol(it.rarity));
   }
   if(art)art(R,P,c);
   else{ // placeholder for items without a dedicated sprite

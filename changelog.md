@@ -12,7 +12,6 @@ Records of finished runs store the game version (`v` field in `localStorage.rogu
 - **Version stamp on records** — every record now stores `v: GAME_VERSION` so future versions can detect and filter/migrate incompatible record formats. Records from a different version get a small tag on the card date line (`· v0.5`, `· LEGACY` for records saved before this field existed) and a "VERSION" row in the detail view. (`8935fbe`)
 
 ### Changed
-- **Slower rarity scaling** — high-tier loot grows about half as fast with depth: rare/epic/legendary odds climb more gently and common/uncommon gear stays relevant on deeper floors. On floor 10, for example, legendary drops go from ~6.4% to ~4.6% and rare from ~23% to ~16%. Early floors (1–3) are unchanged.
 - **Death overlay click** — clicking the death screen now returns to the title screen instead of instantly restarting the run. (`a46fcd5`)
 
 ### Fixed

@@ -118,6 +118,23 @@ with sync_playwright() as pw:
     }""")
     check('same-slot buy opens swap prompt', swap['visible'])
     check('swap prompt above trader overlay (hit-testable)', swap['hits'] and swap['z'] > 10, json.dumps(swap))
+
+    # 6) swap layout: KEEP/EQUIP sit right under their own card, same width as it
+    layout = pg.evaluate("""()=>{
+        const g=document.querySelector('#lootBody2 .swp-grid');
+        if(!g) return {grid:false};
+        const cards=[...g.querySelectorAll(':scope > .lootcard')].map(c=>c.getBoundingClientRect());
+        const btns=[...g.querySelectorAll(':scope > .obtn')].map(b=>b.getBoundingClientRect());
+        // buttons must be inside the same grid, one under each card, equal width
+        return {
+            grid:true,
+            under:btns.every((b,i)=>b.width>0 && Math.abs(b.width-cards[i].width)<1.5 &&
+                b.left>=cards[i].left-1 && b.right<=cards[i].right+1 && b.top>=cards[i].bottom-1),
+            sameRow:cards[0] && cards[1] && Math.abs(cards[0].top-cards[1].top)<1.5
+        };
+    }""")
+    check('swap buttons same width as cards, right underneath',
+          bool(layout.get('grid') and layout.get('under') and layout.get('sameRow')), json.dumps(layout))
     check('no JS errors', not errs, str(errs[:3]))
     b.close()
 

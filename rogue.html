@@ -213,6 +213,11 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .lootcard .eqt-row{display:inline-block;margin:0 calc(5px*var(--us)) calc(6px*var(--us));border:1px solid #2c3448;border-radius:4px;padding:calc(3px*var(--us)) calc(8px*var(--us))}
 .lootcard .pd{font-size:calc(12.5px*var(--us));color:#9a97a8;line-height:1.6}
 .lootgold{font-size:calc(16px*var(--us));color:#e8c66a;letter-spacing:2px;margin-top:calc(16px*var(--us))}
+/* swap prompt: KEEP/EQUIP buttons sit right under their comparison card, matching its width */
+.swp-grid{display:grid;grid-template-columns:calc(250px*var(--us)) auto calc(250px*var(--us));column-gap:calc(18px*var(--us));row-gap:calc(14px*var(--us));justify-content:center}
+.swp-grid>.lootcard{margin:0}
+.swp-grid .obtn{width:100%;letter-spacing:2px;padding:calc(13px*var(--us)) calc(8px*var(--us))}
+.swp-arrow{align-self:center;color:#7d86a0;font-size:calc(20px*var(--us))}
 .btnrow{display:flex;gap:calc(18px*var(--us));justify-content:center;margin-top:calc(24px*var(--us))}
 .obtn{padding:calc(13px*var(--us)) calc(26px*var(--us));border:2px solid #5a6275;border-radius:6px;background:rgba(20,24,36,.92);color:#cdd4e2;font-family:monospace;letter-spacing:3px;font-size:calc(13px*var(--us));cursor:pointer;transition:transform .1s ease,border-color .1s ease}
 .obtn:hover{transform:translateY(-2px)}
@@ -2465,20 +2470,19 @@ function showSwap(newId){
   const col=rarCol(it.rarity);
   $('lootSub2').textContent=(SLOT_LABEL[it.slot]||it.slot).toUpperCase()+' SLOT';
   const body=$('lootBody2');body.innerHTML='';
-  const cmp=document.createElement('div');cmp.className='btnrow';
+  /* one grid: comparison cards on top row, KEEP/EQUIP directly below their own card, same width */
+  const cmp=document.createElement('div');cmp.className='swp-grid';
   cmp.innerHTML='<div class="lootcard"><div class="pn">'+cur.name+'</div>'+
     '<div class="rn" style="color:'+rarCol(cur.rarity)+'">'+cur.rarity.toUpperCase()+' \u00b7 EQUIPPED</div>'+
     '<div class="pd">'+itemStatLines(cur).join('<br>')+'</div></div>'+
-    '<div style="align-self:center;color:#7d86a0;font-size:calc(20px*var(--us))">\u2192</div>'+
+    '<div class="swp-arrow">\u2192</div>'+
     '<div class="lootcard" style="border-color:'+col+';box-shadow:0 0 18px '+col+'55">'+
     '<img class="pi" src="'+itemIcon(newId)+'">'+
     '<div class="pn">'+it.name+'</div>'+
     '<div class="rn" style="color:'+col+'">'+it.rarity.toUpperCase()+' \u00b7 FOUND</div>'+
     '<div class="pd">'+itemStatLines(it).join('<br>')+'</div></div>';
-  body.appendChild(cmp);
-  const row=document.createElement('div');row.className='btnrow';
   const keep=document.createElement('button');
-  keep.className='obtn';keep.textContent='KEEP '+cur.name.toUpperCase();
+  keep.className='obtn';keep.textContent='KEEP '+cur.name.toUpperCase();keep.style.gridColumn='1';
   keep.addEventListener('click',()=>{
     $('lootOv2').classList.add('hidden');
     toast('Kept '+cur.name,'');
@@ -2488,7 +2492,7 @@ function showSwap(newId){
     lockPointer();
   });
   const swap=document.createElement('button');
-  swap.className='obtn gold';swap.textContent='EQUIP '+it.name.toUpperCase();
+  swap.className='obtn gold';swap.textContent='EQUIP '+it.name.toUpperCase();swap.style.gridColumn='3';
   swap.addEventListener('click',()=>{
     $('lootOv2').classList.add('hidden');
     equipItem(newId);
@@ -2498,8 +2502,8 @@ function showSwap(newId){
     lastStatsKey='';updateStats();
     lockPointer();
   });
-  row.appendChild(keep);row.appendChild(swap);
-  body.appendChild(row);
+  cmp.appendChild(keep);cmp.appendChild(swap);
+  body.appendChild(cmp);
   $('lootOv2').classList.remove('hidden');
 }
 function equipItem(id){

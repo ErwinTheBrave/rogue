@@ -4012,7 +4012,7 @@ function updateEnemies(dt){
         e.state='windup';e.wt=0;e.wd=t.wd||0.38;sfx(e.type==='golem'?'growl':'windup');
       }else if(t.ranged&&dist<t.minRange&&dist>0.05){
         // ranged units back away when crowded
-        const sp=t.speed*0.75*(e.slowT>0?0.55:1)*dt;
+        const sp=t.speed*(OPTS.easy?0.9:1)*0.75*(e.slowT>0?0.55:1)*dt; /* OPTS.easy: enemies move 10% slower */
         moveEnt(e,-dx/dist*sp,-dz/dist*sp,0.3);
       }else if(dist>0.05){
         // follow BFS gradient
@@ -4031,7 +4031,7 @@ function updateEnemies(dt){
         if(bi>=0&&bd>0){tx=(bi%GW)+0.5;tz=Math.floor(bi/GW)+0.5;}
         else{tx=pcx;tz=pcz;}
         const ddx=tx-e.x,ddz=tz-e.z,dl=Math.hypot(ddx,ddz);
-        if(dl>0.05){const sp=t.speed*(e.slowT>0?0.55:1)*dt;moveEnt(e,ddx/dl*sp,ddz/dl*sp,0.3);}
+        if(dl>0.05){const sp=t.speed*(OPTS.easy?0.9:1)*(e.slowT>0?0.55:1)*dt;moveEnt(e,ddx/dl*sp,ddz/dl*sp,0.3);}
       }
     }else if(e.state==='return'){
       // close-range poke mid-retreat? turn around and defend instead of fleeing forever
@@ -4057,7 +4057,7 @@ function updateEnemies(dt){
         }
         if(tx===undefined){tx=e.hx;tz=e.hz;} // no path — beeline and slide along walls
         const ddx=tx-e.x,ddz=tz-e.z,dl=Math.hypot(ddx,ddz);
-        if(dl>0.05){const sp=t.speed*(e.slowT>0?0.55:1)*dt;moveEnt(e,ddx/dl*sp,ddz/dl*sp,0.3);}
+        if(dl>0.05){const sp=t.speed*(OPTS.easy?0.9:1)*(e.slowT>0?0.55:1)*dt;moveEnt(e,ddx/dl*sp,ddz/dl*sp,0.3);}
       }
     }else if(e.state==='windup'){
       e.wt+=dt;

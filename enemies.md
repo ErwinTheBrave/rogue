@@ -23,26 +23,27 @@ then set to 200/50 and its ambush bonus removed). Roughly **+45% HP, +36% DMG** 
 
 ## Attack speed
 
-Attack cycle = **windup (`wd`, seconds) → hit lands → cooldown** before the next windup can start.
-Windup comes from `ETYPES[key].wd` (**default 0.38 s** when a type doesn't define it);
-the post-hit cooldown is set in the enemy update: **1.15 s for melee**, **2.1 s for ranged** (wraith's bolt).
+Attack cycle = **windup (`wd`, seconds) → hit lands → cooldown (`atkCd`)** before the next windup can start.
+Windup comes from `ETYPES[key].wd` (**default 0.38 s** fallback); the post-hit cooldown comes from
+`ETYPES[key].atkCd` (**default 1.15 s** fallback) — every type now sets both explicitly.
 Melee hits only land if the player is within `range + 0.55` when the windup finishes.
 
 | enemy | windup `wd` (s) | cooldown (s) | full cycle (s) | attacks / s |
 |---|---|---|---|---|
-| Goblin | 0.38 (default) | 1.15 | 1.53 | ~0.65 |
-| Imp | 0.38 (default) | 1.15 | 1.53 | ~0.65 |
-| Brute | 0.46 | 1.15 | 1.61 | ~0.62 |
-| Wraith | 0.55 | 2.1 (ranged) | 2.65 | ~0.38 |
+| Goblin | 0.4 | 0.8 | 1.2 | ~0.83 |
+| Imp | 0.3 | 0.7 | 1.0 | 1.00 |
+| Brute | 0.45 | 1.0 | 1.45 | ~0.69 |
+| Wraith | 0.5 | 1.5 | 2.0 | 0.50 |
 | Golem | 0.60 | 1.15 | 1.75 | ~0.57 |
-| Mimic | 0.22 | 1.15 | 1.37 | ~0.73 |
+| Mimic | 0.2 | 1.0 | 1.2 | ~0.83 |
 
 Other timing values:
 - Fresh spawn / resting at home: `atkCd = 0.5 + rng()` before the first attack.
 - Mimic ambush reveal: `atkCd = 0.3` — its first bite comes almost instantly.
 - The wraith backs away (`speed × 0.75`) when the player crowds inside its `minRange` 3.2.
 
-(`wd` is a code-only field — `sync_enemies.py` does not rewrite it; edit it in `ETYPES` directly.)
+(`wd` and `atkCd` are code-only fields — `sync_enemies.py` does not rewrite them; edit them in `ETYPES` directly
+and keep this table in sync by hand.)
 
 ## Per-floor scaling (`genLevel`)
 

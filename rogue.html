@@ -156,12 +156,13 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .pc-row:first-of-type{border-top:none}
 .pc-row b{color:#e8c66a;font-weight:normal}
 .pc-tags{margin-top:calc(8px*var(--us));padding-top:calc(8px*var(--us));border-top:1px solid rgba(255,255,255,.1);font-size:calc(11px*var(--us));letter-spacing:1px;color:#7ce8ff;text-align:center}
-/* stat rows: scroll once the list grows past ~10 rows (~226px*us tall) */
-.pc-rows{max-height:calc(226px*var(--us));overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(232,198,106,.5) rgba(255,255,255,.05)}
-.pc-rows::-webkit-scrollbar{width:calc(6px*var(--us))}
-.pc-rows::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:calc(3px*var(--us))}
-.pc-rows::-webkit-scrollbar-thumb{background:rgba(232,198,106,.5);border-radius:calc(3px*var(--us))}
-.pc-rows::-webkit-scrollbar-thumb:hover{background:rgba(232,198,106,.75)}
+/* stat + power-up rows: scroll once the list grows taller than the EQUIPMENT card —
+   fitPcScroll() measures .eqcol and sets max-height inline on both wrappers */
+.pc-rows,.pw-rows{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(232,198,106,.5) rgba(255,255,255,.05)}
+.pc-rows::-webkit-scrollbar,.pw-rows::-webkit-scrollbar{width:calc(6px*var(--us))}
+.pc-rows::-webkit-scrollbar-track,.pw-rows::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:calc(3px*var(--us))}
+.pc-rows::-webkit-scrollbar-thumb,.pw-rows::-webkit-scrollbar-thumb{background:rgba(232,198,106,.5);border-radius:calc(3px*var(--us))}
+.pc-rows::-webkit-scrollbar-thumb:hover,.pw-rows::-webkit-scrollbar-thumb:hover{background:rgba(232,198,106,.75)}
 .pu-row{display:flex;gap:calc(10px*var(--us));align-items:flex-start;padding:calc(6px*var(--us)) 0;border-top:1px solid rgba(255,255,255,.06)}
 .pu-row:first-of-type{border-top:none}
 .pu-row img{width:calc(26px*var(--us));height:calc(26px*var(--us));image-rendering:pixelated;flex:none;margin-top:calc(1px*var(--us))}
@@ -2847,11 +2848,30 @@ function renderPlayerCard(){
       '</div>'+
     '</div>'+
     eqHtml+
-    '<div class="pc-col"><div class="pc-head">POWER-UPS \u00b7 '+puCount+'</div>'+puHtml+'</div>'+
+    '<div class="pc-col"><div class="pc-head">POWER-UPS \u00b7 '+puCount+'</div><div class="pw-rows">'+puHtml+'</div></div>'+
   '</div>'+skillsHtml;
   $('pcWrap').innerHTML=html;
+  fitPcScroll();
   initSkillDnD();
 }
+/* pause menu: scroll areas (stats + power-ups) scroll only once taller than the equipment card */
+function fitPcScroll(){
+  const wrap=$('pcWrap');
+  const eq=wrap.querySelector('.eqcol');
+  if(!eq)return;
+  const eqH=eq.offsetHeight;
+  if(!eqH)return; // hidden (pause closed) — keep previous values
+  for(const el of wrap.querySelectorAll('.pc-rows,.pw-rows')){
+    const col=el.closest('.pc-col');if(!col)continue;
+    const cs=getComputedStyle(col);
+    const head=col.querySelector('.pc-head');
+    let chrome=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)
+      +parseFloat(cs.borderTopWidth)+parseFloat(cs.borderBottomWidth);
+    if(head)chrome+=head.offsetHeight+parseFloat(getComputedStyle(head).marginBottom);
+    el.style.maxHeight=Math.max(80,Math.round(eqH-chrome))+'px';
+  }
+}
+addEventListener('resize',fitPcScroll);
 /* --- drag-n-drop: swap skill slots 1–5 in the pause menu (mouse + touch) --- */
 let skDnD=null;
 function initSkillDnD(){

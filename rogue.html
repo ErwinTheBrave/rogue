@@ -2477,10 +2477,17 @@ function rollTraderStock(fl){
     if(!pool.length)continue;
     const id=pool[Math.floor(rng()*pool.length)];
     used[id]=1;
-    stock.push({id,price:Math.max(1,Math.round(ITEMS[id].price*(0.9+rng()*0.2))),sold:false});
+    stock.push({id,price:Math.max(1,Math.round(ITEMS[id].price*(0.9+rng()*0.2))),sale:0,sold:false});
+  }
+  // 30% of traders run a sale: ONE item gets -20%/-25%/-30%/-35% off (5% increments)
+  if(stock.length&&rng()<0.3){
+    const SALE_DISCOUNTS=[0.20,0.25,0.30,0.35];
+    stock[Math.floor(rng()*stock.length)].sale=SALE_DISCOUNTS[Math.floor(rng()*4)];
   }
   return stock;
 }
+/* effective price: haggled price with the sale discount applied */
+function traderPrice(s){return s.sale?Math.max(1,Math.round(s.price*(1-s.sale))):s.price;}
 function openTrade(){
   if(!trader)return;
   traderNear=null;
@@ -2497,21 +2504,24 @@ function renderTrade(){
   const row=document.createElement('div');row.className='btnrow';
   row.style.alignItems='stretch';
   trader.stock.forEach((s,i)=>{
-    const it=ITEMS[s.id],col=rarCol(it.rarity);
+    const it=ITEMS[s.id],col=rarCol(it.rarity),tp=traderPrice(s);
     const card=document.createElement('div');
     card.className='lootcard';
     card.style.borderColor=col;
     card.style.boxShadow='0 0 18px '+col+'55';
     if(s.sold)card.style.opacity=0.4;
+    const saleTag=s.sale?'<div class="rn" style="color:#5be07a;font-weight:bold">SALE −'+Math.round(s.sale*100)+'%</div>':'';
     card.innerHTML='<img class="pi" src="'+itemIcon(s.id)+'">'+
       '<div class="pn">'+it.name+'</div>'+
       '<div class="rn" style="color:'+col+'">'+it.rarity.toUpperCase()+' · '+(SLOT_LABEL[it.slot]||it.slot).toUpperCase()+'</div>'+
+      saleTag+
       '<div class="pd">'+itemStatLines(it).join('<br>')+'</div>'+
-      '<div class="lootgold" style="'+(s.sold?'':(player.gold<s.price?'color:#e05555':''))+'">'+(s.sold?'SOLD OUT':'PRICE: '+s.price+' GOLD')+'</div>';
+      '<div class="lootgold" style="'+(s.sold?'':(player.gold<tp?'color:#e05555':''))+'">'+
+        (s.sold?'SOLD OUT':s.sale?'<s style="opacity:.6">'+s.price+'</s> SALE: '+tp+' GOLD':'PRICE: '+tp+' GOLD')+'</div>';
     const btn=document.createElement('button');
     btn.className='obtn gold';
-    btn.textContent=s.sold?'SOLD':(player.gold<s.price?'CAN\u2019T AFFORD':'BUY');
-    btn.disabled=s.sold||player.gold<s.price;
+    btn.textContent=s.sold?'SOLD':(player.gold<tp?'CAN\u2019T AFFORD':'BUY');
+    btn.disabled=s.sold||player.gold<tp;
     btn.addEventListener('click',()=>buyTraderItem(i));
     card.appendChild(btn);
     row.appendChild(card);
@@ -2533,12 +2543,13 @@ function closeTrade(){
 function buyTraderItem(i){
   const s=trader.stock[i];
   if(!s||s.sold)return;
-  if(player.gold<s.price){sfx('hurt');toast('Not enough gold','red');return;}
+  const tp=traderPrice(s);
+  if(player.gold<tp){sfx('hurt');toast('Not enough gold','red');return;}
   const it=ITEMS[s.id];
-  player.gold-=s.price;s.sold=true;
+  player.gold-=tp;s.sold=true;
   runStats.trades++;
   sfx('gem');
-  toast('Bought '+it.name+' for '+s.price+' gold','gold');
+  toast('Bought '+it.name+' for '+tp+' gold','gold');
   renderTrade(); // refresh stock, gold display and affordability
   lastStatsKey='';updateStats();
   if(inventory[it.slot])showSwap(s.id); // slot occupied — swap prompt opens on top of the shop

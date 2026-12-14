@@ -34,6 +34,27 @@ with sync_playwright() as pw:
     check('prices vary ±10% around the item property price',
           all(abs(p['sp'] - p['ip']) <= 0.1 * p['ip'] + 0.5 and p['sp'] > 0 for p in prices), str(prices))
 
+    # 2b) sale: 30% of traders mark ONE item down by 20/25/30/35%; effective price = round(price*(1-sale))
+    sale_stats = pg.evaluate("""()=>{
+        let n=0,withSale=0,bad=0;const discs={};
+        for(let i=0;i<4000;i++){
+            const fl=1+Math.floor(rng()*12);
+            const st=rollTraderStock(fl);n++;
+            const s=st.filter(x=>x.sale>0);
+            if(s.length>1)bad++;
+            if(s.length===1){withSale++;
+                const d=s[0].sale;discs[Math.round(d*100)]=(discs[Math.round(d*100)]||0)+1;
+                if(![0.2,0.25,0.3,0.35].includes(d))bad++;
+                const tp=traderPrice(s[0]);
+                if(tp!==Math.max(1,Math.round(s[0].price*(1-d))))bad++;
+            }
+            if(st.some(x=>!x.sale&&traderPrice(x)!==x.price))bad++; // non-sale items keep the haggled price
+        }
+        return {n,withSale,bad,discs};}""")
+    check('sale rate ≈30%, one item, −20…−35% in 5% steps, price math exact',
+          sale_stats['bad'] == 0 and abs(sale_stats['withSale']/sale_stats['n'] - 0.30) < 0.04,
+          json.dumps(sale_stats))
+
     # 3) invulnerability (structural): damage code never touches the trader
     html_src = (pathlib.Path(__file__).parent.parent / 'rogue.html').read_text(encoding='utf-8')
     check('trader not in enemies array', pg.evaluate("!enemies.includes(trader) && enemies.every(e=>!(e.x===trader.x&&e.z===trader.z))"))

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """sync_enemies.py - enemies.md is the SOURCE OF TRUTH for enemy stats.
 
-Parses the base-stats table and the XP-reward table in enemies.md and
-patches rogue.html in place:
+Parses the base-stats table in enemies.md and patches rogue.html in place:
   * ETYPES[key]: name, hp, dmg, armor, evasion, speed, range (+ wraith's minRange),
-    w, h, kb, minFloor
+    w, h, kb, minFloor, wd (windup), atkCd (cooldown)
   * enemyXp(): the per-type formula from the base table's 'XP formula' column
     (the static xp: field inside ETYPES is a code-only fallback, left untouched)
-Code-only fields (tex, col, tip, ranged, projSpeed, hover, alpha, wd)
+  * the derived 'Attack speed' table (full cycle = wd+atkCd, attacks/s = 1/cycle)
+Code-only fields (tex, col, tip, ranged, projSpeed, hover, alpha)
 are left untouched. After editing enemies.md run:  python sync_enemies.py
 """
-import re, sys, pathlib
+import re, sys, math, pathlib
 
 DOC = pathlib.Path("enemies.md")
 GAME = pathlib.Path("rogue.html")
@@ -37,6 +37,7 @@ def parse_base(lines):
         st = {"name": disp, "hp": int(num(d["HP"])), "dmg": int(num(d["DMG"])),
               "armor": int(num(d["armor"])), "eva": num(d["evasion"]),
               "speed": num(d["speed"]), "minFloor": int(num(d["minFloor"])),
+              "wd": num(d["windup (s)"]), "atkCd": num(d["cooldown (s)"]),
               "kb": num(d["kb resist"]),
               "xpExpr": parse_formula(d["XP formula"].strip().strip("`").strip())}
         rng = d["attack range"]
@@ -72,10 +73,45 @@ FIELD_RE = {  # field -> regex applied inside the one ETYPES line for the key
     "range":    re.compile(r"(?<![A-Za-z])(range:\s*)" + NUM),
     "minRange": re.compile(r"(minRange:\s*)" + NUM),
     "minFloor": re.compile(r"(minFloor:\s*)" + NUM),
+    "wd":      re.compile(r"(?<![A-Za-z])(wd:\s*)" + NUM),
+    "atkCd":   re.compile(r"(?<![A-Za-z])(atkCd:\s*)" + NUM),
     "w":        re.compile(r"(?<![A-Za-z])(w:\s*)" + NUM),
     "h":        re.compile(r"(?<![A-Za-z])(h:\s*)" + NUM),
     "kb":       re.compile(r"(kb:\s*)" + NUM),
 }
+
+def fmt2(v):
+    """cycle display: two decimals, trailing zeros stripped, at least one decimal"""
+    s = f"{v:.2f}".rstrip("0")
+    return s + "0" if s.endswith(".") else s
+
+def regen_attack_table(src, stats):
+    """rewrite the derived attack-speed table rows: cycle = wd+atkCd, attacks/s = 1/cycle"""
+    disp = {st["name"]: st for st in stats.values()}
+    lines, out, i = src.splitlines(), [], 0
+    while i < len(lines):
+        ln = lines[i]
+        if ln.startswith("| enemy | full cycle"):
+            out.append(ln)        # header
+            out.append(lines[i+1])  # separator — both kept as-is
+            i += 2
+            while i < len(lines) and lines[i].startswith("|"):
+                name = lines[i].strip().strip("|").split("|")[0].strip()
+                st = disp.get(name)
+                if st:
+                    cyc = st["wd"] + st["atkCd"]
+                    atks = 1 / cyc
+                    r = math.floor(atks * 100 + 0.5) / 100
+                    exact = abs(r * cyc - 1) < 1e-9
+                    out.append(f"| {name} | {fmt2(cyc)} | {'~' if not exact else ''}{r:.2f} |")
+                else:
+                    out.append(ln)
+                i += 1
+            continue
+        out.append(ln)
+        i += 1
+    text = "\n".join(out)
+    return text + "\n" if src.endswith("\n") else text
 
 def main():
     lines = DOC.read_text(encoding="utf-8").splitlines()
@@ -120,6 +156,14 @@ def main():
         if cnt != 1: print("enemyXp case not found for", k); sys.exit(1)
 
     GAME.write_text(src, encoding="utf-8")
+
+    # derived 'Attack speed' table in the doc — regenerated from wd/atkCd, never hand-edited
+    doc_text = "\n".join(lines)
+    new_doc = regen_attack_table(doc_text, stats)
+    if new_doc != doc_text:
+        DOC.write_text(new_doc, encoding="utf-8")
+        print("regenerated the derived attack-speed table in enemies.md")
+
     print(f"patched {n} ETYPES fields for {len(stats)} enemies + {len(stats)} XP formulas")
 
 if __name__ == "__main__":

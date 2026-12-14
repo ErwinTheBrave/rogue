@@ -90,6 +90,8 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .pbtn:hover{border-color:#e8c66a;color:#e8c66a;box-shadow:0 0 14px rgba(232,198,106,.25)}
 .pbtn.on{border-color:#e8c66a;color:#e8c66a}
 #swPanel,#settingsPanel{display:flex;justify-content:center;width:100%}
+#titleOpts{display:flex;gap:calc(8px*var(--us));justify-content:center;margin-bottom:calc(20px*var(--us))}
+#titleOpts+#settingsPanel{margin-top:calc(-8px*var(--us));margin-bottom:calc(20px*var(--us))}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:calc(16px*var(--us));padding:calc(8px*var(--us)) 0;font-size:calc(12.5px*var(--us));letter-spacing:2px;color:#aeb6c8}
 .set-ctl{display:flex;align-items:center;gap:calc(12px*var(--us))}
 .set-ctl input[type=range]{width:calc(200px*var(--us));accent-color:#e8c66a;cursor:pointer}
@@ -238,6 +240,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
     <span>E</span><span>open chests &amp; secret doors</span>
     <span>RIFT</span><span>step into the cyan light to descend</span>
   </div>
+  <div id="titleOpts"><div class="pbtn ptab" id="titleSettingsBtn">SETTINGS</div></div>
   <div class="blink">CLICK TO DESCEND</div>
 </div>
 <div id="pauseOv" class="overlay hidden">
@@ -2428,9 +2431,27 @@ function applyOpts(){
   fitMap();
 }
 /* pause-menu tabs: CHARACTER / BESTIARY / RUN STATS */
+/* the settings panel is shared: pause-menu SETTINGS tab <-> title screen SETTINGS button */
+const setPanel=$('settingsPanel');
+const setHome={parent:setPanel.parentNode,next:setPanel.nextSibling};
+function placeSettings(where){
+  if(where==='pause'&&setPanel.parentNode!==setHome.parent)setHome.parent.insertBefore(setPanel,setHome.next);
+  else if(where==='title'){
+    const t=$('title');
+    if(setPanel.parentNode!==t)t.insertBefore(setPanel,t.querySelector('.blink'));
+  }
+}
+$('titleSettingsBtn').addEventListener('click',e=>{
+  e.stopPropagation(); // opening settings must not start the run
+  const show=setPanel.classList.contains('hidden');
+  if(show)placeSettings('title');
+  setPanel.classList.toggle('hidden',!show);
+  $('titleSettingsBtn').classList.toggle('on',show);
+});
 function setPauseTab(tab){
   $('pcWrap').classList.toggle('hidden',tab!=='char');
   $('swPanel').classList.toggle('hidden',tab!=='bestiary'&&tab!=='run');
+  if(tab==='settings')placeSettings('pause');
   $('settingsPanel').classList.toggle('hidden',tab!=='settings');
   document.querySelectorAll('#pauseOpts .ptab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
 }

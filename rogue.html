@@ -2729,7 +2729,7 @@ function renderPlayerCard(){
     ['SKILL CD','<b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>'] /* skill cd reduction: effective cd = base × this */
   ];
   if(player.evasion>0)rows.push(['EVASION','<b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>']); /* hidden at the 0 baseline */
-  if(player.armorPiercing>0)rows.push(['ARMOR PIERCING','<b style="color:#ffb066">'+Math.round(player.armorPiercing*100)+'%</b>']); /* hidden at the 0 baseline */
+  if(player.armorPiercing>0)rows.push(['ARMOR PIERCING','<b style="color:#ffb066">'+player.armorPiercing+' pts (enemy armor −'+player.armorPiercing+')</b>']); /* hidden at the 0 baseline */
   if(player.lifesteal>0)rows.push(['LIFESTEAL','<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.hpRegen>0)rows.push(['HP REGEN','<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push(['MANA REGEN','<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
@@ -3246,8 +3246,8 @@ function damageEnemy(e,dmg,crit,nx,nz){
     return;
   }
   /* enemy armor: same curve as the player's — each point shaves 5% of incoming damage;
-     armor piercing strips that fraction of the enemy's armor first (capped at 1.0 -> armor fully ignored, negatives clamp to 0) */
-  const eAr=(t.armor||0)*(1-Math.min(1,Math.max(0,player.armorPiercing)));
+     flat armor piercing (int) is deducted from the enemy's armor first, floor 0 */
+  const eAr=Math.max(0,(t.armor||0)-Math.max(0,player.armorPiercing));
   if(eAr>0)dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,eAr)));
   e.hp-=dmg;e.flash=1;
   const kb=(t.kb||1)*(crit?7:4.5)*player.kbMul;
@@ -4196,7 +4196,7 @@ function updateStats(){
     IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'+ /* HUD line only when the stat is modified */
     (player.skillCdMul!==1?'<br>'+IC.dash+'SKILL CD <b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>':'')+
     (player.evasion>0?'<br>'+IC.spd+'EVASION <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+
-    (player.armorPiercing>0?'<br>'+IC.dmg+'ARMOR PIERCING <b style="color:#ffb066">'+Math.round(player.armorPiercing*100)+'%</b>':''); /* HUD line only while the stat is non-zero */
+    (player.armorPiercing>0?'<br>'+IC.dmg+'ARMOR PIERCING <b style="color:#ffb066">'+player.armorPiercing+'</b>':''); /* HUD line only while the stat is non-zero */
   const tags=[];
   if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');
   if(player.armor>0)tags.push('ARM '+player.armor);

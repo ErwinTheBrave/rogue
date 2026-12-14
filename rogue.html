@@ -1412,6 +1412,14 @@ const ITEMS={
   silversaber:{name:'Silver Saber',slot:'rhand',dmg:[26,42],atkSpd:1.45,rarity:'magic'},
   claymore:{name:'Moss-eaten Claymore',slot:'rhand',dmg:[32,57],atkSpd:1.1,rarity:'magic'},
   echosaber:{name:'Saber of Echoes',slot:'rhand',dmg:[32,46],atkSpd:1.7,crit:0.04,rarity:'rare'},
+  /* --- two-handed weapons: rhand items flagged twoh — equipping one stows the shield,
+         equipping a shield stows the weapon (you fall back to bare fists). Stats live in items.md. --- */
+  rustgreatsword:{name:'Rusty Greatsword',slot:'rhand',dmg:[34,62],atkSpd:0.85,rarity:'common',twoh:true},
+  bandedaxe:{name:'Banded Greataxe',slot:'rhand',dmg:[40,74],atkSpd:0.85,rarity:'uncommon',twoh:true},
+  runegreatblade:{name:'Runed Greatblade',slot:'rhand',dmg:[48,82],atkSpd:0.8,rarity:'magic',twoh:true},
+  duskrender:{name:'Duskrender',slot:'rhand',dmg:[64,106],atkSpd:0.8,rarity:'rare',twoh:true},
+  eclipsereaver:{name:'Eclipse Reaver',slot:'rhand',dmg:[70,114],atkSpd:0.78,rarity:'epic',twoh:true},
+  worldbreaker:{name:'Worldbreaker',slot:'rhand',dmg:[84,132],atkSpd:0.8,rarity:'legendary',twoh:true},
   nightreaver:{name:'Nightreaver',slot:'rhand',dmg:[36,54],atkSpd:1.45,ls:0.05,rarity:'epic'},
   skyfall:{name:'Skyfall',slot:'rhand',dmg:[38,58],atkSpd:1.35,crit:0.08,rarity:'epic'},
   sunsever:{name:'Sunsever',slot:'rhand',dmg:[46,70],atkSpd:1.5,crit:0.10,rarity:'legendary'},
@@ -1500,6 +1508,7 @@ const ITEMS={
   const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg'];
   const DOC_BONUS={
   adderring:{aspd:0.1,crit:0.07},
+  bandedaxe:{critDmg:0.05,kb:1.25},
   bandedshield:{armor:7,aspd:-0.05},
   bastionhelm:{armor:8,hp:50,vis:-1},
   battlewraps:{armor:2,dmgPct:0.05},
@@ -1521,8 +1530,10 @@ const ITEMS={
   dragoneye:{crit:0.15,critDmg:0.5,dr:5,ls:0.1},
   dreadhelm:{armor:10,hp:80,vis:1.5},
   dreamcirclet:{mmax:25,mregen:0.2},
+  duskrender:{crit:0.1,critDmg:0.15,ls:0.05},
   eagleye:{crit:0.03,critDmg:0.05},
   echosaber:{crit:0.1,critDmg:0.15,dmgPct:0.05},
+  eclipsereaver:{aspd:0.08,dmgPct:0.12,kb:1.35},
   embersilk:{hp:40,hregen:0.5},
   emberwall:{armor:12,dr:12,spd:-0.15},
   eternalshroud:{armor:15,dr:10,hregen:2,spd:-0.1},
@@ -1558,6 +1569,8 @@ const ITEMS={
   ragcloak:{hp:30},
   riftcharm:{dashCd:0.85,mmax:15},
   ruinpendant:{hregen:1.5,mmax:50,mregen:0.7,skillCd:0.75},
+  runegreatblade:{crit:0.07,dmgPct:0.1},
+  rustgreatsword:{dmgPct:0.05},
   sandals:{dashCd:0.9},
   shadowfist:{dmgPct:0.07,hp:25},
   silkrobe:{armor:5,hp:25},
@@ -1590,26 +1603,34 @@ const ITEMS={
   westwind:{armor:10,dashCd:0.5,eva:0.3,spd:0.25},
   woodaxe:{critDmg:0.05},
   workgloves:{hp:10},
+  worldbreaker:{crit:0.15,critDmg:0.25,dmgPct:0.15,ls:0.08},
   worldwaker:{armor:12,dashCd:0.7,dr:7,hp:50},
   wornboots:{dr:2},
   wyrmscale:{dr:10,spd:-0.14,thorns:0.35}
 };
   const DOC_WEAPON={
+  bandedaxe:[40,74,0.85],
   claymore:[32,57,1.1],
   cleaver:[22,48,1.1],
   dawnbreaker:[48,76,1.4],
+  duskrender:[64,106,0.8],
   echosaber:[32,46,1.7],
+  eclipsereaver:[70,114,0.78],
   gloomfang:[32,50,1.6],
   ironblade:[26,34,1.5],
   nightreaver:[36,54,1.45],
   oldsword:[22,30,1.5],
+  runegreatblade:[48,82,0.8],
+  rustgreatsword:[34,62,0.85],
   silversaber:[26,40,1.5],
   skyfall:[38,58,1.35],
   sunsever:[46,70,1.5],
-  woodaxe:[26,49,1.2]
+  woodaxe:[26,49,1.2],
+  worldbreaker:[84,132,0.8]
 };
   const DOC_PRICE={
   adderring:280,
+  bandedaxe:210,
   bandedshield:210,
   bastionhelm:360,
   battlewraps:210,
@@ -1632,8 +1653,10 @@ const ITEMS={
   dragoneye:600,
   dreadhelm:450,
   dreamcirclet:280,
+  duskrender:360,
   eagleye:210,
   echosaber:360,
+  eclipsereaver:450,
   embersilk:280,
   emberwall:450,
   eternalshroud:600,
@@ -1670,6 +1693,8 @@ const ITEMS={
   ragcloak:150,
   riftcharm:280,
   ruinpendant:600,
+  runegreatblade:280,
+  rustgreatsword:150,
   sandals:150,
   shadowfist:280,
   silkrobe:280,
@@ -1702,6 +1727,7 @@ const ITEMS={
   westwind:600,
   woodaxe:210,
   workgloves:150,
+  worldbreaker:600,
   worldwaker:600,
   wornboots:150,
   wyrmscale:450
@@ -2058,6 +2084,7 @@ function itemStatLines(it){
   if(it.dmg)L.push('DMG '+it.dmg[0]+'\u2013'+it.dmg[1]);
   if(it.atkSpd)L.push('ATK SPD '+it.atkSpd.toFixed(2));
   if(it.dmg&&it.atkSpd)L.push('DPS \u2248'+((it.dmg[0]+it.dmg[1])/2*it.atkSpd).toFixed(1)); /* avg dmg per swing \u00d7 swings/sec */
+  if(it.twoh)L.push('TWO-HANDED \u2014 uses both hands (no shield)');
   if(it.hp)L.push('+'+it.hp+' max HP');
   if(it.armor)L.push(it.armor+' armor (\u00d70.95/pt dmg taken)');
   if(it.dr)L.push('Block '+it.dr);
@@ -2462,6 +2489,12 @@ function showSwap(newId){
 function equipItem(id){
   const it=ITEMS[id];if(!it)return; // defensive: unknown ids are ignored
   inventory[it.slot]=id;
+  /* two-handed rule: a two-h weapon claims both hands (shield stowed); putting a
+     shield back stows the two-h weapon and you fall back to bare fists (22–30 @ 1.5) */
+  let stowed=null;
+  if(it.twoh&&inventory.lhand){stowed=ITEMS[inventory.lhand];inventory.lhand=null;}
+  else if(it.slot==='lhand'){const w=ITEMS[inventory.rhand];if(w&&w.twoh){stowed=w;inventory.rhand=null;}}
+  if(stowed)toast('TWO-HANDED — '+stowed.name+' stowed','gold');
   recalcEquipment();
   renderPlayerCard();
   updateHUD();

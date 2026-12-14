@@ -1,4 +1,4 @@
-# Item List — 96 items
+# Item List — 102 items
 
 **Source of truth for item stats.** Every slot × rarity combination has at least 2 items.
 After editing this file run `python sync_items.py` — it rewrites the bonus tables in `rogue.html` from here (the code never writes back to this document).
@@ -64,6 +64,19 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Stormguard** | `stormguard` | epic | 10 armor, 8 block, 24% thorns | 450 g |
 | **Aegis of the First King** | `firstking` | legendary | 5 armor, 30 block, -15% atk speed, -10% move speed | 600 g |
 | **Dragonbone Targe** | `dragonbone` | legendary | 15 armor, 15 block, -15% move speed, 40% thorns | 600 g |
+
+## Two-Handed Weapon (`rhand`, `twoh`) — 6 items
+
+Two-handed weapons are rhand items flagged `twoh` in `rogue.html`. Equipping one **stows your shield**; equipping a shield **stows the two-handed weapon** (you fall back to bare fists, 22–30 @ 1.5). They hit far harder but swing slower. One per rarity. The flag lives in the code's `ITEMS` literal — `sync_items.py` only syncs stats from this table.
+
+| Item | ID | Rarity | Stats | Price |
+|---|---|---|---|---|
+| **Rusty Greatsword** | `rustgreatsword` | common | 34–62 dmg @ 0.85 spd, DPS ≈40.8, 5% dmg | 150 g |
+| **Banded Greataxe** | `bandedaxe` | uncommon | 40–74 dmg @ 0.85 spd, DPS ≈48.5, 5% crit dmg, ×1.25 knockback | 210 g |
+| **Runed Greatblade** | `runegreatblade` | magic | 48–82 dmg @ 0.8 spd, DPS ≈52.0, 7% crit, 10% dmg | 280 g |
+| **Duskrender** | `duskrender` | rare | 64–106 dmg @ 0.8 spd, DPS ≈68.0, 10% crit, 15% crit dmg, 5% lifesteal | 360 g |
+| **Eclipse Reaver** | `eclipsereaver` | epic | 70–114 dmg @ 0.78 spd, DPS ≈71.8, 12% dmg, ×1.35 knockback, 8% attack speed | 450 g |
+| **Worldbreaker** | `worldbreaker` | legendary | 84–132 dmg @ 0.8 spd, DPS ≈86.4, 15% crit, 15% dmg, 25% crit dmg, 8% lifesteal | 600 g |
 
 ## Helmet (`helmet`) — 12 items
 
@@ -174,6 +187,7 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | Slot | common | uncommon | magic | rare | epic | 210 g |
 |---|---|---|---|---|---|---|
 | Weapon (right hand) | 2 | 2 | 2 | 2 | 2 | 2 |
+| Two-handed weapon | 1 | 1 | 1 | 1 | 1 | 1 |
 | Shield (left hand) | 2 | 2 | 2 | 2 | 2 | 2 |
 | Helmet | 2 | 2 | 2 | 2 | 2 | 2 |
 | Armor | 2 | 2 | 2 | 2 | 2 | 2 |

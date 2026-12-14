@@ -5,7 +5,7 @@ After editing this file run `python sync_items.py` — it rewrites the bonus tab
 
 **Rarities (rarest → most common):** legendary · epic · rare · magic · uncommon · common
 
-**Price:** every item has a fixed gold price in its `Price` column — an item property, not derived from rarity or floor. Traders sell at exactly that price.
+**Price:** every item has a fixed gold price in its `Price` column — an item property, not derived at runtime. Prices are currently uniform per rarity: common 150 · uncommon 210 · magic 280 · rare 360 · epic 450 · legendary 600 — and any row can be hand-tuned away from its rarity default. Traders sell at exactly that price.
 
 **Slot abbreviations:** rhand = weapon · lhand = shield · vis = vision distance (cells)
 
@@ -35,143 +35,143 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 
 | Item | ID | Rarity | Stats | Price |
 |---|---|---|---|---|
-| **Old Sword** | `oldsword` | common | 22–30 dmg @ 1.5 spd, DPS ≈39.0 | 50 g |
-| **Worn Cleaver** | `cleaver` | common | 22–48 dmg @ 1.1 spd, DPS ≈38.5 | 50 g |
-| **Iron Blade** | `ironblade` | uncommon | 26–34 dmg @ 1.5 spd, DPS ≈45.0, 5% dmg | 80 g |
-| **Woodcutter's Axe** | `woodaxe` | uncommon | 26–49 dmg @ 1.2 spd, DPS ≈45.0, 5% crit dmg | 80 g |
-| **Moss-eaten Claymore** | `claymore` | magic | 32–57 dmg @ 1.1 spd, DPS ≈49.0, x1.2 knockback, 10% crit dmg | 120 g |
-| **Silver Saber** | `silversaber` | magic | 26–40 dmg @ 1.5 spd, DPS ≈49.3, 7% crit, 7% attack speed | 120 g |
-| **Gloomfang** | `gloomfang` | rare | 32–50 dmg @ 1.6 spd, DPS ≈65.6, 7% crit dmg, 10% attack speed, 5% lifesteal | 180 g |
-| **Saber of Echoes** | `echosaber` | rare | 32–46 dmg @ 1.7 spd, DPS ≈66.3, 10% crit, +15% crit damage, 5% dmg | 180 g |
-| **Skyfall** | `skyfall` | epic | 38–58 dmg @ 1.35 spd, DPS ≈64.8, 10% damage, ×1.35 knockback, +30% crit damage | 260 g |
-| **Nightreaver** | `nightreaver` | epic | 36–54 dmg @ 1.45 spd, DPS ≈65.2, 5% crit, 10% attack speed, +25% crit damage | 260 g |
-| **Dawnbreaker** | `dawnbreaker` | legendary | 48–76 dmg @ 1.4 spd, DPS ≈86.8, 10% lifesteal, 20% attack speed, 10% damage, 10% crit | 380 g |
-| **Sunsever** | `sunsever` | legendary | 46–70 dmg @ 1.5 spd, DPS ≈87.0, 10% crit, 15% attack speed, 40% crit dmg, ×1.5 knockback | 380 g |
+| **Old Sword** | `oldsword` | common | 22–30 dmg @ 1.5 spd, DPS ≈39.0 | 150 g |
+| **Worn Cleaver** | `cleaver` | common | 22–48 dmg @ 1.1 spd, DPS ≈38.5 | 150 g |
+| **Iron Blade** | `ironblade` | uncommon | 26–34 dmg @ 1.5 spd, DPS ≈45.0, 5% dmg | 210 g |
+| **Woodcutter's Axe** | `woodaxe` | uncommon | 26–49 dmg @ 1.2 spd, DPS ≈45.0, 5% crit dmg | 210 g |
+| **Moss-eaten Claymore** | `claymore` | magic | 32–57 dmg @ 1.1 spd, DPS ≈49.0, x1.2 knockback, 10% crit dmg | 280 g |
+| **Silver Saber** | `silversaber` | magic | 26–40 dmg @ 1.5 spd, DPS ≈49.3, 7% crit, 7% attack speed | 280 g |
+| **Gloomfang** | `gloomfang` | rare | 32–50 dmg @ 1.6 spd, DPS ≈65.6, 7% crit dmg, 10% attack speed, 5% lifesteal | 360 g |
+| **Saber of Echoes** | `echosaber` | rare | 32–46 dmg @ 1.7 spd, DPS ≈66.3, 10% crit, +15% crit damage, 5% dmg | 360 g |
+| **Skyfall** | `skyfall` | epic | 38–58 dmg @ 1.35 spd, DPS ≈64.8, 10% damage, ×1.35 knockback, +30% crit damage | 450 g |
+| **Nightreaver** | `nightreaver` | epic | 36–54 dmg @ 1.45 spd, DPS ≈65.2, 5% crit, 10% attack speed, +25% crit damage | 450 g |
+| **Dawnbreaker** | `dawnbreaker` | legendary | 48–76 dmg @ 1.4 spd, DPS ≈86.8, 10% lifesteal, 20% attack speed, 10% damage, 10% crit | 600 g |
+| **Sunsever** | `sunsever` | legendary | 46–70 dmg @ 1.5 spd, DPS ≈87.0, 10% crit, 15% attack speed, 40% crit dmg, ×1.5 knockback | 600 g |
 
 ## Shield (left hand) (`lhand`) — 12 items
 
 | Item | ID | Rarity | Stats | Price |
 |---|---|---|---|---|
-| **Buckler** | `buckler` | common | 2 armor | 50 g |
-| **Heater Shield** | `heatershield` | common | 2 block | 50 g |
-| **Spiked Shield** | `spikes` | uncommon | 3 armor, 10% thorns | 80 g |
-| **Banded Shield** | `bandedshield` | uncommon | 7 armor, -5% attack speed | 80 g |
-| **Moonlit Aegis** | `moonlit` | magic | 7 block, -10% attack speed | 120 g |
-| **Tortoise Shield** | `tortoise` | magic | 8 armor, 4 block, -10% move speed | 120 g |
-| **Bulwark of Iron** | `bulwark` | rare | 8 armor, 8 block, -12% attack speed | 180 g |
-| **Spikewall** | `spikewall` | rare | 7 armor, 5 block, 20% thorns | 180 g |
-| **Emberwall** | `emberwall` | epic | 12 armor, 12 block, -15% move speed | 260 g |
-| **Stormguard** | `stormguard` | epic | 10 armor, 8 block, 24% thorns | 260 g |
-| **Aegis of the First King** | `firstking` | legendary | 5 armor, 30 block, -15% atk speed, -10% move speed  | 380 g |
-| **Dragonbone Targe** | `dragonbone` | legendary | 15 armor, 15 block, -15% move speed, 40% thorns | 380 g |
+| **Buckler** | `buckler` | common | 2 armor | 150 g |
+| **Heater Shield** | `heatershield` | common | 2 block | 150 g |
+| **Spiked Shield** | `spikes` | uncommon | 3 armor, 10% thorns | 210 g |
+| **Banded Shield** | `bandedshield` | uncommon | 7 armor, -5% attack speed | 210 g |
+| **Moonlit Aegis** | `moonlit` | magic | 7 block, -10% attack speed | 280 g |
+| **Tortoise Shield** | `tortoise` | magic | 8 armor, 4 block, -10% move speed | 280 g |
+| **Bulwark of Iron** | `bulwark` | rare | 8 armor, 8 block, -12% attack speed | 360 g |
+| **Spikewall** | `spikewall` | rare | 7 armor, 5 block, 20% thorns | 360 g |
+| **Emberwall** | `emberwall` | epic | 12 armor, 12 block, -15% move speed | 450 g |
+| **Stormguard** | `stormguard` | epic | 10 armor, 8 block, 24% thorns | 450 g |
+| **Aegis of the First King** | `firstking` | legendary | 5 armor, 30 block, -15% atk speed, -10% move speed | 600 g |
+| **Dragonbone Targe** | `dragonbone` | legendary | 15 armor, 15 block, -15% move speed, 40% thorns | 600 g |
 
 ## Helmet (`helmet`) — 12 items
 
 | Item | ID | Rarity | Stats | Price |
 |---|---|---|---|---|
-| **Cloth Hood** | `clothhood` | common | +20 max HP | 50 g |
-| **Leather Cap** | `leathcap` | common | 1 armor | 50 g |
-| **Iron Helm** | `ironhelm` | uncommon | 3 armor, +20 max hp | 80 g |
-| **Watchman's Helm** | `watchhelm` | uncommon | 1 vision, +15 max mana | 80 g |
-| **Dreamer's Circlet** | `dreamcirclet` | magic | +25 max mana, +0.2 mana/s regen | 120 g |
-| **Helm of the Hunt** | `huntvisor` | magic | 1.5 vision, +50 max hp | 120 g |
-| **Bastion Helm** | `bastionhelm` | rare | +50 max HP, 8 armor, -1 vision | 180 g |
-| **Crown of Thorns** | `thorncrown` | rare | +25 max hp, +0.4 mana/s regen, +40 max mana | 180 g |
-| **Crown of the Depths** | `deepcrown` | epic | +40 max HP, +0.6 mana/s regen, +60 max mana | 260 g |
-| **Dreadnought Casque** | `dreadhelm` | epic | +80 max HP, 10 armor, 1.5 vision | 260 g |
-| **Crown of the Endless Storm** | `stormcrown` | legendary | +100 max HP, 14 armor, 30 max mana, +0.3 mana/s regen | 380 g |
-| **Sovereign's Diadem** | `sovereign` | legendary | +50 max HP, +1 mana/s regen, 3 vision, +75 max mana | 380 g |
+| **Cloth Hood** | `clothhood` | common | +20 max HP | 150 g |
+| **Leather Cap** | `leathcap` | common | 1 armor | 150 g |
+| **Iron Helm** | `ironhelm` | uncommon | 3 armor, +20 max hp | 210 g |
+| **Watchman's Helm** | `watchhelm` | uncommon | 1 vision, +15 max mana | 210 g |
+| **Dreamer's Circlet** | `dreamcirclet` | magic | +25 max mana, +0.2 mana/s regen | 280 g |
+| **Helm of the Hunt** | `huntvisor` | magic | 1.5 vision, +50 max hp | 280 g |
+| **Bastion Helm** | `bastionhelm` | rare | +50 max HP, 8 armor, -1 vision | 360 g |
+| **Crown of Thorns** | `thorncrown` | rare | +25 max hp, +0.4 mana/s regen, +40 max mana | 360 g |
+| **Crown of the Depths** | `deepcrown` | epic | +40 max HP, +0.6 mana/s regen, +60 max mana | 450 g |
+| **Dreadnought Casque** | `dreadhelm` | epic | +80 max HP, 10 armor, 1.5 vision | 450 g |
+| **Crown of the Endless Storm** | `stormcrown` | legendary | +100 max HP, 14 armor, 30 max mana, +0.3 mana/s regen | 600 g |
+| **Sovereign's Diadem** | `sovereign` | legendary | +50 max HP, +1 mana/s regen, 3 vision, +75 max mana | 600 g |
 
 ## Armor (`armor`) — 12 items
 
 | Item | ID | Rarity | Stats | Price |
 |---|---|---|---|---|
-| **Traveler's Cloak** | `ragcloak` | common | +30 max HP | 50 g |
-| **Padded Jerkin** | `jerkin` | common | 3 armor | 50 g |
-| **Chainshirt** | `chain` | uncommon | 5 block, -5% move speed | 80 g |
-| **Studded Vest** | `studdedvest` | uncommon | 3 armor, +20 max hp | 80 g |
-| **Silkweave Robe** | `silkrobe` | magic | +25 max HP, 5 armor | 120 g |
-| **Embersilk Vest** | `embersilk` | magic | +40 max HP, +0.5 hp/s regen | 120 g |
-| **Blackiron Hauberk** | `blackiron` | rare | -10% move speed, 15 armor, 25% thorns | 180 g |
-| **Vampire's Doublet** | `vampdoublet` | rare | 9 armor, 6 block, +1 hp/s regen | 180 g |
-| **Wyrmscale Mail** | `wyrmscale` | epic | 10 block, -14% move speed, 35% thorns | 260 g |
-| **Ghostweave Mantle** | `ghostweave` | epic | 10 armor, 5 block, +1.2 HP/s regen | 260 g |
-| **Shroud of the Eternal** | `eternalshroud` | legendary | 10 block, 15 armor, +2 hp/s regen, -10% move speed | 380 g |
-| **Armor of the Lion King** | `lionarmor` | legendary | 15 armor, +100 max hp, 45% thorns, +1 HP/s regen | 380 g |
+| **Traveler's Cloak** | `ragcloak` | common | +30 max HP | 150 g |
+| **Padded Jerkin** | `jerkin` | common | 3 armor | 150 g |
+| **Chainshirt** | `chain` | uncommon | 5 block, -5% move speed | 210 g |
+| **Studded Vest** | `studdedvest` | uncommon | 3 armor, +20 max hp | 210 g |
+| **Silkweave Robe** | `silkrobe` | magic | +25 max HP, 5 armor | 280 g |
+| **Embersilk Vest** | `embersilk` | magic | +40 max HP, +0.5 hp/s regen | 280 g |
+| **Blackiron Hauberk** | `blackiron` | rare | -10% move speed, 15 armor, 25% thorns | 360 g |
+| **Vampire's Doublet** | `vampdoublet` | rare | 9 armor, 6 block, +1 hp/s regen | 360 g |
+| **Wyrmscale Mail** | `wyrmscale` | epic | 10 block, -14% move speed, 35% thorns | 450 g |
+| **Ghostweave Mantle** | `ghostweave` | epic | 10 armor, 5 block, +1.2 HP/s regen | 450 g |
+| **Shroud of the Eternal** | `eternalshroud` | legendary | 10 block, 15 armor, +2 hp/s regen, -10% move speed | 600 g |
+| **Armor of the Lion King** | `lionarmor` | legendary | 15 armor, +100 max hp, 45% thorns, +1 HP/s regen | 600 g |
 
 ## Gloves (`gloves`) — 12 items
 
 | Item | ID | Rarity | Stats | Price |
 |---|---|---|---|---|
-| **Leather Gloves** | `glovelets` | common | 1 armor | 50 g |
-| **Workman's Gloves** | `workgloves` | common | +10 max hp | 50 g |
-| **Battlewraps** | `battlewraps` | uncommon | 2 armor, 5% damage | 80 g |
-| **Tactician's Gloves** | `tactigloves` | uncommon | 3% crit, ×1.15 knockback | 80 g |
-| **Gloves of Haste** | `hastegloves` | magic | 4% crit, +10% attack speed | 120 g |
-| **Shadowfist Wraps** | `shadowfist` | magic | +25 max hp, 7% damage | 120 g |
-| **Gauntlets of Force** | `forcegaunt` | rare | 5 armor, x1.25 knockback, 10% damage | 180 g |
-| **Grip of the Giant** | `giantgrip` | rare | 8 armor, -8% attack speed, 15% damage | 180 g |
-| **Bloodfang Grips** | `bloodfang` | epic | 10 armor, 8% damage, +35 max hp | 260 g |
-| **Thunderfists** | `thunderfists` | epic | 10% crit, -12% attack speed, 25% damage | 260 g |
-| **Gauntlets of the Titan** | `titangants` | legendary | +60 max HP, 15 armor, -10% attack speed, 20% damage | 380 g |
-| **Midnight Grips** | `nightgrips` | legendary | 15% crit, 10 armor, 15% damage, ×1.5 knockback | 380 g |
+| **Leather Gloves** | `glovelets` | common | 1 armor | 150 g |
+| **Workman's Gloves** | `workgloves` | common | +10 max hp | 150 g |
+| **Battlewraps** | `battlewraps` | uncommon | 2 armor, 5% damage | 210 g |
+| **Tactician's Gloves** | `tactigloves` | uncommon | 3% crit, ×1.15 knockback | 210 g |
+| **Gloves of Haste** | `hastegloves` | magic | 4% crit, +10% attack speed | 280 g |
+| **Shadowfist Wraps** | `shadowfist` | magic | +25 max hp, 7% damage | 280 g |
+| **Gauntlets of Force** | `forcegaunt` | rare | 5 armor, x1.25 knockback, 10% damage | 360 g |
+| **Grip of the Giant** | `giantgrip` | rare | 8 armor, -8% attack speed, 15% damage | 360 g |
+| **Bloodfang Grips** | `bloodfang` | epic | 10 armor, 8% damage, +35 max hp | 450 g |
+| **Thunderfists** | `thunderfists` | epic | 10% crit, -12% attack speed, 25% damage | 450 g |
+| **Gauntlets of the Titan** | `titangants` | legendary | +60 max HP, 15 armor, -10% attack speed, 20% damage | 600 g |
+| **Midnight Grips** | `nightgrips` | legendary | 15% crit, 10 armor, 15% damage, ×1.5 knockback | 600 g |
 
 ## Boots (`boots`) — 12 items
 
 | Item | ID | Rarity | Stats | Price |
 |---|---|---|---|---|
-| **Worn Boots** | `wornboots` | common | 2 block | 50 g |
-| **Strapped Sandals** | `sandals` | common | ×0.9 dash cd | 50 g |
-| **Ironbark Greaves** | `greaves` | uncommon | +20 max HP, 2 armor | 80 g |
-| **Marching Boots** | `marchboots` | uncommon | 3 armor, 5% move speed | 80 g |
-| **Swiftstep Boots** | `swiftstep` | magic | x0.8 dash cd, 10% move speed | 120 g |
-| **Moss-Tread Boots** | `mosstread` | magic | 5% move speed, 4 block | 120 g |
-| **Boots of the Charger** | `chargerboots` | rare | +25 max HP, 5 armor, 15% move speed | 180 g |
-| **Silent Stalkers** | `stalkers` | rare | 18% evasion, x0.7 dash cd, 12% move speed | 180 g |
-| **Groundshaker Boots** | `groundshaker` | epic | +30 max HP, 8 armor, 7 block | 260 g |
-| **Stormstrider Greaves** | `stormstrider` | epic | 20% move speed, 6 block, ×0.6 dash cd | 260 g |
-| **Treads of the West Wind** | `westwind` | legendary | 30% evasion, 10 armor, 25% move speed, ×0.5 dash cd | 380 g |
-| **Worldwaker Sabatons** | `worldwaker` | legendary | +50 max HP, 12 armor, 7 block, ×0.7 dash cd | 380 g |
+| **Worn Boots** | `wornboots` | common | 2 block | 150 g |
+| **Strapped Sandals** | `sandals` | common | ×0.9 dash cd | 150 g |
+| **Ironbark Greaves** | `greaves` | uncommon | +20 max HP, 2 armor | 210 g |
+| **Marching Boots** | `marchboots` | uncommon | 3 armor, 5% move speed | 210 g |
+| **Swiftstep Boots** | `swiftstep` | magic | x0.8 dash cd, 10% move speed | 280 g |
+| **Moss-Tread Boots** | `mosstread` | magic | 5% move speed, 4 block | 280 g |
+| **Boots of the Charger** | `chargerboots` | rare | +25 max HP, 5 armor, 15% move speed | 360 g |
+| **Silent Stalkers** | `stalkers` | rare | 18% evasion, x0.7 dash cd, 12% move speed | 360 g |
+| **Groundshaker Boots** | `groundshaker` | epic | +30 max HP, 8 armor, 7 block | 450 g |
+| **Stormstrider Greaves** | `stormstrider` | epic | 20% move speed, 6 block, ×0.6 dash cd | 450 g |
+| **Treads of the West Wind** | `westwind` | legendary | 30% evasion, 10 armor, 25% move speed, ×0.5 dash cd | 600 g |
+| **Worldwaker Sabatons** | `worldwaker` | legendary | +50 max HP, 12 armor, 7 block, ×0.7 dash cd | 600 g |
 
 ## Ring (`ring`) — 12 items
 
 | Item | ID | Rarity | Stats | Price |
 |---|---|---|---|---|
-| **Copper Band** | `copperband` | common | +0.2 HP/s regen | 50 g |
-| **Brass Loop** | `brassloop` | common | 1 block | 50 g |
-| **Eagle Eye Band** | `eagleye` | uncommon | 3% crit, 5% crit mult | 80 g |
-| **Slate Band** | `slateband` | uncommon | 3% lifesteal, 5% attack speed | 80 g |
-| **Bloodstone Ring** | `bloodstone` | magic | 5% lifesteal, +0.5 HP/s regen | 120 g |
-| **Ring of the Adder** | `adderring` | magic | 7% crit, 10% attack speed | 120 g |
-| **Signet of Vitality** | `vitalsignet` | rare | 3 block, 7% lifesteal, +0.7 HP/s regen | 180 g |
-| **Thunderfoot Ring** | `thurering` | rare | 8% evasion, 8% crit, 15% crit mult | 180 g |
-| **Signet of the Void** | `voidsignet` | epic | 15% attack speed, +30% crit mult, 5% crit | 260 g |
-| **Ring of the Martyr** | `martyrband` | epic | 10% lifesteal, +1 hp/s regen, +20% crit mult | 260 g |
-| **Eye of the Dragon** | `dragoneye` | legendary | 5 block, 15% crit, 10% lifesteal, 50% crit mult | 380 g |
-| **Seal of Kings** | `kingseal` | legendary | 10% crit, 25% attack speed, 20% evasion, +2 HP/s regen | 380 g |
+| **Copper Band** | `copperband` | common | +0.2 HP/s regen | 150 g |
+| **Brass Loop** | `brassloop` | common | 1 block | 150 g |
+| **Eagle Eye Band** | `eagleye` | uncommon | 3% crit, 5% crit mult | 210 g |
+| **Slate Band** | `slateband` | uncommon | 3% lifesteal, 5% attack speed | 210 g |
+| **Bloodstone Ring** | `bloodstone` | magic | 5% lifesteal, +0.5 HP/s regen | 280 g |
+| **Ring of the Adder** | `adderring` | magic | 7% crit, 10% attack speed | 280 g |
+| **Signet of Vitality** | `vitalsignet` | rare | 3 block, 7% lifesteal, +0.7 HP/s regen | 360 g |
+| **Thunderfoot Ring** | `thurering` | rare | 8% evasion, 8% crit, 15% crit mult | 360 g |
+| **Signet of the Void** | `voidsignet` | epic | 15% attack speed, +30% crit mult, 5% crit | 450 g |
+| **Ring of the Martyr** | `martyrband` | epic | 10% lifesteal, +1 hp/s regen, +20% crit mult | 450 g |
+| **Eye of the Dragon** | `dragoneye` | legendary | 5 block, 15% crit, 10% lifesteal, 50% crit mult | 600 g |
+| **Seal of Kings** | `kingseal` | legendary | 10% crit, 25% attack speed, 20% evasion, +2 HP/s regen | 600 g |
 
 ## Amulet (`amulet`) — 12 items
 
 | Item | ID | Rarity | Stats | Price |
 |---|---|---|---|---|
-| **Bone Charm** | `bonecharm` | common | ×0.9 dash cd | 50 g |
-| **Lucky Bead** | `luckybead` | common | +5 max mana | 50 g |
-| **Tooth Necklace** | `toothneck` | uncommon | 3% lifesteal, +0.3 HP/s regen | 80 g |
-| **Moonstone Amulet** | `moonstone` | uncommon | +10 max mana, +0.2 mana/s regen | 80 g |
-| **Amulet of the Rift** | `riftcharm` | magic | ×0.85 dash cd, +15 max mana | 120 g |
-| **Amulet of Farsight** | `farsight` | magic | +0.3 mana/s regen, +0.5 HP/s regen | 120 g |
-| **Talon of the Beast** | `talonbeast` | rare | 6% lifesteal, +0.6 HP/s regen, 15% thorns | 180 g |
-| **Grand Medallion** | `grandmedal` | rare | +25 max mana, ×0.9 skill cd, +0.4 mana/s regen | 180 g |
-| **Talisman of Storms** | `stormtalis` | epic | +35 max mana, +0.5 mana/s regen, x0.75 dash cd  | 260 g |
-| **Heart of the Mountain** | `mountainheart` | epic | 7% lifesteal, +0.8 HP/s regen, 25% thorns | 260 g |
-| **Star of the First Age** | `firststar` | legendary | 10% lifesteal, 30% thorns, ×0.75 dash cd, +1 HP/s regen | 380 g |
-| **Pendant of Ruin** | `ruinpendant` | legendary | x0.75 skill cd, +1.5 HP/s regen, +0.7 mana/s regen, +50 max mana | 380 g |
+| **Bone Charm** | `bonecharm` | common | ×0.9 dash cd | 150 g |
+| **Lucky Bead** | `luckybead` | common | +5 max mana | 150 g |
+| **Tooth Necklace** | `toothneck` | uncommon | 3% lifesteal, +0.3 HP/s regen | 210 g |
+| **Moonstone Amulet** | `moonstone` | uncommon | +10 max mana, +0.2 mana/s regen | 210 g |
+| **Amulet of the Rift** | `riftcharm` | magic | ×0.85 dash cd, +15 max mana | 280 g |
+| **Amulet of Farsight** | `farsight` | magic | +0.3 mana/s regen, +0.5 HP/s regen | 280 g |
+| **Talon of the Beast** | `talonbeast` | rare | 6% lifesteal, +0.6 HP/s regen, 15% thorns | 360 g |
+| **Grand Medallion** | `grandmedal` | rare | +25 max mana, ×0.9 skill cd, +0.4 mana/s regen | 360 g |
+| **Talisman of Storms** | `stormtalis` | epic | +35 max mana, +0.5 mana/s regen, x0.75 dash cd | 450 g |
+| **Heart of the Mountain** | `mountainheart` | epic | 7% lifesteal, +0.8 HP/s regen, 25% thorns | 450 g |
+| **Star of the First Age** | `firststar` | legendary | 10% lifesteal, 30% thorns, ×0.75 dash cd, +1 HP/s regen | 600 g |
+| **Pendant of Ruin** | `ruinpendant` | legendary | x0.75 skill cd, +1.5 HP/s regen, +0.7 mana/s regen, +50 max mana | 600 g |
 
 ---
 
 ## Coverage check
 
-| Slot | common | uncommon | magic | rare | epic | legendary |
+| Slot | common | uncommon | magic | rare | epic | 210 g |
 |---|---|---|---|---|---|---|
 | Weapon (right hand) | 2 | 2 | 2 | 2 | 2 | 2 |
 | Shield (left hand) | 2 | 2 | 2 | 2 | 2 | 2 |

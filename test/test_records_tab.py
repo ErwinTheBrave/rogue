@@ -16,6 +16,9 @@ with sync_playwright() as pw:
     print('death screen text:', pg.evaluate("document.getElementById('deathStats').innerText.replace(/\\n/g,' | ')"))
     recs = pg.evaluate("JSON.parse(localStorage.getItem('rogueRecords')||'[]')")
     print('records saved:', len(recs), recs[0] if recs else None)
+    gv = pg.evaluate("GAME_VERSION")
+    assert recs and recs[0].get('v')==gv, 'record must store the game version'
+    print('record version:', recs[0]['v'], '== GAME_VERSION', gv)
     # back to title via a REAL click on the death overlay (must NOT restart the run)
     pg.wait_for_selector('#deathOv:not(.hidden)', timeout=3000)
     pg.click('#deathOv'); pg.wait_for_timeout(300)
@@ -50,9 +53,17 @@ with sync_playwright() as pw:
     # 5) empty state
     pg.evaluate("localStorage.removeItem('rogueRecords');records=[];renderRecords()"); pg.wait_for_timeout(200)
     print('empty state:', pg.evaluate("document.querySelector('.rec-empty').textContent"))
-    # legacy record without cause -> THE DUNGEON fallback
+    # legacy record without cause/version -> THE DUNGEON fallback + LEGACY tag
     pg.evaluate("records=[{t:Date.now(),floor:1,lvl:1,kills:0,time:1,gold:0}];renderRecords()"); pg.wait_for_timeout(200)
     print('legacy card cause:', pg.evaluate("document.querySelector('.rec-card .rec-cause').textContent"))
+    print('legacy card date (must end LEGACY):', pg.evaluate("document.querySelector('.rec-card .rec-date').textContent"))
+    assert pg.evaluate("document.querySelector('.rec-card .rec-date').textContent").endswith('LEGACY')
+    # record from an older version -> 'v0.4' tag, no tag for current version
+    pg.evaluate("records=[{t:Date.now(),v:'0.4',floor:2,lvl:2,kills:1,time:9,gold:5,cause:'imp'},{t:Date.now(),v:GAME_VERSION,floor:3,lvl:3,kills:2,time:9,gold:5,cause:'imp'}];renderRecords()"); pg.wait_for_timeout(200)
+    print('current-version card date (must have no tag):', pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[0].textContent"))
+    print('old-version card date:', pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[1].textContent"))
+    assert 'v0.4' not in pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[0].textContent")
+    assert 'v0.4' in pg.evaluate("document.querySelectorAll('.rec-card .rec-date')[1].textContent")
     # 6) CONTROLS tab still works, settings still works
     pg.evaluate("document.getElementById('titleTabControls').click()"); pg.wait_for_timeout(200)
     print('controls shown:', pg.evaluate("!document.getElementById('titleCtrls').classList.contains('hidden')"), 'records hidden:', pg.evaluate("document.getElementById('titleRecords').classList.contains('hidden')"))

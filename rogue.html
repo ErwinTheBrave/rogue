@@ -2772,8 +2772,15 @@ function recCauseLabel(c){
   if(c&&ETYPES[c]){const n=ETYPES[c].name;return (/^[aeiou]/i.test(n)?'AN ':'A ')+n.toUpperCase();}
   return 'THE DUNGEON';
 }
+/* version tag: records remember the GAME_VERSION that wrote them; anything else (incl. legacy
+   records saved before this field existed) gets a small 'v0.4' / 'LEGACY' tag so incompatible
+   future formats can be detected and filtered instead of crashing the UI */
+function recVerTag(r){
+  if(r.v===GAME_VERSION)return '';
+  return ' · '+(r.v==null?'LEGACY':'v'+r.v);
+}
 function recordRun(){
-  records.unshift({t:Date.now(),seed:runSeed,floor:floorNum,lvl:player.level,xp:Math.floor(player.xp),
+  records.unshift({t:Date.now(),v:GAME_VERSION,seed:runSeed,floor:floorNum,lvl:player.level,xp:Math.floor(player.xp),
     kills,time:Math.floor(runTime),gold:player.gold,looted:runStats.gold,cause:deathCause,
     chests:runStats.chests,mimics:runStats.mimics,potions:runStats.potions,crystals:runStats.crystals,
     trades:runStats.trades,secretsFound:runStats.secretsFound,secretsMade:runStats.secretsMade,
@@ -2795,7 +2802,7 @@ function renderRecordsInner(){
       '<div class="rec-nums"><span>FLOOR <b>'+(r.floor||0)+'</b></span><span>LVL <b>'+(r.lvl||0)+'</b></span>'+
       '<span>TIME <b>'+fmtTime(r.time||0)+'</b></span><span>KILLS <b>'+(r.kills||0)+'</b></span></div>'+
       '<div class="rec-cause">SLAIN BY <b>'+recCauseLabel(r.cause)+'</b></div>'+
-      '<div class="rec-date">GOLD '+(r.gold||0)+' · '+fmtDate(r.t||Date.now())+'</div></div>';
+      '<div class="rec-date">GOLD '+(r.gold||0)+' · '+fmtDate(r.t||Date.now())+recVerTag(r)+'</div></div>';
   });
   el.innerHTML=html+'</div>';
 }
@@ -2804,6 +2811,7 @@ function recDetailHtml(r,i){
   let html='<div class="rec-detail"><div class="sw-title">RUN #'+(records.length-i)+' — FLOOR '+(r.floor||0)+' · LEVEL '+(r.lvl||0)+'</div>'+
     '<div class="sw-head"><span class="sw-name"></span><span class="sw-num">VALUE</span><span class="sw-tip"></span></div>'+
     row('DIED',fmtDate(r.t||Date.now()))+
+    (r.v===GAME_VERSION?'':row('VERSION',r.v==null?'LEGACY':'v'+r.v,'recorded by a different game version — stats may not match current format'))+
     row('SLAIN BY',recCauseLabel(r.cause),'what dealt the killing blow')+
     row('FLOOR',r.floor||0,'deepest floor reached')+
     row('LEVEL',r.lvl||0,'character level at death')+

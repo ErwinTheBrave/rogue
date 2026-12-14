@@ -2163,12 +2163,12 @@ function itemStatLines(it){
    (magic is a small slice, rare starts at floor 2, epic at 4, legendary at 5),
    and the high tiers only take over deep in the dungeon */
 const RARITIES=[
-  ['common',   '#a8a8b2',fl=>Math.max(6,50-6*(fl-1))],
-  ['uncommon', '#4ade80',fl=>Math.max(10,28-2*(fl-1))],
-  ['magic',    '#4a9eff',fl=>8+2.5*(fl-1)],
-  ['rare',     '#ffd94a',fl=>fl>=2?3+1.8*(fl-1):0],
-  ['epic',     '#c06aff',fl=>fl>=4?2+1.1*(fl-1):0],
-  ['legendary','#ff7a1a',fl=>fl>=5?0.8+0.5*(fl-1):0]
+  ['common',   '#a8a8b2',fl=>Math.max(10,50-4*(fl-1))],
+  ['uncommon', '#4ade80',fl=>Math.max(12,28-1.5*(fl-1))],
+  ['magic',    '#4a9eff',fl=>8+1.25*(fl-1)],
+  ['rare',     '#ffd94a',fl=>fl>=2?3+0.9*(fl-1):0],
+  ['epic',     '#c06aff',fl=>fl>=4?2+0.55*(fl-1):0],
+  ['legendary','#ff7a1a',fl=>fl>=5?0.8+0.25*(fl-1):0]
 ];
 /* bias: multiplier on the rare-tier weights (power-up drafts use 1, chests use 0.55) */
 function rollRarity(fl,bias){

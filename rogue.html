@@ -73,6 +73,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .overlay{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(8,8,16,.78) 0%,rgba(0,0,0,.94) 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10;text-align:center;cursor:pointer}
 .overlay h1{font-size:calc(64px*var(--us));letter-spacing:calc(22px*var(--us));color:#e8c66a;text-shadow:0 0 30px rgba(232,198,106,.45),0 4px 0 #3a2c10;margin-bottom:6px;text-indent:calc(22px*var(--us))}
 .overlay .sub{color:#7d86a0;letter-spacing:4px;font-size:calc(13px*var(--us));margin-bottom:calc(34px*var(--us))}
+#titleVer{color:#4a5168;letter-spacing:3px;font-size:calc(11px*var(--us));margin:calc(-24px*var(--us)) 0 calc(20px*var(--us))}
 .overlay .stats{color:#aeb6c8;font-size:calc(15px*var(--us));line-height:1.9;letter-spacing:2px;margin-bottom:calc(30px*var(--us))}
 .overlay .stats b{color:#e8c66a;font-weight:normal}
 .ctrls{display:grid;grid-template-columns:auto auto;gap:calc(6px*var(--us)) calc(18px*var(--us));font-size:calc(13px*var(--us));color:#9aa3b8;letter-spacing:1px;margin-bottom:calc(38px*var(--us));text-align:left}
@@ -256,6 +257,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 <div id="title" class="overlay">
   <h1>ROGUE</h1>
   <div class="sub">A WEBGL2 DESCENT · NO ASSETS · NO MERCY</div>
+  <div id="titleVer"></div>
   <div id="titleOpts"><div class="pbtn ptab on" id="titleTabControls">CONTROLS</div><div class="pbtn ptab" id="titleSettingsBtn">SETTINGS</div></div>
   <div class="ctrls" id="titleCtrls">
     <span>WASD</span><span>move</span>
@@ -326,6 +328,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 <div id="err"></div>
 <script>
 "use strict";
+const GAME_VERSION='0.5';
 /* ============================== DOM ============================== */
 const $=id=>document.getElementById(id);
 const canvas=$('gl'), mapCv=$('map'), mapCtx=mapCv.getContext('2d');
@@ -333,6 +336,7 @@ const canvas=$('gl'), mapCv=$('map'), mapCtx=mapCv.getContext('2d');
 let OPTS={fps:false};
 try{const o=JSON.parse(localStorage.getItem('rogueOpts')||'null');if(o&&typeof o==='object')OPTS=Object.assign(OPTS,o);}catch(err){}
 function saveOpts(){try{localStorage.setItem('rogueOpts',JSON.stringify(OPTS));}catch(err){}}
+(function(){const el=$('titleVer');if(el){el.textContent='v'+GAME_VERSION;el.title='Game version '+GAME_VERSION;}})();
 function fitUI(){
   // UI scale: 1.0 at 800px-tall viewport, clamped for tiny/huge screens
   const s=Math.max(0.72,Math.min(1.6,Math.min(innerWidth,innerHeight)/800));

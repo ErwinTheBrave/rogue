@@ -87,7 +87,7 @@ with sync_playwright() as pw:
       out.resetOk = inventory.rhand === 'oldsword' && inventory.lhand === null;
 
       // --- tooltip/stat line mentions TWO-HANDED ---
-      out.statLine = itemStatLines(ITEMS['worldbreaker']).some(l => l.indexOf('TWO-HANDED') === 0);
+      out.statLine = itemStatLines(ITEMS['worldbreaker']).some(l => l.indexOf('<svg') === 0 && l.indexOf('TWO-HANDED') > 0); /* icon-prefixed line */
       out.statLineOneh = itemStatLines(ITEMS['dawnbreaker']).every(l => l.indexOf('TWO-HANDED') < 0);
 
       // --- drop pools include two-h weapons (rhand rarity pools non-empty per rarity) ---

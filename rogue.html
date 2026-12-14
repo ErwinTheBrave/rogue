@@ -1191,12 +1191,12 @@ function genLevel(fl,seedOverride){
 
 /* ========================= ENTITIES ============================== */
 const ETYPES={
-  grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:60,  speed:2.5, dmg:15,range:1.25,xp:10,name:'Goblin',col:[0.45,0.85,0.30],wd:0.4,atkCd:0.8,kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
-  imp:   {tex:()=>texImp,    w:0.6, h:0.66, hp:38,  speed:3.5, dmg:10, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.3,atkCd:0.7,kb:1.35,minFloor:4,tip:'Tiny, fragile, painfully fast'},
-  brute: {tex:()=>texBrute,  w:1, h:1.35, hp:140, speed:2, dmg:30,range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.45,atkCd:1.0,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
-  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:19,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
-  golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:46,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.60,atkCd:1.15,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
-  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:200, speed:3.2,dmg:50,range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1.0,kb:0.55,minFloor:1,tip:'A chest that bites — fast, brutal, guards real loot'}
+  grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:60,  speed:2.5, dmg:15,armor:2, range:1.25,xp:10,name:'Goblin',col:[0.45,0.85,0.30],wd:0.4,atkCd:0.8,kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
+  imp:   {tex:()=>texImp,    w:0.6, h:0.66, hp:38,  speed:3.5, dmg:10,armor:0, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.3,atkCd:0.7,kb:1.35,minFloor:4,tip:'Tiny, fragile, painfully fast'},
+  brute: {tex:()=>texBrute,  w:1, h:1.35, hp:140, speed:2, dmg:30,armor:6, range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.45,atkCd:1.0,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
+  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:19,armor:0,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
+  golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:46,armor:12,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.60,atkCd:1.15,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
+  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:200, speed:3.2,dmg:50,armor:4, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1.0,kb:0.55,minFloor:1,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[];
 let trader=null; // the hooded merchant — present only on floors divisible by 3
@@ -2869,6 +2869,7 @@ function showEnemyStats(){
       '<img class="bc-img" src="'+t.tex()._cv.toDataURL()+'">'+
       '<div class="bc-row"><span>HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
       '<div class="bc-row"><span>DMG</span><b>'+Math.round(t.dmg*dmgM)+'</b></div>'+
+      (t.armor>0?'<div class="bc-row"><span>ARMOR</span><b>'+t.armor+' (\u00d7'+Math.pow(0.95,t.armor).toFixed(2)+' dmg taken)</b></div>':'')+
       '<div class="bc-row"><span>SPD</span><b>'+t.speed.toFixed(2)+'</b></div>'+
       '<div class="bc-row"><span>XP</span><b>'+enemyXp(key)+'</b></div>'+
       '<div class="bc-row'+(n?'':' zero')+'"><span>ALIVE</span><b>'+n+'</b></div></div>';
@@ -3234,6 +3235,9 @@ function gainXp(n){
   updateHUD();     // reflect the new xp bar/level immediately
 }
 function damageEnemy(e,dmg,crit,nx,nz){
+  /* enemy armor: same curve as the player's — each point shaves 5% of incoming damage */
+  const eAr=ETYPES[e.type].armor||0;
+  if(eAr>0)dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,eAr)));
   e.hp-=dmg;e.flash=1;
   const kb=(ETYPES[e.type].kb||1)*(crit?7:4.5)*player.kbMul;
   e.kx+=nx*kb;e.kz+=nz*kb;

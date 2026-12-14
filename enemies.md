@@ -8,14 +8,22 @@ as-is; prose sections are documentation, not synced).
 
 ## Base stats (`ETYPES`)
 
-| key | display | HP | DMG | speed | attack range | minFloor | XP (fallback) | size (w×h) | kb resist | notes |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `grunt` | Goblin | **60** | **15** | 2.5 | 1.25 | 1 | 10 | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
-| `imp` | Imp | **38** | **10** | 3.5 | 1.05 | 4 | 12 | 0.60×0.66 | 1.35 | Tiny, fragile, painfully fast |
-| `brute` | Brute | **140** | **30** | 2 | 1.55 | 3 | 25 | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.46) |
-| `wraith` | Wraith | **100** | **19** | 2.8 | 7.5 (min 3.2) | 4 | 22 | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance |
-| `golem` | Golem | **280** | **46** | 1.75 | 1.85 | 6 | 55 | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.60), drops loot |
-| `mimic` | Mimic | **200** | **50** | 3.2 | 1.45 | 1 | 60 | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
+| key | display | HP | DMG | armor | speed | attack range | minFloor | XP (fallback) | size (w×h) | kb resist | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `grunt` | Goblin | **60** | **15** | 2 | 2.5 | 1.25 | 1 | 10 | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
+| `imp` | Imp | **38** | **10** | 0 | 3.5 | 1.05 | 4 | 12 | 0.60×0.66 | 1.35 | Tiny, fragile, painfully fast |
+| `brute` | Brute | **140** | **30** | 6 | 2 | 1.55 | 3 | 25 | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.46) |
+| `wraith` | Wraith | **100** | **19** | 0 | 2.8 | 7.5 (min 3.2) | 4 | 22 | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance |
+| `golem` | Golem | **280** | **46** | 12 | 1.75 | 1.85 | 6 | 55 | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.60), drops loot |
+| `mimic` | Mimic | **200** | **50** | 4 | 3.2 | 1.45 | 1 | 60 | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
+
+### Armor
+
+Same curve as the player's armor: damage **taken** × `0.95^armor` per hit (each point removes 5% of the
+remaining damage, rounded, minimum 1). Applied in `damageEnemy` before HP subtraction, so the floating
+damage number and thorns reflection reflect the mitigated damage. Armor does **not** scale with floor
+depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 (Goblin ×0.90 · Brute
+×0.77 · Mimic ×0.81 · Golem ×0.54; Imp and Wraith have none — the wraith is incorporeal).
 
 Buff applied 2026-12-12 (old → new): Goblin 42/11→60/15 · Imp 26/7→38/10 · Brute 95/22→140/30 ·
 Wraith 70/14→100/19 · Golem 190/34→280/46 · Mimic 120/26→200/50 (first buffed to 170/35,

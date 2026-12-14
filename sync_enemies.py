@@ -3,7 +3,7 @@
 
 Parses the base-stats table and the XP-reward table in enemies.md and
 patches rogue.html in place:
-  * ETYPES[key]: name, hp, dmg, speed, range (+ wraith's minRange),
+  * ETYPES[key]: name, hp, dmg, armor, speed, range (+ wraith's minRange),
     xp fallback, w, h, kb, minFloor
   * enemyXp(): the per-type formula (constant + floor x K)
 Code-only fields (tex, col, tip, ranged, projSpeed, hover, alpha, wd)
@@ -34,6 +34,7 @@ def parse_base(lines):
         d = dict(zip(header[2:], cells))
         num = lambda s: float(s.replace("**", ""))
         st = {"name": disp, "hp": int(num(d["HP"])), "dmg": int(num(d["DMG"])),
+              "armor": int(num(d["armor"])),
               "speed": num(d["speed"]), "minFloor": int(num(d["minFloor"])),
               "xp": int(num(d["XP (fallback)"])), "kb": num(d["kb resist"])}
         rng = d["attack range"]
@@ -75,6 +76,7 @@ FIELD_RE = {  # field -> regex applied inside the one ETYPES line for the key
     "name":     re.compile(r"(name:')[^']*(')"),
     "hp":       re.compile(r"(hp:\s*)" + NUM),
     "dmg":      re.compile(r"(?<![A-Za-z])(dmg:\s*)" + NUM),
+    "armor":    re.compile(r"(?<![A-Za-z])(armor:\s*)" + NUM),
     "speed":    re.compile(r"(speed:\s*)" + NUM),
     "range":    re.compile(r"(?<![A-Za-z])(range:\s*)" + NUM),
     "minRange": re.compile(r"(minRange:\s*)" + NUM),

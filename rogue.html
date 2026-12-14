@@ -96,7 +96,14 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 #descendBtn:hover{color:#171225;background:linear-gradient(180deg,#ffe89a,#e8b84a);border-color:#fff0c0;box-shadow:0 0 40px rgba(232,198,106,.65),0 4px 0 #7a5c1e}
 @keyframes descendPulse{0%,100%{box-shadow:0 0 18px rgba(232,198,106,.3),0 4px 0 #7a5c1e}50%{box-shadow:0 0 38px rgba(232,198,106,.6),0 4px 0 #7a5c1e}}
 #title #settingsPanel{margin-bottom:calc(20px*var(--us))}
-.set-row{display:flex;align-items:center;justify-content:space-between;gap:calc(16px*var(--us));padding:calc(8px*var(--us)) 0;font-size:calc(12.5px*var(--us));letter-spacing:2px;color:#aeb6c8}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:calc(16px*var(--us));padding:calc(8px*var(--us)) 0;min-height:calc(38px*var(--us));font-size:calc(12.5px*var(--us));letter-spacing:2px;color:#aeb6c8}
+/* small toggle switch (FPS counter row) */
+.switch{position:relative;display:inline-block;width:calc(44px*var(--us));height:calc(22px*var(--us));cursor:pointer;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch .knob{position:absolute;inset:0;background:rgba(255,255,255,.07);border:1px solid rgba(232,198,106,.35);border-radius:999px;transition:background .15s ease,border-color .15s ease}
+.switch .knob::before{content:'';position:absolute;left:calc(2px*var(--us));top:50%;transform:translateY(-50%);width:calc(16px*var(--us));height:calc(16px*var(--us));border-radius:50%;background:#8b93a8;transition:left .15s ease,background .15s ease}
+.switch input:checked+.knob{background:rgba(232,198,106,.22);border-color:#e8c66a}
+.switch input:checked+.knob::before{left:calc(24px*var(--us));background:#e8c66a}
 .set-ctl{display:flex;align-items:center;gap:calc(12px*var(--us))}
 .set-ctl input[type=range]{width:calc(200px*var(--us));accent-color:#e8c66a;cursor:pointer}
 .set-ctl b{color:#e8c66a;font-weight:normal;min-width:calc(46px*var(--us));text-align:right}
@@ -266,7 +273,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
   <div id="settingsPanel" class="hidden">
     <div class="swin">
       <div class="sw-title">SETTINGS</div>
-      <div class="set-row"><span>FPS COUNTER</span><div class="pbtn" id="optFps">FPS: OFF</div></div>
+      <div class="set-row"><span>FPS COUNTER</span><label class="switch"><input type="checkbox" id="optFps"><span class="knob"></span></label></div>
       <div class="set-row"><span>MAP SIZE</span><div class="set-ctl"><input type="range" id="optMapSize" min="50" max="200" step="5"><b id="optMapSizeVal">100%</b></div></div>
       <div class="set-row"><span>MAP OPACITY</span><div class="set-ctl"><input type="range" id="optMapOpacity" min="20" max="100" step="5"><b id="optMapOpacityVal">100%</b></div></div>
       <div class="set-row"><span>CAMERA SENSITIVITY</span><div class="set-ctl"><input type="range" id="optSens" min="25" max="200" step="5"><b id="optSensVal">100%</b></div></div>
@@ -2422,8 +2429,7 @@ $('pauseOv').addEventListener('click',()=>{paused=false;wantPause=false;$('pause
 
 /* ---- pause menu options ---- */
 function applyOpts(){
-  $('optFps').textContent='FPS: '+(OPTS.fps?'ON':'OFF');
-  $('optFps').classList.toggle('on',OPTS.fps);
+  $('optFps').checked=!!OPTS.fps;
   $('fpsEl').style.display=OPTS.fps?'block':'none';
   // map size (×multiplier on the auto-fit) + opacity, persisted with OPTS
   const ms=Math.round(100*(OPTS.mapSize||1)),mo=Math.round(100*(OPTS.mapOpacity==null?1:OPTS.mapOpacity));
@@ -2681,7 +2687,7 @@ function showRunStats(){
   $('swTitle').textContent='RUN STATS — FLOOR '+floorNum;
   $('swBody').innerHTML=html;
 }
-$('optFps').addEventListener('click',e=>{e.stopPropagation();OPTS.fps=!OPTS.fps;saveOpts();applyOpts();});
+$('optFps').addEventListener('change',e=>{e.stopPropagation();OPTS.fps=e.target.checked;saveOpts();applyOpts();});
 $('optMapSize').addEventListener('input',e=>{e.stopPropagation();OPTS.mapSize=e.target.value/100;saveOpts();applyOpts();});
 $('optMapOpacity').addEventListener('input',e=>{e.stopPropagation();OPTS.mapOpacity=e.target.value/100;saveOpts();applyOpts();});
 $('optSens').addEventListener('input',e=>{e.stopPropagation();OPTS.sens=e.target.value/100;saveOpts();applyOpts();});

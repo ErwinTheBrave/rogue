@@ -43,7 +43,8 @@ PATTERNS = [
     (re.compile(r"[x\u00d7]" + NUM + r"\s*dash cd$", re.I),   "dashCd",   1,    None),
     (re.compile(r"[x\u00d7]" + NUM + r"\s*skill cd$", re.I),  "skillCd",  1,    None),
 ]
-ROW = re.compile(r"^\|\s*\*\*(.+?)\*\*\s*\|\s*`(\w+)`\s*\|\s*(\w+)\s*\|\s*(.+?)\s*\|\s*(\d+)\s*g\s*\|")
+ICON_CELL = r"(?:<img[^>]*>\s*)?"  # optional leading icon cell
+ROW = re.compile(r"^\|\s*" + ICON_CELL + r"\*\*(.+?)\*\*\s*\|\s*`(\w+)`\s*\|\s*(\w+)\s*\|\s*(.+?)\s*\|\s*(\d+)\s*g\s*\|")
 SLOT = re.compile(r"^## .*\(`(\w+)`\)")
 BASE = re.compile(r"([\d.]+)\s*[\u2013\u2014-]\s*([\d.]+)\s*dmg\s*@\s*([\d.]+)\s*spd", re.I)
 

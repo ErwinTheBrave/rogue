@@ -30,8 +30,9 @@ with sync_playwright() as pw:
         const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].slot===it.slot&&ITEMS[id].rarity===it.rarity&&id!=='oldsword');
         return ok&&pool.length>0;})""")
     check('all stock items floor-attainable', ids_ok)
-    prices = pg.evaluate("trader.stock.map(s=>s.price)")
-    check('prices positive & floor-scaled', all(p > 0 for p in prices), str(prices))
+    prices = pg.evaluate("trader.stock.map(s=>({id:s.id,sp:s.price,ip:ITEMS[s.id].price}))")
+    check('prices are the item property (no floor scaling)',
+          all(p['sp'] == p['ip'] and p['sp'] > 0 for p in prices), str(prices))
 
     # 3) invulnerability (structural): damage code never touches the trader
     html_src = (pathlib.Path(__file__).parent.parent / 'rogue.html').read_text(encoding='utf-8')

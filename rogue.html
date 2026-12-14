@@ -1495,8 +1495,8 @@ const ITEMS={
   /* ===== Item bonuses: items.md is the SOURCE OF TRUTH =====
      Generated from items.md by sync_items.py - edit the document, then run:
        python sync_items.py
-     Do not hand-edit DOC_BONUS/DOC_WEAPON; the hand-rolled literals in ITEMS
-     may carry stale bonuses and are wiped at load below. */
+     Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE; the hand-rolled literals
+     in ITEMS may carry stale bonuses and are wiped at load below. */
   const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg'];
   const DOC_BONUS={
   adderring:{aspd:0.1,crit:0.07},
@@ -1608,11 +1608,110 @@ const ITEMS={
   sunsever:[46,70,1.5],
   woodaxe:[26,49,1.2]
 };
+  const DOC_PRICE={
+  adderring:120,
+  bandedshield:80,
+  bastionhelm:180,
+  battlewraps:80,
+  blackiron:180,
+  bloodfang:260,
+  bloodstone:120,
+  bonecharm:50,
+  brassloop:50,
+  buckler:50,
+  bulwark:180,
+  chain:80,
+  chargerboots:180,
+  claymore:120,
+  cleaver:50,
+  clothhood:50,
+  copperband:50,
+  dawnbreaker:380,
+  deepcrown:260,
+  dragonbone:380,
+  dragoneye:380,
+  dreadhelm:260,
+  dreamcirclet:120,
+  eagleye:80,
+  echosaber:180,
+  embersilk:120,
+  emberwall:260,
+  eternalshroud:380,
+  farsight:120,
+  firstking:380,
+  firststar:380,
+  forcegaunt:180,
+  ghostweave:260,
+  giantgrip:180,
+  gloomfang:180,
+  glovelets:50,
+  grandmedal:180,
+  greaves:80,
+  groundshaker:260,
+  hastegloves:120,
+  heatershield:50,
+  huntvisor:120,
+  ironblade:80,
+  ironhelm:80,
+  jerkin:50,
+  kingseal:380,
+  leathcap:50,
+  lionarmor:380,
+  luckybead:50,
+  marchboots:80,
+  martyrband:260,
+  moonlit:120,
+  moonstone:80,
+  mosstread:120,
+  mountainheart:260,
+  nightgrips:380,
+  nightreaver:260,
+  oldsword:50,
+  ragcloak:50,
+  riftcharm:120,
+  ruinpendant:380,
+  sandals:50,
+  shadowfist:120,
+  silkrobe:120,
+  silversaber:120,
+  skyfall:260,
+  slateband:80,
+  sovereign:380,
+  spikes:80,
+  spikewall:180,
+  stalkers:180,
+  stormcrown:380,
+  stormguard:260,
+  stormstrider:260,
+  stormtalis:260,
+  studdedvest:80,
+  sunsever:380,
+  swiftstep:120,
+  tactigloves:80,
+  talonbeast:180,
+  thorncrown:180,
+  thunderfists:260,
+  thurering:180,
+  titangants:380,
+  toothneck:80,
+  tortoise:120,
+  vampdoublet:180,
+  vitalsignet:180,
+  voidsignet:260,
+  watchhelm:80,
+  westwind:380,
+  woodaxe:80,
+  workgloves:50,
+  worldwaker:380,
+  wornboots:50,
+  wyrmscale:260
+};
   for(const id in ITEMS){
     const it=ITEMS[id];
     for(const k of BONUS_FIELDS)delete it[k]; /* wipe stale hand-rolled bonuses */
     const b=DOC_BONUS[id];if(b)Object.assign(it,b);
     const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];}
+    const p=DOC_PRICE[id];if(p!==undefined)it.price=p; /* price is an item property (items.md) */
   }
 })();
 let inventory={};   // slot -> item id | null
@@ -2368,8 +2467,7 @@ function equipItem(id){
   updateHUD();
 }
 /* ---- trader: every 3rd floor a hooded merchant sells 3 floor-appropriate items for gold ---- */
-const TRADE_PRICE={common:50,uncommon:80,magic:120,rare:180,epic:260,legendary:380};
-function tradePrice(rar,fl){return Math.round((TRADE_PRICE[rar]||60)*(1+0.10*(fl-1)));}
+/* price is an item property (ITEMS[id].price, sourced from items.md) — not derived from rarity or floor */
 function rollTraderStock(fl){
   const stock=[],used={};
   for(let guard=0;guard<200&&stock.length<3;guard++){
@@ -2378,7 +2476,7 @@ function rollTraderStock(fl){
     if(!pool.length)continue;
     const id=pool[Math.floor(rng()*pool.length)];
     used[id]=1;
-    stock.push({id,price:tradePrice(rar,fl),sold:false});
+    stock.push({id,price:ITEMS[id].price,sold:false});
   }
   return stock;
 }

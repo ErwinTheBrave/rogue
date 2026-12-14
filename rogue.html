@@ -3524,6 +3524,7 @@ function updatePlayer(dt){
     const p=pickups[i];
     if(Math.hypot(player.x-p.x,player.z-p.z)<0.75){
       if(p.kind==='potion'){
+        if(player.hp>=player.maxhp)continue; /* HP already full — potion stays on the ground */
         player.hp=Math.min(player.maxhp,player.hp+35);
         runStats.potions++;
         toast('Quaffed a potion  +35 HP','');
@@ -3536,6 +3537,7 @@ function updatePlayer(dt){
         sfx('gem');
         sparkBurst(p.x,0.5,p.z,16,[1,0.82,0.3],1.8,1);
       }else{
+        if(player.mana>=player.maxmana)continue; /* mana already full — gem stays on the ground */
         player.mana=Math.min(player.maxmana,player.mana+20);
         sfx('gem');
         runStats.crystals++;

@@ -2170,7 +2170,9 @@ const RARITIES=[
   ['epic',     '#c06aff',fl=>fl>=4?2+0.55*(fl-1):0],
   ['legendary','#ff7a1a',fl=>fl>=5?0.8+0.25*(fl-1):0]
 ];
-/* bias: multiplier on the rare-tier weights (power-up drafts use 1, chests use 0.55) */
+/* bias: optional multiplier on the rare-tier weights (rare/epic/legendary) for extra high-tier
+   suppression. CURRENTLY UNUSED — all callers (power-up draft, chests, traders) pass no bias,
+   so every system rolls the raw floor curve; the parameter is kept for future tuning. */
 function rollRarity(fl,bias){
   bias=bias||1;
   const wt=r=>fl<3?r[2](fl):(r[2](fl)*(r[0]==='rare'||r[0]==='epic'||r[0]==='legendary'?bias:1));

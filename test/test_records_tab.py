@@ -45,11 +45,16 @@ with sync_playwright() as pw:
     for x in rows: print('  ', x)
     print('mode after card click (must stay title):', pg.evaluate("mode"))
     pg.screenshot(path='test/records_detail.png')
-    # 4) BACK returns to card list (scroll the panel first — detail can be taller than the visible area)
-    pg.evaluate("document.getElementById('recBack').scrollIntoView({block:'center'})"); pg.wait_for_timeout(200)
+    # 4) rows area scrolls internally (gold scrollbar), BACK is visible WITHOUT any scrolling
+    print('panel scroll mode (must be hidden):', pg.evaluate("getComputedStyle(document.getElementById('titleRecords')).overflowY"))
+    print('rows area scrollable:', pg.evaluate("(()=>{const r=document.querySelector('.rec-rows');return r.scrollHeight>r.clientHeight;})()"))
+    print('back visible w/o scroll:', pg.evaluate("(()=>{const b=document.getElementById('recBack').getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&b.height>0;})()"))
+    assert pg.evaluate("getComputedStyle(document.getElementById('titleRecords')).overflowY") == 'hidden'
+    assert pg.evaluate("(()=>{const b=document.getElementById('recBack').getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&b.height>0;})()"), 'BACK must stay visible without scrolling'
     r = pg.evaluate("document.getElementById('recBack').getBoundingClientRect().toJSON()")
     pg.mouse.click(r['x']+r['width']/2, r['y']+r['height']/2); pg.wait_for_timeout(300)
     print('back to cards:', pg.evaluate("document.querySelectorAll('.rec-card').length"), 'detail gone:', pg.evaluate("!document.querySelector('.rec-detail')"))
+    print('panel scroll mode after BACK (must be auto):', pg.evaluate("getComputedStyle(document.getElementById('titleRecords')).overflowY"))
     # 5) empty state
     pg.evaluate("localStorage.removeItem('rogueRecords');records=[];renderRecords()"); pg.wait_for_timeout(200)
     print('empty state:', pg.evaluate("document.querySelector('.rec-empty').textContent"))

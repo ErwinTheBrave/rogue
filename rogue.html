@@ -120,6 +120,8 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .sw-empty{color:#7d86a0;text-align:center;padding:calc(12px*var(--us)) 0;letter-spacing:2px;font-size:calc(12.5px*var(--us))}
 /* ---- title screen: RECORDS tab — past-run cards + detail view ---- */
 #titleRecords{width:min(calc(760px*var(--us)),94vw);max-height:46vh;overflow-y:auto;margin-bottom:calc(20px*var(--us));text-align:left;cursor:default}
+/* detail mode: the .rec-detail card manages its own height+scrolling (fixed title, pinned BACK) */
+#titleRecords.rec-detail-mode{overflow:hidden}
 .rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(170px*var(--us)),1fr));gap:calc(10px*var(--us))}
 .rec-card{background:linear-gradient(180deg,rgba(24,24,38,.95),rgba(12,12,22,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(12px*var(--us)) calc(14px*var(--us));cursor:pointer;transition:border-color .12s ease,box-shadow .12s ease}
 .rec-card:hover{border-color:#e8c66a;box-shadow:0 0 14px rgba(232,198,106,.25)}
@@ -130,9 +132,15 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .rec-cause b{color:#d97a6e;font-weight:normal}
 .rec-date{margin-top:calc(8px*var(--us));font-size:calc(10.5px*var(--us));color:#565d72;letter-spacing:1px;line-height:1.5;overflow-wrap:anywhere}
 .rec-empty{color:#7d86a0;text-align:center;letter-spacing:2px;font-size:calc(12.5px*var(--us));padding:calc(18px*var(--us)) 0}
-.rec-detail{background:linear-gradient(180deg,rgba(22,22,34,.99),rgba(10,10,18,.99));border:2px solid rgba(232,198,106,.35);border-radius:10px;padding:calc(18px*var(--us)) calc(24px*var(--us));text-align:left}
-.rec-detail .sw-title{text-align:center;color:#e8c66a;font-size:calc(16px*var(--us));letter-spacing:4px;margin-bottom:calc(14px*var(--us))}
-.rec-back{margin-top:calc(14px*var(--us));width:100%;text-align:center}
+.rec-detail{background:linear-gradient(180deg,rgba(22,22,34,.99),rgba(10,10,18,.99));border:2px solid rgba(232,198,106,.35);border-radius:10px;padding:calc(18px*var(--us)) calc(24px*var(--us));text-align:left;display:flex;flex-direction:column;max-height:46vh;overflow:hidden}
+.rec-detail .sw-title{text-align:center;color:#e8c66a;font-size:calc(16px*var(--us));letter-spacing:4px;margin-bottom:calc(14px*var(--us));flex:0 0 auto}
+/* scrollable rows area — same thin gold scrollbar as the pause-menu stat lists */
+.rec-rows{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(232,198,106,.5) rgba(255,255,255,.05)}
+.rec-rows::-webkit-scrollbar{width:calc(6px*var(--us))}
+.rec-rows::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:calc(3px*var(--us))}
+.rec-rows::-webkit-scrollbar-thumb{background:rgba(232,198,106,.5);border-radius:calc(3px*var(--us))}
+.rec-rows::-webkit-scrollbar-thumb:hover{background:rgba(232,198,106,.75)}
+.rec-back{margin-top:calc(14px*var(--us));width:100%;text-align:center;flex:0 0 auto}
 .skglyph{font-size:calc(30px*var(--us));line-height:1.2;text-shadow:0 0 10px currentColor}
 .sw-cards{display:flex;flex-wrap:wrap;gap:calc(12px*var(--us));justify-content:center}
 .bcard{width:calc(102px*var(--us));background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(10px*var(--us)) calc(9px*var(--us))}
@@ -2793,7 +2801,12 @@ function fmtDate(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');
 function renderRecords(){recDetail=-1;renderRecordsInner();}
 function renderRecordsInner(){
   const el=$('titleRecords');
-  if(recDetail>=0&&records[recDetail]){el.innerHTML=recDetailHtml(records[recDetail],recDetail);el.scrollTop=0;return;}
+  if(recDetail>=0&&records[recDetail]){
+    el.classList.add('rec-detail-mode');
+    el.innerHTML=recDetailHtml(records[recDetail],recDetail);el.scrollTop=0;
+    const rw=el.querySelector('.rec-rows');if(rw)rw.scrollTop=0;return;
+  }
+  el.classList.remove('rec-detail-mode');
   if(!records.length){el.innerHTML='<div class="rec-empty">NO RUNS RECORDED YET — DIE TO LEAVE A TRACE</div>';return;}
   let html='<div class="rec-grid">';
   records.forEach((r,i)=>{
@@ -2808,7 +2821,7 @@ function renderRecordsInner(){
 }
 function recDetailHtml(r,i){
   const row=(name,val,tip)=>'<div class="sw-row"><span class="sw-name">'+name+'</span><span class="sw-num"><b>'+val+'</b></span><span class="sw-tip">'+(tip||'')+'</span></div>';
-  let html='<div class="rec-detail"><div class="sw-title">RUN #'+(records.length-i)+' — FLOOR '+(r.floor||0)+' · LEVEL '+(r.lvl||0)+'</div>'+
+  let html='<div class="rec-detail"><div class="sw-title">RUN #'+(records.length-i)+' — FLOOR '+(r.floor||0)+' · LEVEL '+(r.lvl||0)+'</div><div class="rec-rows">'+
     '<div class="sw-head"><span class="sw-name"></span><span class="sw-num">VALUE</span><span class="sw-tip"></span></div>'+
     row('DIED',fmtDate(r.t||Date.now()))+
     (r.v===GAME_VERSION?'':row('VERSION',r.v==null?'LEGACY':'v'+r.v,'recorded by a different game version — stats may not match current format'))+
@@ -2835,7 +2848,7 @@ function recDetailHtml(r,i){
     kb+=row('<span style="color:'+col+'">'+ETYPES[key].name.toUpperCase()+'</span>',n);
   }
   if(any)html+='<div class="sw-head" style="margin-top:calc(10px*var(--us))"><span class="sw-name">KILLS BY ENEMY</span><span class="sw-num">COUNT</span><span class="sw-tip"></span></div>'+kb;
-  html+='<div class="pbtn rec-back" id="recBack">BACK</div></div>';
+  html+='</div><div class="pbtn rec-back" id="recBack">BACK</div></div>';
   return html;
 }
 $('titleRecords').addEventListener('click',e=>{

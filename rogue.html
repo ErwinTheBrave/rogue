@@ -91,7 +91,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .pbtn.on{border-color:#e8c66a;color:#e8c66a}
 #swPanel,#settingsPanel{display:flex;justify-content:center;width:100%}
 #titleOpts{display:flex;gap:calc(8px*var(--us));justify-content:center;margin-bottom:calc(20px*var(--us))}
-#titleOpts+#settingsPanel{margin-top:calc(-8px*var(--us));margin-bottom:calc(20px*var(--us))}
+#title #settingsPanel{margin-bottom:calc(20px*var(--us))}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:calc(16px*var(--us));padding:calc(8px*var(--us)) 0;font-size:calc(12.5px*var(--us));letter-spacing:2px;color:#aeb6c8}
 .set-ctl{display:flex;align-items:center;gap:calc(12px*var(--us))}
 .set-ctl input[type=range]{width:calc(200px*var(--us));accent-color:#e8c66a;cursor:pointer}
@@ -231,7 +231,8 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 <div id="title" class="overlay">
   <h1>ROGUE</h1>
   <div class="sub">A WEBGL2 DESCENT · NO ASSETS · NO MERCY</div>
-  <div class="ctrls">
+  <div id="titleOpts"><div class="pbtn ptab on" id="titleTabControls">CONTROLS</div><div class="pbtn ptab" id="titleSettingsBtn">SETTINGS</div></div>
+  <div class="ctrls" id="titleCtrls">
     <span>WASD</span><span>move</span>
     <span>MOUSE</span><span>look</span>
     <span>LMB</span><span>attack (hold to keep swinging)</span>
@@ -240,7 +241,6 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
     <span>E</span><span>open chests &amp; secret doors</span>
     <span>RIFT</span><span>step into the cyan light to descend</span>
   </div>
-  <div id="titleOpts"><div class="pbtn ptab" id="titleSettingsBtn">SETTINGS</div></div>
   <div class="blink">CLICK TO DESCEND</div>
 </div>
 <div id="pauseOv" class="overlay hidden">
@@ -2441,13 +2441,16 @@ function placeSettings(where){
     if(setPanel.parentNode!==t)t.insertBefore(setPanel,t.querySelector('.blink'));
   }
 }
-$('titleSettingsBtn').addEventListener('click',e=>{
-  e.stopPropagation(); // opening settings must not start the run
-  const show=setPanel.classList.contains('hidden');
-  if(show)placeSettings('title');
-  setPanel.classList.toggle('hidden',!show);
-  $('titleSettingsBtn').classList.toggle('on',show);
-});
+/* title-screen tabs: CONTROLS (default) / SETTINGS — same shared settings panel */
+function titleTab(which){
+  $('titleTabControls').classList.toggle('on',which==='controls');
+  $('titleSettingsBtn').classList.toggle('on',which==='settings');
+  $('titleCtrls').classList.toggle('hidden',which!=='controls');
+  if(which==='settings'){placeSettings('title');setPanel.classList.remove('hidden');}
+  else setPanel.classList.add('hidden');
+}
+$('titleTabControls').addEventListener('click',e=>{e.stopPropagation();titleTab('controls');});
+$('titleSettingsBtn').addEventListener('click',e=>{e.stopPropagation();titleTab('settings');});
 function setPauseTab(tab){
   $('pcWrap').classList.toggle('hidden',tab!=='char');
   $('swPanel').classList.toggle('hidden',tab!=='bestiary'&&tab!=='run');

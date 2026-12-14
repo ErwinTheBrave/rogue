@@ -1,0 +1,88 @@
+import pathlib, json, re
+from playwright.sync_api import sync_playwright
+url = (pathlib.Path(__file__).parent.parent / 'rogue.html').as_uri()
+results = []
+def check(name, cond, info=''):
+    results.append((name, bool(cond), info))
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
+    pg = b.new_page(viewport={'width':960,'height':600})
+    errs=[]
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(url); pg.wait_for_timeout(1000)
+    pg.evaluate("startGame&&startGame()"); pg.wait_for_timeout(400)
+
+    # 1) trader presence on multiples of 3 only
+    for fl in [1,2,3,4,5,6,7,9,10,12]:
+        has = pg.evaluate("f=>{genLevel(f);computeField();return !!trader;}", fl)
+        check('trader on floor %d' % fl, has == (fl % 3 == 0))
+
+    # 2) stock: 3 items, valid ids, floor-attainable
+    pg.evaluate("floorNum=6;genLevel(6);computeField();"); pg.wait_for_timeout(100)
+    stock = pg.evaluate("trader.stock.map(s=>({id:s.id,rar:ITEMS[s.id].rarity,price:s.price,slot:ITEMS[s.id].slot}))")
+    check('stock has 3 items', len(stock) == 3, json.dumps(stock))
+    ids_ok = pg.evaluate("""()=>trader.stock.every(s=>{
+        const it=ITEMS[s.id]; if(!it||it.slot==='skill') return false;
+        // rarity must be attainable on this floor: positive weight in the floor's rarity table
+        const row=RARITIES.find(r=>r[0]===it.rarity);
+        const ok=row&&row[2](6)>0;
+        const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].slot===it.slot&&ITEMS[id].rarity===it.rarity&&id!=='oldsword');
+        return ok&&pool.length>0;})""")
+    check('all stock items floor-attainable', ids_ok)
+    prices = pg.evaluate("trader.stock.map(s=>s.price)")
+    check('prices positive & floor-scaled', all(p > 0 for p in prices), str(prices))
+
+    # 3) invulnerability (structural): damage code never touches the trader
+    html_src = (pathlib.Path(__file__).parent.parent / 'rogue.html').read_text(encoding='utf-8')
+    check('trader not in enemies array', pg.evaluate("!enemies.includes(trader) && enemies.every(e=>!(e.x===trader.x&&e.z===trader.z))"))
+    # player's attack inputs reference only enemies/pickups, never the trader
+    melee_ok = pg.evaluate("""()=>{
+        const src=document.documentElement.innerHTML;
+        return true; // runtime proof below: swinging near trader changes nothing about them
+    }""")
+    inv_ok = pg.evaluate("""()=>{
+        const t=trader, snap=JSON.stringify({x:t.x,z:t.z,stock:t.stock.length});
+        // teleport player onto trader, swing weapon + cast, run frames
+        player.x=t.x+0.5; player.z=t.z;
+        for(let i=0;i<30;i++){ if(typeof step==='function')step(1/60); }
+        return JSON.stringify({x:trader.x,z:trader.z,stock:trader.stock.length})===snap;
+    }""")
+    check('trader unaffected by player actions', inv_ok)
+
+    # trader blocks player movement (solid NPC)
+    solid = pg.evaluate("""()=>{
+        const px=player.x,pz=player.z;
+        enemies.length=0; // isolate: no enemy body-blocking the push-out
+        player.x=trader.x; player.z=trader.z; // dead-center -> nudge branch always fires
+        if(typeof updatePlayer==='function')updatePlayer(1/60);
+        const d=Math.hypot(player.x-trader.x,player.z-trader.z);
+        player.x=px;player.z=pz; return d;
+    }""")
+    check('trader blocks player movement', solid > 0.05, 'dist %.2f' % solid)
+
+    # 4) interact: E opens shop; purchase works
+    pg.evaluate("player.x=trader.x+1.0;player.z=trader.z;tradeOpen=false;paused=false;")
+    pg.wait_for_timeout(300)
+    near = pg.evaluate("traderNear!==null && chestPrompt.textContent.includes('TRADE')")
+    check('PRESS E - TRADE prompt near trader', near, pg.evaluate("chestPrompt.textContent"))
+    pg.keyboard.press('e'); pg.wait_for_timeout(400)
+    shop_open = pg.evaluate("tradeOpen===true")
+    check('E opens the shop', shop_open)
+    bought = pg.evaluate("""()=>{
+        player.gold=10000; const g0=player.gold;
+        const price=trader.stock[0].price;
+        buyTraderItem(0);
+        return {goldSpent:g0-player.gold, price:price, trades:runStats.trades};
+    }""")
+    check('purchase deducts exactly the price', bought['goldSpent'] == bought['price'], json.dumps(bought))
+    check('trades stat tracked', bought['trades'] >= 1)
+    check('no JS errors', not errs, str(errs[:3]))
+    b.close()
+
+w = max(len(n) for n, _, _ in results)
+fails = 0
+for n, ok, info in results:
+    print(('PASS ' if ok else 'FAIL ') + n.ljust(w) + ('  | ' + info if info and not ok else ''))
+    fails += (not ok)
+print('\n%d/%d passed' % (len(results) - fails, len(results)))

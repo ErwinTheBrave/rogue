@@ -302,6 +302,11 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
   <div class="sub" id="lootSub2"></div>
   <div id="lootBody2"></div>
 </div>
+<div id="tradeOv" class="overlay hidden">
+  <h1 style="font-size:calc(30px*var(--us));letter-spacing:calc(10px*var(--us))">THE TRADER</h1>
+  <div class="sub" id="tradeSub"></div>
+  <div id="tradeBody"></div>
+</div>
 <div id="fpsEl"></div>
 <div id="err"></div>
 <script>
@@ -963,7 +968,7 @@ function genLevel(fl,seedOverride){
   curFloorSeed=(seedOverride!==undefined)?(seedOverride>>>0):floorSeed(fl);
   rng=mulberry32(curFloorSeed|0);
   updateSeedLine();
-  grid.fill(1);explored.fill(0);torches=[];rooms=[];enemies.length=0;pickups.length=0;particles.length=0;chests.length=0;projectiles.length=0;chestNear=null;homeFields.clear();
+  grid.fill(1);explored.fill(0);torches=[];rooms=[];enemies.length=0;pickups.length=0;particles.length=0;chests.length=0;projectiles.length=0;chestNear=null;trader=null;traderNear=null;homeFields.clear();
   // rooms
   let att=0;
   while(att<90&&rooms.length<11){
@@ -1153,6 +1158,22 @@ function genLevel(fl,seedOverride){
       }
     }
   }
+  // ---- trader: sets up shop on every 3rd floor (3, 6, 9, ...) ----
+  // Sells 3 random items that could have been found on this floor (same rarity
+  // table chests roll from). Invulnerable: it is not in enemies[], so no player
+  // attack, projectile or skill can touch it, and no enemy targets it.
+  if(fl%3===0){
+    const pool2=rooms.length>2?rooms.slice(1):rooms;
+    for(let a=0;a<60&&!trader;a++){
+      const r=pool2[Math.floor(rng()*pool2.length)];
+      const x=r.x+0.5+rng()*(r.w-1),z=r.y+0.5+rng()*(r.h-1);
+      if(!free(x,z,0.45))continue;
+      if(Math.hypot(x-startPos.x,z-startPos.z)<5)continue;
+      if(Math.hypot(x-exitPos.x,z-exitPos.z)<2)continue;
+      if(chests.some(c=>Math.hypot(c.x-x,c.z-z)<1.6))continue;
+      trader={x,z,ph:rng()*6,stock:rollTraderStock(fl)};
+    }
+  }
   // pickups
   const dropPickup=(kind)=>{
     let x,z,tries=0;
@@ -1178,6 +1199,7 @@ const ETYPES={
   mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:200, speed:3.2,dmg:50,range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.22,kb:0.55,minFloor:1,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[];
+let trader=null; // the hooded merchant — present only on floors divisible by 3
 /* ---- enemy home-leash AI tuning ----
    aggro      : player closer than this AND visible (or closer than HEAR, "heard") → wakes up (idle → chase)
    leash      : player farther than this away → gives chase (chase → return)
@@ -1188,6 +1210,7 @@ let enemies=[],pickups=[],particles=[],chests=[],projectiles=[];
    reaggro    : while returning, a player this close makes it turn and fight */
 const ENEMY_AGGRO=15,ENEMY_LEASH=18,ENEMY_REAGGRO=8,ENEMY_HOME_RADIUS=20,ENEMY_PURSUIT=12,ENEMY_HEAR=3;
 let chestOpen=false,chestNear=null;
+let tradeOpen=false,traderNear=null;
 let secretDoors=[],secretPortals=[],secretNear=null;
 const secretCells=new Uint8Array(GW*GH); // chamber cells masked off the minimap until opened
 const secretSeen=new Uint8Array(GW*GH);  // set once a chamber cell is actually visible to the player
@@ -1315,7 +1338,7 @@ $('seedLine').addEventListener('click',e=>{
   try{navigator.clipboard.writeText(''+curFloorSeed);toast('Seed '+curFloorSeed+' copied','cyan');}catch(err){}
 });
 let runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0,gold:0};
-function newRunStats(){runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0,gold:0};}
+function newRunStats(){runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0,gold:0,trades:0};}
 let hitstop=0,shake=0,fovKick=0,tGlobal=0;
 let transition=null;        // {t,phase}
 let fieldTimer=0;
@@ -2317,6 +2340,7 @@ function showSwap(newId){
   keep.addEventListener('click',()=>{
     $('lootOv2').classList.add('hidden');
     toast('Kept '+cur.name,'');
+    if(tradeOpen){chestOpen=true;paused=true;return;} // the shop stays open behind this prompt
     chestOpen=false;paused=false;
     lastStatsKey='';updateStats();
     lockPointer();
@@ -2327,6 +2351,7 @@ function showSwap(newId){
     $('lootOv2').classList.add('hidden');
     equipItem(newId);
     toast(it.name+' equipped \u2014 '+cur.name+' stowed','gold');
+    if(tradeOpen){chestOpen=true;paused=true;return;} // the shop stays open behind this prompt
     chestOpen=false;paused=false;
     lastStatsKey='';updateStats();
     lockPointer();
@@ -2342,9 +2367,88 @@ function equipItem(id){
   renderPlayerCard();
   updateHUD();
 }
+/* ---- trader: every 3rd floor a hooded merchant sells 3 floor-appropriate items for gold ---- */
+const TRADE_PRICE={common:50,uncommon:80,magic:120,rare:180,epic:260,legendary:380};
+function tradePrice(rar,fl){return Math.round((TRADE_PRICE[rar]||60)*(1+0.10*(fl-1)));}
+function rollTraderStock(fl){
+  const stock=[],used={};
+  for(let guard=0;guard<200&&stock.length<3;guard++){
+    const rar=rollRarity(fl)[0];
+    const pool=Object.keys(ITEMS).filter(id=>id!=='oldsword'&&ITEMS[id].rarity===rar&&!used[id]);
+    if(!pool.length)continue;
+    const id=pool[Math.floor(rng()*pool.length)];
+    used[id]=1;
+    stock.push({id,price:tradePrice(rar,fl),sold:false});
+  }
+  return stock;
+}
+function openTrade(){
+  if(!trader)return;
+  traderNear=null;
+  $('chestPrompt').style.display='none';
+  sfx('chest');
+  chestOpen=true;paused=true;tradeOpen=true;
+  if(document.exitPointerLock)document.exitPointerLock();
+  renderTrade();
+  $('tradeOv').classList.remove('hidden');
+}
+function renderTrade(){
+  $('tradeSub').textContent='FLOOR '+floorNum+'  ·  YOUR GOLD: '+player.gold;
+  const body=$('tradeBody');body.innerHTML='';
+  const row=document.createElement('div');row.className='btnrow';
+  row.style.alignItems='stretch';
+  trader.stock.forEach((s,i)=>{
+    const it=ITEMS[s.id],col=rarCol(it.rarity);
+    const card=document.createElement('div');
+    card.className='lootcard';
+    card.style.borderColor=col;
+    card.style.boxShadow='0 0 18px '+col+'55';
+    if(s.sold)card.style.opacity=0.4;
+    card.innerHTML='<img class="pi" src="'+itemIcon(s.id)+'">'+
+      '<div class="pn">'+it.name+'</div>'+
+      '<div class="rn" style="color:'+col+'">'+it.rarity.toUpperCase()+' · '+(SLOT_LABEL[it.slot]||it.slot).toUpperCase()+'</div>'+
+      '<div class="pd">'+itemStatLines(it).join('<br>')+'</div>'+
+      '<div class="lootgold" style="'+(s.sold?'':(player.gold<s.price?'color:#e05555':''))+'">'+(s.sold?'SOLD OUT':'PRICE: '+s.price+' GOLD')+'</div>';
+    const btn=document.createElement('button');
+    btn.className='obtn gold';
+    btn.textContent=s.sold?'SOLD':(player.gold<s.price?'CAN\u2019T AFFORD':'BUY');
+    btn.disabled=s.sold||player.gold<s.price;
+    btn.addEventListener('click',()=>buyTraderItem(i));
+    card.appendChild(btn);
+    row.appendChild(card);
+  });
+  body.appendChild(row);
+  const row2=document.createElement('div');row2.className='btnrow';
+  const leave=document.createElement('button');
+  leave.className='obtn';leave.textContent='LEAVE';
+  leave.addEventListener('click',closeTrade);
+  row2.appendChild(leave);
+  body.appendChild(row2);
+}
+function closeTrade(){
+  tradeOpen=false;chestOpen=false;paused=false;
+  $('tradeOv').classList.add('hidden');
+  lastStatsKey='';updateStats();
+  lockPointer();
+}
+function buyTraderItem(i){
+  const s=trader.stock[i];
+  if(!s||s.sold)return;
+  if(player.gold<s.price){sfx('hurt');toast('Not enough gold','red');return;}
+  const it=ITEMS[s.id];
+  player.gold-=s.price;s.sold=true;
+  runStats.trades++;
+  sfx('gem');
+  toast('Bought '+it.name+' for '+s.price+' gold','gold');
+  renderTrade(); // refresh stock, gold display and affordability
+  lastStatsKey='';updateStats();
+  if(inventory[it.slot])showSwap(s.id); // slot occupied — swap prompt opens on top of the shop
+  else equipItem(s.id);
+}
 function tryOpenChest(){
   if(mode!=='play'||paused||chestOpen||transition)return;
   if(chestNear&&!chestNear.opened){if(chestNear.mimic)revealMimic(chestNear);else openChest(chestNear);return;}
+  if(traderNear){openTrade();return;}
   if(secretNear&&!secretNear.opened)openSecretDoor(secretNear);
 }
 // the chest was a trap: it peels open into a monster instead of giving loot
@@ -2683,6 +2787,7 @@ function showRunStats(){
   html+='<div class="sw-row"><span class="sw-name">POTIONS</span><span class="sw-num"><b>'+runStats.potions+'</b></span><span class="sw-tip">quaffed (+35 HP each)</span></div>';
   html+='<div class="sw-row"><span class="sw-name">CRYSTALS</span><span class="sw-num"><b>'+runStats.crystals+'</b></span><span class="sw-tip">ancient gems (+20 mana each)</span></div>';
   html+='<div class="sw-row"><span class="sw-name">GOLD</span><span class="sw-num"><b>'+runStats.gold+'</b></span><span class="sw-tip">coins looted from kills this run</span></div>';
+  html+='<div class="sw-row"><span class="sw-name">TRADES</span><span class="sw-num"><b>'+runStats.trades+'</b></span><span class="sw-tip">items bought from traders</span></div>';
   html+='<div class="sw-row"><span class="sw-name">SECRETS</span><span class="sw-num"><b>'+runStats.secretsFound+' / '+runStats.secretsMade+'</b></span><span class="sw-tip">chambers opened / generated so far</span></div>';
   $('swTitle').textContent='RUN STATS — FLOOR '+floorNum;
   $('swBody').innerHTML=html;
@@ -3146,6 +3251,17 @@ function updatePlayer(dt){
         // enemy-side pass then pushes it the rest of the way to contact)
     }
   }
+  // the trader is a solid, unkillable NPC — the player can't walk through them
+  if(trader){
+    const dx=player.x-trader.x,dz=player.z-trader.z,d=Math.hypot(dx,dz);
+    if(d<0.85){
+      if(d>0.001){
+        const push=0.85-d;
+        if(!moveEnt(player,dx/d*push,dz/d*push,0.32))
+          moveEnt(player,-dz/d*push,dx/d*push,0.32);
+      }else{player.x+=0.05;player.z+=0.05;}
+    }
+  }
   if(player.moving)player.bobT+=dt*9.5;
   // explore + field — only cells inside the 90° vision cone AND with clear
   // line of sight are revealed; walls block discovery (no peeking around corners).
@@ -3163,17 +3279,20 @@ function updatePlayer(dt){
     if(c.opened)continue;
     if(Math.hypot(c.x-player.x,c.z-player.z)<1.7){chestNear=c;break;}
   }
+  // trader proximity prompt (same interaction key as chests)
+  traderNear=null;
+  if(trader&&Math.hypot(trader.x-player.x,trader.z-player.z)<1.9)traderNear=trader;
   // mossy secret door proximity (only when not right at a chest)
   secretNear=null;
-  if(!chestNear){
+  if(!chestNear&&!traderNear){
     for(const d of secretDoors){
       if(d.opened)continue;
       if(Math.hypot(d.i+0.5-player.x,d.j+0.5-player.z)<1.7){secretNear=d;break;}
     }
   }
-  $('chestPrompt').style.display=(chestNear||secretNear)?'block':'none';
-  $('chestPrompt').textContent=chestNear?'PRESS E — OPEN CHEST':'PRESS E — THIS WALL SOUNDS HOLLOW';
-  $('tE').classList.toggle('show',!!(chestNear||secretNear));
+  $('chestPrompt').style.display=(chestNear||traderNear||secretNear)?'block':'none';
+  $('chestPrompt').textContent=chestNear?'PRESS E — OPEN CHEST':traderNear?'PRESS E — TRADE':'PRESS E — THIS WALL SOUNDS HOLLOW';
+  $('tE').classList.toggle('show',!!(chestNear||traderNear||secretNear));
   // exit check (main rift + any secret rift)
   if(!transition){
     let onPortal=Math.hypot(player.x-exitPos.x,player.z-exitPos.z)<0.75;
@@ -3656,6 +3775,27 @@ function render(){
           boxAt(-0.2,bh+0.09,0, 0.07,0.195,bd+0.015, GOLD, yaw, c.x, c.z);
         }
       }
+      // ---- trader: hooded merchant, slowly turns to face the player ----
+      if(trader){
+        const tw=Math.atan2(player.x-trader.x,player.z-trader.z); // same facing convention as enemy sprites
+        const tglow=0.9+0.1*Math.sin(t*2.4+trader.ph);
+        const ROBE=[0.30*tglow,0.20*tglow,0.44*tglow],ROBE2=[0.22*tglow,0.14*tglow,0.34*tglow];
+        const TRIM=[0.85*tglow,0.66*tglow,0.25*tglow],EYE=[0.35*tglow,1.5*tglow,1.7*tglow];
+        const tb=0.02*Math.sin(t*2+trader.ph); // idle bob
+        boxAt(0,0.34+tb,0, 0.56,0.68,0.44, ROBE, tw, trader.x, trader.z);      // robe skirt
+        boxAt(0,0.82+tb,0, 0.42,0.32,0.32, ROBE2, tw, trader.x, trader.z);     // torso
+        boxAt(0,0.66+tb,0, 0.46,0.07,0.36, TRIM, tw, trader.x, trader.z);      // belt
+        boxAt(0,1.00+tb,0, 0.54,0.10,0.36, TRIM, tw, trader.x, trader.z);      // shoulder trim
+        boxAt(0,1.13+tb,0, 0.20,0.18,0.20, ROBE2, tw, trader.x, trader.z);     // hood
+        boxAt(0,1.24+tb,-0.01, 0.26,0.12,0.26, ROBE, tw, trader.x, trader.z);  // hood crown
+        boxAt(0,1.11+tb,0.10, 0.13,0.11,0.03, [0.04,0.03,0.07], tw, trader.x, trader.z); // face shadow
+        boxAt(-0.035,1.12+tb,0.12, 0.032,0.026,0.012, EYE, tw, trader.x, trader.z);      // eyes
+        boxAt(0.035,1.12+tb,0.12, 0.032,0.026,0.012, EYE, tw, trader.x, trader.z);
+        // floating gold coin above the hood — "goods for sale" signal
+        const tcY=t*2.2,tcY2=1.52+0.04*Math.sin(t*3+trader.ph);
+        boxAt(0,tcY2,0, 0.17,0.035,0.17, [0.95*tglow,0.68*tglow,0.16*tglow], tcY, trader.x, trader.z);
+        boxAt(0,tcY2+0.006,0, 0.11,0.05,0.11, [1.30*tglow,1.00*tglow,0.30*tglow], tcY, trader.x, trader.z);
+      }
       // ---- pickups: 3D potion flasks & crystal shards (same lit pass) ----
       for(const p of pickups){
         const bobY=0.05+Math.sin(t*3+p.ph)*0.025;
@@ -4055,6 +4195,15 @@ function drawMinimap(){
       mapCtx.fillRect(ci*S+S*0.15,cj*S+S*0.15,S*0.7,S*0.7);
     }
   }
+  // trader marker — purple dot with a gold rim, only on explored cells
+  if(trader){
+    const ti=Math.floor(trader.x),tj=Math.floor(trader.z);
+    if(ti>=0&&tj>=0&&ti<GW&&tj<GH&&explored[tj*GW+ti]&&!secretCells[tj*GW+ti]){
+      mapCtx.beginPath();mapCtx.arc((ti+0.5)*S,(tj+0.5)*S,S*0.5,0,6.29);
+      mapCtx.fillStyle='#9a6aff';mapCtx.fill();
+      mapCtx.strokeStyle='#ffd94a';mapCtx.lineWidth=1;mapCtx.stroke();
+    }
+  }
   // player arrow
   {
     const px=player.x*S,pz=player.z*S;
@@ -4075,8 +4224,9 @@ function startGame(){
   player.hp=player.maxhp;player.invuln=0;player.atkCd=0;player.swingT=9;
   player.level=1;player.xp=0;player.gold=0;
   resetPlayerStats();
-  chestOpen=false;chestNear=null;
+  chestOpen=false;chestNear=null;tradeOpen=false;traderNear=null;
   $('chestOv').classList.add('hidden');
+  $('tradeOv').classList.add('hidden');
   $('chestPrompt').style.display='none';
   genLevel(1);
   player.x=startPos.x;player.z=startPos.z;
@@ -4103,6 +4253,7 @@ function descend(){
   player.pitch=0;player.invuln=1;player.reviveUsed=false;
   computeField();
   toast('Floor '+floorNum+'  ·  +100  ·  the air grows heavy','cyan');
+  if(floorNum%3===0)toast('A trader sets up shop here — press E to browse','gold');
 }
 let last=performance.now();
 let menuTick=0;

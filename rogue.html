@@ -818,6 +818,7 @@ function sfx(name){
     case 'hit':   aTone('sine',230,52,0.11,0.55); aNoise(0.06,0.3,'highpass',900,2400); break;
     case 'crit':  aTone('sine',260,45,0.14,0.6); aNoise(0.08,0.35,'highpass',700,2600); aTone('triangle',900,1500,0.12,0.22,0.02); break;
     case 'kill':  aTone('square',290,55,0.26,0.3); aNoise(0.24,0.28,'lowpass',1400,180); break;
+    case 'break': aNoise(0.16,0.3,'lowpass',2000,250); aTone('triangle',230,65,0.13,0.3); aNoise(0.06,0.22,'highpass',1100,2600); break;
     case 'hurt':  aTone('sawtooth',150,55,0.24,0.42); aNoise(0.16,0.22,'lowpass',700,140); break;
     case 'pickup':aTone('sine',620,1150,0.09,0.3); aTone('sine',950,1600,0.1,0.24,0.07); break;
     case 'gem':   aTone('sine',880,1320,0.08,0.26); aTone('sine',1320,1980,0.1,0.2,0.06); break;
@@ -1013,7 +1014,7 @@ function genLevel(fl,seedOverride){
   curFloorSeed=(seedOverride!==undefined)?(seedOverride>>>0):floorSeed(fl);
   rng=mulberry32(curFloorSeed|0);
   updateSeedLine();
-  grid.fill(1);explored.fill(0);torches=[];rooms=[];enemies.length=0;pickups.length=0;particles.length=0;chests.length=0;projectiles.length=0;chestNear=null;trader=null;traderNear=null;homeFields.clear();
+  grid.fill(1);explored.fill(0);torches=[];rooms=[];enemies.length=0;pickups.length=0;particles.length=0;chests.length=0;containers.length=0;projectiles.length=0;chestNear=null;trader=null;traderNear=null;homeFields.clear();
   // rooms
   let att=0;
   while(att<90&&rooms.length<11){
@@ -1219,17 +1220,17 @@ function genLevel(fl,seedOverride){
       trader={x,z,ph:rng()*6,stock:rollTraderStock(fl)};
     }
   }
-  // pickups
-  const dropPickup=(kind)=>{
+  // breakable crates & urns — scattered loot containers, one hit to smash
+  // (replace the old floor-spawned potions/gems; loot table lives in breakContainer)
+  const dropContainer=(kind)=>{
     let x,z,tries=0;
     do{
       const r=rooms[Math.floor(rng()*rooms.length)];
       x=r.x+0.7+rng()*(r.w-1.4);z=r.y+0.7+rng()*(r.h-1.4);tries++;
-    }while(tries<30&&!free(x,z,0.3));
-    pickups.push({kind,x,z,ph:rng()*6});
+    }while(tries<30&&(!free(x,z,0.3)||chests.some(c=>Math.hypot(c.x-x,c.z-z)<1.2)||containers.some(c=>Math.hypot(c.x-x,c.z-z)<0.9)));
+    containers.push({kind,x,z,ph:rng()*6,yaw:rng()*Math.PI});
   };
-  for(let n=0;n<3;n++)dropPickup('potion');
-  for(let n=0;n<4;n++)dropPickup('gem');
+  for(let n=0;n<7;n++)dropContainer(rng()<0.5?'crate':'urn');
   buildWorld();
   computeField();
 }
@@ -1243,7 +1244,7 @@ const ETYPES={
   golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:120,armor:15,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
   mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:240, speed:3.2,dmg:100,armor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:1,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
-let enemies=[],pickups=[],particles=[],chests=[],projectiles=[];
+let enemies=[],pickups=[],particles=[],chests=[],projectiles=[],containers=[];
 let trader=null; // the hooded merchant — present only on floors divisible by 3
 /* ---- enemy home-leash AI tuning ----
    aggro      : player closer than this AND visible (or closer than HEAR, "heard") → wakes up (idle → chase)
@@ -1289,6 +1290,45 @@ function enemyXp(type){
     case 'mimic' :return 125+f*5;
   }
   return 10+f;
+}
+
+/* ---- crates & urns: breakable 1-hit scenery. Destruction loot table,
+   equal 1/4 each: potion · ancient gem · gold (15–20 + 3×floor) · imp ---- */
+function breakContainer(c){
+  const i=containers.indexOf(c);if(i<0)return;
+  containers.splice(i,1);
+  runStats.smashed++;
+  const clay=c.kind==='urn',what=clay?'urn':'crate';
+  sfx('break');
+  shake=Math.min(shake+0.3,1);
+  sparkBurst(c.x,0.4,c.z,clay?20:14,clay?[0.72,0.42,0.24]:[0.55,0.36,0.17],2.6,3);
+  for(let n=0;n<10;n++) // shard chips fly with gravity
+    addP(c.x+(rng()-0.5)*0.3,0.15+rng()*0.4,c.z+(rng()-0.5)*0.3,
+      (rng()-0.5)*3.2,0.8+rng()*2.2,(rng()-0.5)*3.2,0.5+rng()*0.3,0.07,
+      clay?0.62:0.5,clay?0.36:0.31,clay?0.2:0.14,0.95,1,true);
+  const roll=Math.floor(rng()*4);
+  if(roll===0){
+    pickups.push({kind:'potion',x:c.x,z:c.z,ph:rng()*6});
+    toast('The '+what+' bursts — a potion spills out!','');
+  }else if(roll===1){
+    pickups.push({kind:'gem',x:c.x,z:c.z,ph:rng()*6});
+    toast('The '+what+' bursts — an ancient gem!','cyan');
+  }else if(roll===2){
+    const amt=15+Math.floor(rng()*6)+3*floorNum; // 15–20 + 3 per floor
+    pickups.push({kind:'gold',amt,x:c.x,z:c.z,ph:rng()*6});
+    toast('The '+what+' bursts — gold inside!','gold');
+  }else{
+    spawnEnemy('imp',c.x,c.z,1,1);
+    sfx('growl');
+    sparkBurst(c.x,0.6,c.z,16,[0.75,0.5,1.0],3,1);
+    toast('An imp bursts out of the '+what+'!','');
+  }
+}
+function breakContainersAt(x,z,r){
+  for(let i=containers.length-1;i>=0;i--){
+    const c=containers[i];
+    if(Math.hypot(c.x-x,c.z-z)<=r)breakContainer(c);
+  }
 }
 
 /* --------------------------- particles --------------------------- */
@@ -1384,8 +1424,8 @@ $('seedLine').addEventListener('click',e=>{
   e.stopPropagation();
   try{navigator.clipboard.writeText(''+curFloorSeed);toast('Seed '+curFloorSeed+' copied','cyan');}catch(err){}
 });
-let runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0,gold:0};
-function newRunStats(){runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0,gold:0,trades:0};}
+let runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0,gold:0,smashed:0};
+function newRunStats(){runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0,gold:0,trades:0,smashed:0};}
 let hitstop=0,shake=0,fovKick=0,tGlobal=0;
 let transition=null;        // {t,phase}
 let fieldTimer=0;
@@ -2792,7 +2832,7 @@ function recVerTag(r){
 function recordRun(){
   records.unshift({t:Date.now(),v:GAME_VERSION,seed:runSeed,floor:floorNum,lvl:player.level,xp:Math.floor(player.xp),
     kills,time:Math.floor(runTime),gold:player.gold,looted:runStats.gold,cause:deathCause,
-    chests:runStats.chests,mimics:runStats.mimics,potions:runStats.potions,crystals:runStats.crystals,
+    chests:runStats.chests,mimics:runStats.mimics,potions:runStats.potions,crystals:runStats.crystals,smashed:runStats.smashed,
     trades:runStats.trades,secretsFound:runStats.secretsFound,secretsMade:runStats.secretsMade,
     killsBy:Object.assign({},runStats.kills)});
   if(records.length>REC_MAX)records.length=REC_MAX;
@@ -2837,6 +2877,7 @@ function recDetailHtml(r,i){
     row('MIMICS',r.mimics||0,'mimics ambushed you')+
     row('POTIONS',r.potions||0,'quaffed (+35 HP each)')+
     row('CRYSTALS',r.crystals||0,'ancient gems (+20 mana each)')+
+    row('CRATES & URNS',r.smashed||0,'crates & urns smashed')+
     row('TRADES',r.trades||0,'items bought from traders')+
     row('SECRETS',(r.secretsFound||0)+' / '+(r.secretsMade||0),'chambers opened / generated')+
     row('SEED',r.seed==null?'—':r.seed,'run seed — replay with ?seed='+r.seed);
@@ -3103,6 +3144,7 @@ function showRunStats(){
   html+='<div class="sw-row"><span class="sw-name">MIMICS</span><span class="sw-num"><b>'+runStats.mimics+'</b></span><span class="sw-tip">ambushed you this run</span></div>';
   html+='<div class="sw-row"><span class="sw-name">POTIONS</span><span class="sw-num"><b>'+runStats.potions+'</b></span><span class="sw-tip">quaffed (+35 HP each)</span></div>';
   html+='<div class="sw-row"><span class="sw-name">CRYSTALS</span><span class="sw-num"><b>'+runStats.crystals+'</b></span><span class="sw-tip">ancient gems (+20 mana each)</span></div>';
+  html+='<div class="sw-row"><span class="sw-name">CRATES & URNS</span><span class="sw-num"><b>'+runStats.smashed+'</b></span><span class="sw-tip">smashed for loot</span></div>';
   html+='<div class="sw-row"><span class="sw-name">GOLD</span><span class="sw-num"><b>'+runStats.gold+'</b></span><span class="sw-tip">coins looted from kills this run</span></div>';
   html+='<div class="sw-row"><span class="sw-name">TRADES</span><span class="sw-num"><b>'+runStats.trades+'</b></span><span class="sw-tip">items bought from traders</span></div>';
   html+='<div class="sw-row"><span class="sw-name">SECRETS</span><span class="sw-num"><b>'+runStats.secretsFound+' / '+runStats.secretsMade+'</b></span><span class="sw-tip">chambers opened / generated so far</span></div>';
@@ -3257,6 +3299,17 @@ function playerAttack(){
       }
     }
   }
+  // breakable crates/urns — same swing arc, smashed in one hit
+  for(let i=containers.length-1;i>=0;i--){
+    const c=containers[i];
+    const dx=c.x-player.x,dz=c.z-player.z;
+    const d=Math.hypot(dx,dz);
+    if(d>2.0)continue;
+    const dot=(dx*fx+dz*fz)/Math.max(d,0.001);
+    if(!player.omni&&dot<0.42&&d>0.7)continue;
+    breakContainer(c);
+    hitAny=true;
+  }
   if(hitAny){
     hitstop=0.055;shake=Math.min(shake+0.4,1);
     $('xh').classList.add('hit');
@@ -3284,6 +3337,7 @@ const SKILLS={
         damageEnemy(e,d*(1-P.falloff*dd/R),false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
         if(e.state!=='dead')e.burnT=P.burn;
       }
+      breakContainersAt(player.x,player.z,R);
       if(any){hitstop=0.05;shake=Math.min(shake+0.35,1);}
       sfx('cast');
     }},
@@ -3299,6 +3353,7 @@ const SKILLS={
         damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
         if(e.state!=='dead')e.slowT=P.slow;
       }
+      breakContainersAt(player.x,player.z,R);
       if(any)shake=Math.min(shake+0.25,1);
       sfx('cast');
     }},
@@ -3328,6 +3383,7 @@ const SKILLS={
         addP(player.x+Math.cos(a)*0.6,0.4+rng()*0.8,player.z+Math.sin(a)*0.6,
           Math.cos(a)*3,0.4,Math.sin(a)*3,0.35,0.06,0.9,0.78,0.4,0.8,false);
       }
+      breakContainersAt(player.x,player.z,R);
       if(any){hitstop=0.05;shake=Math.min(shake+0.4,1);}
       sfx('swing');
     }},
@@ -4110,6 +4166,27 @@ function render(){
           lidAt(0,bh+0.09,0, bw,0.18,bd, WOOD2, yaw, 0, c.x, c.z);       // closed lid
           boxAt(0.2,bh+0.09,0, 0.07,0.195,bd+0.015, GOLD, yaw, c.x, c.z); // lid straps
           boxAt(-0.2,bh+0.09,0, 0.07,0.195,bd+0.015, GOLD, yaw, c.x, c.z);
+        }
+      }
+      // ---- crates & urns: breakable scenery (same lit pass) ----
+      for(const c of containers){
+        const g=1+0.10*Math.sin(t*3+c.ph); // faint shimmer — "smashable" signal
+        if(c.kind==='crate'){
+          const WOODC=[0.40*g,0.25*g,0.11*g],STRAP=[0.20*g,0.21*g,0.26*g];
+          boxAt(0,0.20,0, 0.52,0.40,0.52, WOODC, c.yaw, c.x, c.z);                 // body
+          boxAt(0,0.03,0, 0.57,0.06,0.57, [0.32*g,0.21*g,0.10*g], c.yaw, c.x, c.z); // base skirt
+          boxAt(0,0.20,0, 0.545,0.09,0.545, STRAP, c.yaw, c.x, c.z);               // mid metal band
+          boxAt(0,0.425,0, 0.56,0.09,0.56, [0.30*g,0.19*g,0.09*g], c.yaw, c.x, c.z); // lid planks
+          boxAt(0,0.20,0, 0.555,0.40,0.12, STRAP, c.yaw, c.x, c.z);                  // cross strap X
+          boxAt(0,0.20,0, 0.12,0.40,0.555, STRAP, c.yaw, c.x, c.z);                  // cross strap Z
+        }else{
+          const CLAY=[0.60*g,0.29*g,0.15*g],CLAY2=[0.40*g,0.18*g,0.09*g];
+          boxAt(0,0.035,0, 0.24,0.07,0.24, CLAY2, c.yaw, c.x, c.z);                // foot
+          boxAt(0,0.24,0, 0.40,0.34,0.40, CLAY, c.yaw, c.x, c.z);                  // belly
+          boxAt(0,0.26,0, 0.44,0.07,0.44, CLAY2, c.yaw, c.x, c.z);                 // painted band
+          boxAt(0,0.45,0, 0.30,0.12,0.30, CLAY, c.yaw, c.x, c.z);                  // shoulder
+          boxAt(0,0.55,0, 0.17,0.14,0.17, CLAY, c.yaw, c.x, c.z);                  // neck
+          boxAt(0,0.645,0, 0.26,0.07,0.26, CLAY2, c.yaw, c.x, c.z);                // rim lip
         }
       }
       // ---- trader: hooded merchant, slowly turns to face the player ----

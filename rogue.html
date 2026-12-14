@@ -1347,7 +1347,7 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   level:1,xp:0,gold:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
-  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,evasion:0,
+  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,evasion:0,armorPiercing:0,
   mana:50,maxmana:50,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,shockOnHit:false,
@@ -1356,7 +1356,7 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,
     mana:50,maxmana:50,hpRegen:0,manaRegen:0,
-    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,slowOnHit:false,shockOnHit:false,
+    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,armorPiercing:0,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=[];player.skillCd={};player.skillLv={};
   for(const k in owned)delete owned[k];
@@ -2729,6 +2729,7 @@ function renderPlayerCard(){
     ['SKILL CD','<b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>'] /* skill cd reduction: effective cd = base × this */
   ];
   if(player.evasion>0)rows.push(['EVASION','<b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>']); /* hidden at the 0 baseline */
+  if(player.armorPiercing>0)rows.push(['ARMOR PIERCING','<b style="color:#ffb066">'+Math.round(player.armorPiercing*100)+'%</b>']); /* hidden at the 0 baseline */
   if(player.lifesteal>0)rows.push(['LIFESTEAL','<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.hpRegen>0)rows.push(['HP REGEN','<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push(['MANA REGEN','<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
@@ -3244,8 +3245,9 @@ function damageEnemy(e,dmg,crit,nx,nz){
     sfx('dodge');
     return;
   }
-  /* enemy armor: same curve as the player's — each point shaves 5% of incoming damage */
-  const eAr=t.armor||0;
+  /* enemy armor: same curve as the player's — each point shaves 5% of incoming damage;
+     armor piercing strips that fraction of the enemy's armor first (capped at 1.0 -> armor fully ignored, negatives clamp to 0) */
+  const eAr=(t.armor||0)*(1-Math.min(1,Math.max(0,player.armorPiercing)));
   if(eAr>0)dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,eAr)));
   e.hp-=dmg;e.flash=1;
   const kb=(t.kb||1)*(crit?7:4.5)*player.kbMul;
@@ -4193,7 +4195,8 @@ function updateStats(){
     IC.as+'ATK SPD <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
     IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'+ /* HUD line only when the stat is modified */
     (player.skillCdMul!==1?'<br>'+IC.dash+'SKILL CD <b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>':'')+
-    (player.evasion>0?'<br>'+IC.spd+'EVASION <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':''); /* HUD line only while the stat is non-zero */
+    (player.evasion>0?'<br>'+IC.spd+'EVASION <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+
+    (player.armorPiercing>0?'<br>'+IC.dmg+'ARMOR PIERCING <b style="color:#ffb066">'+Math.round(player.armorPiercing*100)+'%</b>':''); /* HUD line only while the stat is non-zero */
   const tags=[];
   if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');
   if(player.armor>0)tags.push('ARM '+player.armor);

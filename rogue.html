@@ -2442,7 +2442,7 @@ function placeSettings(where){
   if(where==='pause'&&setPanel.parentNode!==setHome.parent)setHome.parent.insertBefore(setPanel,setHome.next);
   else if(where==='title'){
     const t=$('title');
-    if(setPanel.parentNode!==t)t.insertBefore(setPanel,t.querySelector('.blink'));
+    if(setPanel.parentNode!==t)t.insertBefore(setPanel,$('descendBtn')); // keep DESCEND at the bottom
   }
 }
 /* title-screen tabs: CONTROLS (default) / SETTINGS — same shared settings panel */

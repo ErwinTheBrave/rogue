@@ -262,6 +262,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
       <div class="set-row"><span>FPS COUNTER</span><div class="pbtn" id="optFps">FPS: OFF</div></div>
       <div class="set-row"><span>MAP SIZE</span><div class="set-ctl"><input type="range" id="optMapSize" min="50" max="200" step="5"><b id="optMapSizeVal">100%</b></div></div>
       <div class="set-row"><span>MAP OPACITY</span><div class="set-ctl"><input type="range" id="optMapOpacity" min="20" max="100" step="5"><b id="optMapOpacityVal">100%</b></div></div>
+      <div class="set-row"><span>CAMERA SENSITIVITY</span><div class="set-ctl"><input type="range" id="optSens" min="25" max="200" step="5"><b id="optSensVal">100%</b></div></div>
     </div>
   </div>
   <div class="blink" id="pauseHint" style="margin-top:24px">CLICK TO RESUME</div>
@@ -2397,8 +2398,9 @@ document.addEventListener('mousemove',e=>{
   // locked = always look; unlocked = drag-look fallback (hold any button)
   const locked=document.pointerLockElement===canvas;
   if(!locked&&e.buttons===0)return;
-  player.yaw-=e.movementX*0.0022;
-  player.pitch=clamp(player.pitch-e.movementY*0.0022,-1.45,1.45);
+  const sens=0.0022*(OPTS.sens||1);  // SETTINGS → CAMERA SENSITIVITY
+  player.yaw-=e.movementX*sens;
+  player.pitch=clamp(player.pitch-e.movementY*sens,-1.45,1.45);
 });
 function lockPointer(){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{
@@ -2421,6 +2423,8 @@ function applyOpts(){
   $('optMapSize').value=ms;$('optMapSizeVal').textContent=ms+'%';
   $('optMapOpacity').value=mo;$('optMapOpacityVal').textContent=mo+'%';
   mapCv.style.opacity=(OPTS.mapOpacity==null?1:OPTS.mapOpacity);
+  const se=Math.round(100*(OPTS.sens||1));
+  $('optSens').value=se;$('optSensVal').textContent=se+'%';
   fitMap();
 }
 /* pause-menu tabs: CHARACTER / BESTIARY / RUN STATS */
@@ -2652,6 +2656,7 @@ function showRunStats(){
 $('optFps').addEventListener('click',e=>{e.stopPropagation();OPTS.fps=!OPTS.fps;saveOpts();applyOpts();});
 $('optMapSize').addEventListener('input',e=>{e.stopPropagation();OPTS.mapSize=e.target.value/100;saveOpts();applyOpts();});
 $('optMapOpacity').addEventListener('input',e=>{e.stopPropagation();OPTS.mapOpacity=e.target.value/100;saveOpts();applyOpts();});
+$('optSens').addEventListener('input',e=>{e.stopPropagation();OPTS.sens=e.target.value/100;saveOpts();applyOpts();});
 document.querySelectorAll('#pauseOpts .ptab').forEach(b=>{
   b.addEventListener('click',e=>{
     e.stopPropagation();
@@ -2708,8 +2713,9 @@ addEventListener('touchmove',e=>{
       e.preventDefault();
     }else if(t.identifier===lookId){
       if(!paused&&!chestOpen&&mode==='play'){
-        player.yaw-=(t.clientX-lookX)*0.0045;
-        player.pitch=clamp(player.pitch-(t.clientY-lookY)*0.0028,-1.45,1.45);
+        const ts=(OPTS.sens||1);  // touch look scales with the same setting
+        player.yaw-=(t.clientX-lookX)*0.0045*ts;
+        player.pitch=clamp(player.pitch-(t.clientY-lookY)*0.0028*ts,-1.45,1.45);
       }
       lookX=t.clientX;lookY=t.clientY;
       e.preventDefault();

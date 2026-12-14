@@ -10,12 +10,12 @@ as-is; prose sections are documentation, not synced).
 
 | key | display | HP | DMG | armor | evasion | speed | attack range | minFloor | XP formula | size (w×h) | kb resist | notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `grunt` | Goblin | **60** | **15** | 4 | 0 | 2.5 | 1.25 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
-| `imp` | Imp | **38** | **10** | 2 | 0 | 3.5 | 1.05 | 4 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
-| `brute` | Brute | **140** | **30** | 8 | 0 | 2 | 1.55 | 3 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.46) |
-| `wraith` | Wraith | **100** | **20** | 0 | 0.4 | 2.8 | 7.5 (min 3.2) | 4 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion |
-| `golem` | Golem | **280** | **60** | 15 | 0 | 1.75 | 1.85 | 6 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.60), drops loot |
-| `mimic` | Mimic | **200** | **50** | 10 | 0 | 3.2 | 1.45 | 1 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
+| `grunt` | Goblin | **70** | **30** | 4 | 0 | 2.5 | 1.25 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
+| `imp` | Imp | **50** | **25** | 2 | 0 | 3.5 | 1.05 | 4 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
+| `brute` | Brute | **140** | **60** | 8 | 0 | 2 | 1.55 | 3 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.35) |
+| `wraith` | Wraith | **100** | **50** | 0 | 0.4 | 2.8 | 7.5 (min 3.2) | 4 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion |
+| `golem` | Golem | **280** | **120** | 15 | 0 | 1.75 | 1.85 | 6 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.50), drops loot |
+| `mimic` | Mimic | **240** | **100** | 10 | 0 | 3.2 | 1.45 | 1 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
 
 ### Armor
 
@@ -50,11 +50,11 @@ Melee hits only land if the player is within `range + 0.55` when the windup fini
 
 | enemy | windup `wd` (s) | cooldown (s) | full cycle (s) | attacks / s |
 |---|---|---|---|---|
-| Goblin | 0.4 | 0.8 | 1.2 | ~0.83 |
-| Imp | 0.3 | 0.7 | 1.0 | 1.00 |
-| Brute | 0.45 | 1.0 | 1.45 | ~0.69 |
+| Goblin | 0.3 | 0.7 | 1.0 | 1.00 |
+| Imp | 0.2 | 0.5 | 0.7 | ~1.43 |
+| Brute | 0.35 | 1.0 | 1.35 | ~0.74 |
 | Wraith | 0.5 | 1.5 | 2.0 | 0.50 |
-| Golem | 0.60 | 1.15 | 1.75 | ~0.57 |
+| Golem | 0.5 | 1.1 | 1.6 | ~0.63 |
 | Mimic | 0.2 | 1.0 | 1.2 | ~0.83 |
 
 Other timing values:

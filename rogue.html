@@ -82,6 +82,8 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 #pauseOpts{display:flex;gap:calc(8px*var(--us));margin-top:calc(14px*var(--us));flex-wrap:wrap;justify-content:center}
 /* FPS switcher: pinned to the top-left corner of the pause menu */
 #optFps{position:absolute;left:calc(12px*var(--us));top:calc(12px*var(--us))}
+/* pause menu: header (PAUSED / seed / tabs) sticks to the top, panels flow below */
+#pauseOv{justify-content:flex-start;padding-top:calc(20px*var(--us));overflow-y:auto}
 /* pause-menu tabs */
 .ptab{opacity:.7;border-color:rgba(232,198,106,.22)}
 .ptab:hover{opacity:1}

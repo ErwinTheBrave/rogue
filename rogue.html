@@ -126,6 +126,8 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .rec-head{color:#e8c66a;font-size:calc(12.5px*var(--us));letter-spacing:2px;margin-bottom:calc(8px*var(--us));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-nums{display:grid;grid-template-columns:1fr 1fr;gap:calc(4px*var(--us)) calc(10px*var(--us));font-size:calc(11.5px*var(--us));letter-spacing:1px;color:#8b93a8}
 .rec-nums b{color:#cfd6e6;font-weight:normal}
+.rec-cause{margin-top:calc(7px*var(--us));font-size:calc(11px*var(--us));letter-spacing:1px;color:#b3564e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-cause b{color:#d97a6e;font-weight:normal}
 .rec-date{margin-top:calc(8px*var(--us));font-size:calc(10.5px*var(--us));color:#565d72;letter-spacing:1px;line-height:1.5;overflow-wrap:anywhere}
 .rec-empty{color:#7d86a0;text-align:center;letter-spacing:2px;font-size:calc(12.5px*var(--us));padding:calc(18px*var(--us)) 0}
 .rec-detail{background:linear-gradient(180deg,rgba(22,22,34,.99),rgba(10,10,18,.99));border:2px solid rgba(232,198,106,.35);border-radius:10px;padding:calc(18px*var(--us)) calc(24px*var(--us));text-align:left}
@@ -2765,9 +2767,14 @@ const REC_MAX=50;
 let records=[],recDetail=-1; /* recDetail = index of the run shown in detail view, -1 = card list */
 try{const r=JSON.parse(localStorage.getItem('rogueRecords')||'[]');if(Array.isArray(r))records=r.filter(x=>x&&typeof x==='object');}catch(err){}
 function saveRecords(){try{localStorage.setItem('rogueRecords',JSON.stringify(records));}catch(err){}}
+let deathCause=null; /* enemy type key that dealt the killing blow (set in damagePlayer) */
+function recCauseLabel(c){
+  if(c&&ETYPES[c]){const n=ETYPES[c].name;return (/^[aeiou]/i.test(n)?'AN ':'A ')+n.toUpperCase();}
+  return 'THE DUNGEON';
+}
 function recordRun(){
   records.unshift({t:Date.now(),seed:runSeed,floor:floorNum,lvl:player.level,xp:Math.floor(player.xp),
-    kills,time:Math.floor(runTime),gold:player.gold,looted:runStats.gold,
+    kills,time:Math.floor(runTime),gold:player.gold,looted:runStats.gold,cause:deathCause,
     chests:runStats.chests,mimics:runStats.mimics,potions:runStats.potions,crystals:runStats.crystals,
     trades:runStats.trades,secretsFound:runStats.secretsFound,secretsMade:runStats.secretsMade,
     killsBy:Object.assign({},runStats.kills)});
@@ -2787,6 +2794,7 @@ function renderRecordsInner(){
       '<div class="rec-head">RUN #'+(records.length-i)+'</div>'+
       '<div class="rec-nums"><span>FLOOR <b>'+(r.floor||0)+'</b></span><span>LVL <b>'+(r.lvl||0)+'</b></span>'+
       '<span>TIME <b>'+fmtTime(r.time||0)+'</b></span><span>KILLS <b>'+(r.kills||0)+'</b></span></div>'+
+      '<div class="rec-cause">SLAIN BY <b>'+recCauseLabel(r.cause)+'</b></div>'+
       '<div class="rec-date">GOLD '+(r.gold||0)+' · '+fmtDate(r.t||Date.now())+'</div></div>';
   });
   el.innerHTML=html+'</div>';
@@ -2796,6 +2804,7 @@ function recDetailHtml(r,i){
   let html='<div class="rec-detail"><div class="sw-title">RUN #'+(records.length-i)+' — FLOOR '+(r.floor||0)+' · LEVEL '+(r.lvl||0)+'</div>'+
     '<div class="sw-head"><span class="sw-name"></span><span class="sw-num">VALUE</span><span class="sw-tip"></span></div>'+
     row('DIED',fmtDate(r.t||Date.now()))+
+    row('SLAIN BY',recCauseLabel(r.cause),'what dealt the killing blow')+
     row('FLOOR',r.floor||0,'deepest floor reached')+
     row('LEVEL',r.lvl||0,'character level at death')+
     row('TIME',fmtTime(r.time||0),'active dungeon time (menus paused)')+
@@ -3491,10 +3500,11 @@ function damagePlayer(dmg,src){
       return;
     }
     player.hp=0;mode='dead';
+    deathCause=(src&&ETYPES[src.type])?src.type:null; /* remember the killer for the death screen + RECORDS card */
     recordRun(); /* archive the final run stats for the title-screen RECORDS tab */
     document.exitPointerLock&&document.exitPointerLock();
     sfx('die');
-      $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b><br>kills <b>'+kills+'</b> · gold <b>'+player.gold+'</b> · time <b>'+fmtTime(runTime)+'</b>';
+      $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b> · slain by '+recCauseLabel(deathCause)+'<br>kills <b>'+kills+'</b> · gold <b>'+player.gold+'</b> · time <b>'+fmtTime(runTime)+'</b>';
     setTimeout(()=>$('deathOv').classList.remove('hidden'),450);
   }
 }

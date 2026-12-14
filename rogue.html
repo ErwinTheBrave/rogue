@@ -1522,7 +1522,7 @@ const ITEMS={
        python sync_items.py
      Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE; the hand-rolled literals
      in ITEMS may carry stale bonuses and are wiped at load below. */
-  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg'];
+  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg','apierce'];
   const DOC_BONUS={
   adderring:{aspd:0.1,crit:0.07},
   bandedaxe:{critDmg:0.05,kb:1.25},
@@ -1549,8 +1549,8 @@ const ITEMS={
   dreamcirclet:{mmax:25,mregen:0.2},
   duskrender:{crit:0.1,critDmg:0.15,ls:0.05},
   eagleye:{crit:0.03,critDmg:0.05},
-  echosaber:{crit:0.1,critDmg:0.15,dmgPct:0.05},
-  eclipsereaver:{aspd:0.08,dmgPct:0.12,kb:1.35},
+  echosaber:{apierce:3,crit:0.1,critDmg:0.15},
+  eclipsereaver:{aspd:0.12,dmgPct:0.15,kb:1.35},
   embersilk:{hp:40,hregen:0.5},
   emberwall:{armor:12,dr:12,spd:-0.15},
   eternalshroud:{armor:15,dr:10,hregen:2,spd:-0.1},
@@ -1571,12 +1571,12 @@ const ITEMS={
   ironblade:{dmgPct:0.05},
   ironhelm:{armor:3,hp:20},
   jerkin:{armor:3},
-  kingseal:{aspd:0.25,crit:0.1,eva:0.2,hregen:2},
+  kingseal:{apierce:5,aspd:0.25,eva:0.2,hregen:2},
   leathcap:{armor:1},
   lionarmor:{armor:15,hp:100,hregen:1,thorns:0.45},
   luckybead:{mmax:5},
   marchboots:{armor:3,spd:0.05},
-  martyrband:{critDmg:0.2,hregen:1,ls:0.1},
+  martyrband:{apierce:3,critDmg:0.2,ls:0.1},
   moonlit:{aspd:-0.1,dr:7},
   moonstone:{mmax:10,mregen:0.2},
   mosstread:{dr:4,spd:0.05},
@@ -1586,13 +1586,13 @@ const ITEMS={
   ragcloak:{hp:30},
   riftcharm:{dashCd:0.85,mmax:15},
   ruinpendant:{hregen:1.5,mmax:50,mregen:0.7,skillCd:0.75},
-  runegreatblade:{crit:0.07,dmgPct:0.1},
+  runegreatblade:{apierce:3,crit:0.07},
   rustgreatsword:{dmgPct:0.05},
   sandals:{dashCd:0.9},
   shadowfist:{dmgPct:0.07,hp:25},
   silkrobe:{armor:5,hp:25},
   silversaber:{aspd:0.07,crit:0.07},
-  skyfall:{critDmg:0.3,dmgPct:0.1,kb:1.35},
+  skyfall:{apierce:4,critDmg:0.3,kb:1.35},
   slateband:{aspd:0.05,ls:0.03},
   sovereign:{hp:50,mmax:75,mregen:1,vis:3},
   spikes:{armor:3,thorns:0.1},
@@ -1603,7 +1603,7 @@ const ITEMS={
   stormstrider:{dashCd:0.6,dr:6,spd:0.2},
   stormtalis:{dashCd:0.75,mmax:35,mregen:0.5},
   studdedvest:{armor:3,hp:20},
-  sunsever:{aspd:0.15,crit:0.1,critDmg:0.4,kb:1.5},
+  sunsever:{apierce:6,aspd:0.15,crit:0.1,critDmg:0.4},
   swiftstep:{dashCd:0.8,spd:0.1},
   tactigloves:{crit:0.03,kb:1.15},
   talonbeast:{hregen:0.6,ls:0.06,thorns:0.15},
@@ -1620,7 +1620,7 @@ const ITEMS={
   westwind:{armor:10,dashCd:0.5,eva:0.3,spd:0.25},
   woodaxe:{critDmg:0.05},
   workgloves:{hp:10},
-  worldbreaker:{crit:0.15,critDmg:0.25,dmgPct:0.15,ls:0.08},
+  worldbreaker:{apierce:8,crit:0.15,critDmg:0.25,dmgPct:0.15},
   worldwaker:{armor:12,dashCd:0.7,dr:7,hp:50},
   wornboots:{dr:2},
   wyrmscale:{dr:10,spd:-0.14,thorns:0.35}
@@ -2052,7 +2052,7 @@ function recalcEquipment(hard){
   player.dmgAdd=w?w.dmg[1]-w.dmg[0]:8;
   player.baseAtkSpd=w?w.atkSpd:1.5;
   /* sum bonuses from every equipped item */
-  const n={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,kbM:1,dashM:1,skCdM:1,shock:false};
+  const n={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,kbM:1,dashM:1,skCdM:1,shock:false};
   for(const s of INV_SLOTS){
     const it=inventory[s]?ITEMS[inventory[s]]:null;if(!it)continue;
     n.hp+=it.hp||0;n.dr+=it.dr||0;n.crit+=it.crit||0;n.ls+=it.ls||0;n.spd+=it.spd||0;
@@ -2060,7 +2060,7 @@ function recalcEquipment(hard){
     n.vis+=it.vis||0;
     n.armor+=it.armor||0;
     n.hregen+=it.hregen||0;n.mregen+=it.mregen||0;n.mmax+=it.mmax||0;n.cdmg+=it.critDmg||0;
-    n.eva+=it.eva||0;
+    n.eva+=it.eva||0;n.apierce+=it.apierce||0;
     if(it.kb)n.kbM*=it.kb;
     if(it.dashCd)n.dashM*=it.dashCd;
     if(it.skillCd)n.skCdM*=it.skillCd;
@@ -2068,7 +2068,7 @@ function recalcEquipment(hard){
   }
   /* hard=true: player stat fields were just reset to baseline, so only the
      maxhp contribution needs undoing (maxhp persists across resets) */
-  const o=hard?{hp:eqTot.hp,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,kbM:1,dashM:1,skCdM:1,shock:false}:eqTot;
+  const o=hard?{hp:eqTot.hp,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,kbM:1,dashM:1,skCdM:1,shock:false}:eqTot;
   const dHp=n.hp-o.hp;
   if(dHp>0)player.hp+=dHp; /* equipping HP gear heals the gained amount */
   player.maxhp+=dHp;
@@ -2088,6 +2088,7 @@ function recalcEquipment(hard){
   player.dmgMul+=n.dmgPct-o.dmgPct;
   player.thorns=Math.max(0,player.thorns+n.thorns-o.thorns);
   player.evasion=Math.max(0,player.evasion+n.eva-o.eva); /* ratio dodge chance (rolled in damagePlayer) */
+  player.armorPiercing=Math.max(0,player.armorPiercing+n.apierce-o.apierce); /* flat: enemy armor −pts before the ×0.95 curve */
   player.skillCdMul*=n.skCdM/o.skCdM; /* skill cd gear; same convention as the Chrono Sigil power */
   player.invulnBonus=Math.max(0,player.invulnBonus+n.invuln-o.invuln);
   player.kbMul*=n.kbM/o.kbM;
@@ -2122,6 +2123,7 @@ function itemStatLines(it){
   if(it.mregen)L.push(SI.mregen+'+'+it.mregen.toFixed(1)+' mana/s regen');
   if(it.mmax)L.push(SI.mana+'+'+it.mmax+' max mana');
   if(it.eva)L.push(SI.spd+'+'+Math.round(it.eva*100)+'% evasion');
+  if(it.apierce)L.push(SI.dmg+'+'+it.apierce+' armor piercing');
   return L;
 }
 

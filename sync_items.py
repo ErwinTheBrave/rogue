@@ -38,6 +38,7 @@ PATTERNS = [
     (re.compile(NUM + r"%\s*crit$", re.I),                "crit",    0.01, None),
     (re.compile(NUM + r"%\s*lifesteal$", re.I),           "ls",      0.01, None),
     (re.compile(NUM + r"%\s*evasion$", re.I),             "eva",     0.01, None),
+    (re.compile(NUM + r"\s*armor pierce$", re.I),         "apierce", 1,    int),
     (re.compile(r"[x\u00d7]" + NUM + r"\s*knockback$", re.I), "kb",     1,    None),
     (re.compile(r"[x\u00d7]" + NUM + r"\s*dash cd$", re.I),   "dashCd",   1,    None),
     (re.compile(r"[x\u00d7]" + NUM + r"\s*skill cd$", re.I),  "skillCd",  1,    None),
@@ -112,7 +113,7 @@ def main():
         "     Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE; the hand-rolled literals\n"
         "     in ITEMS may carry stale bonuses and are wiped at load below. */\n"
         "  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns',"
-        "'invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg'];\n"
+        "'invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg','apierce'];\n"
         f"  const DOC_BONUS={bonustojs(bonus)};\n"
         f"  const DOC_WEAPON={wepstojs(weapons)};\n"
         f"  const DOC_PRICE={pricestojs(prices)};\n"

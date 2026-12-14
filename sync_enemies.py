@@ -4,8 +4,9 @@
 Parses the base-stats table and the XP-reward table in enemies.md and
 patches rogue.html in place:
   * ETYPES[key]: name, hp, dmg, armor, evasion, speed, range (+ wraith's minRange),
-    xp fallback, w, h, kb, minFloor
-  * enemyXp(): the per-type formula (constant + floor x K)
+    w, h, kb, minFloor
+  * enemyXp(): the per-type formula from the base table's 'XP formula' column
+    (the static xp: field inside ETYPES is a code-only fallback, left untouched)
 Code-only fields (tex, col, tip, ranged, projSpeed, hover, alpha, wd)
 are left untouched. After editing enemies.md run:  python sync_enemies.py
 """
@@ -36,7 +37,8 @@ def parse_base(lines):
         st = {"name": disp, "hp": int(num(d["HP"])), "dmg": int(num(d["DMG"])),
               "armor": int(num(d["armor"])), "eva": num(d["evasion"]),
               "speed": num(d["speed"]), "minFloor": int(num(d["minFloor"])),
-              "xp": int(num(d["XP (fallback)"])), "kb": num(d["kb resist"])}
+              "kb": num(d["kb resist"]),
+              "xpExpr": parse_formula(d["XP formula"].strip().strip("`").strip())}
         rng = d["attack range"]
         mr = re.search(NUM + r"\s*\(min\s*" + NUM + r"\)", rng)
         st["range"] = num(mr.group(1)) if mr else num(rng)
@@ -46,21 +48,9 @@ def parse_base(lines):
         stats[key] = st
     return stats
 
-def parse_xp(lines):
-    """-> {display_name: js_expr} from the XP rewards table"""
-    out, on = {}, False
-    for ln in lines:
-        if ln.startswith("## XP rewards"): on = True; continue
-        if on and ln.startswith("## "): break
-        m = re.match(r"^\|\s*([^|`]+?)\s*\|\s*`([^`]+)`\s*\|\s*$", ln)
-        if not m or m.group(1).strip().lower() == "enemy": continue
-        name, formula = m.group(1).strip(), m.group(2)
-        expr = parse_formula(formula)
-        out[name] = expr
-    return out
-
 def parse_formula(formula):
     """'19 + floor', '50 + floor\u00d72', '125 + floor*5' -> '19+f', '50+f*2', ..."""
+    formula = formula.replace("`", "")
     parts = [p.strip() for p in formula.split("+")]
     const = float(parts[0])
     mult = 1
@@ -81,7 +71,6 @@ FIELD_RE = {  # field -> regex applied inside the one ETYPES line for the key
     "speed":    re.compile(r"(speed:\s*)" + NUM),
     "range":    re.compile(r"(?<![A-Za-z])(range:\s*)" + NUM),
     "minRange": re.compile(r"(minRange:\s*)" + NUM),
-    "xp":       re.compile(r"(xp:\s*)" + NUM),
     "minFloor": re.compile(r"(minFloor:\s*)" + NUM),
     "w":        re.compile(r"(?<![A-Za-z])(w:\s*)" + NUM),
     "h":        re.compile(r"(?<![A-Za-z])(h:\s*)" + NUM),
@@ -91,7 +80,6 @@ FIELD_RE = {  # field -> regex applied inside the one ETYPES line for the key
 def main():
     lines = DOC.read_text(encoding="utf-8").splitlines()
     stats = parse_base(lines)
-    xps = parse_xp(lines)
     if not stats: print("no base-stat rows parsed from enemies.md"); sys.exit(1)
     src = GAME.read_text(encoding="utf-8")
 
@@ -110,6 +98,7 @@ def main():
         if not m: print("no ETYPES line for", key); sys.exit(1)
         line, ln0 = m.group(0), 0
         for f, v in st.items():
+            if f == "xpExpr": continue  # patched into enemyXp(), not ETYPES
             pat = FIELD_RE[f]
             rep = (r"\g<1>" + str(v) + r"\g<2>") if f == "name" else r"\g<1>" + fmt(v)
             line, cnt = pat.subn(rep, line, count=1)
@@ -124,18 +113,14 @@ def main():
         block = block[:m.start()] + line + block[m.end():]
     src = src[:b0] + block + src[b1:]
 
-    # enemyXp switch cases
-    if len(xps) != len(stats): print("XP table/doc name mismatch:", sorted(xps)); sys.exit(1)
-    key_by_disp = {st["name"].strip().lower(): k for k, st in stats.items()}
-    for disp, expr in xps.items():
-        k = key_by_disp.get(disp.lower())
-        if not k: print("XP row name not found among enemies:", disp); sys.exit(1)
+    # enemyXp switch cases — one per base-stat row, from its XP formula column
+    for k, st in stats.items():
         pat = re.compile(r"(case '" + k + r"'\s*:return\s*)[^;]+(;)", re.I)
-        src, cnt = pat.subn(r"\g<1>" + expr + r"\g<2>", src, count=1)
+        src, cnt = pat.subn(r"\g<1>" + st["xpExpr"] + r"\g<2>", src, count=1)
         if cnt != 1: print("enemyXp case not found for", k); sys.exit(1)
 
     GAME.write_text(src, encoding="utf-8")
-    print(f"patched {n} ETYPES fields for {len(stats)} enemies + {len(xps)} XP formulas")
+    print(f"patched {n} ETYPES fields for {len(stats)} enemies + {len(stats)} XP formulas")
 
 if __name__ == "__main__":
     main()

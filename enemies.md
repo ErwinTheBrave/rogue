@@ -1,21 +1,21 @@
 # ROGUE — Enemy Reference
 
 **This file is the source of truth for enemy base stats and XP rewards.**
-After editing the base-stats table or XP table, run `python sync_enemies.py` —
-it rewrites the matching fields in the `ETYPES` registry and `enemyXp()` in
+After editing the base-stats table, run `python sync_enemies.py` —
+it rewrites the matching fields in the `ETYPES` registry and the `enemyXp()` formulas in
 `rogue.html` (code-only fields like textures, colors, AI flags, tips are kept
 as-is; prose sections are documentation, not synced).
 
 ## Base stats (`ETYPES`)
 
-| key | display | HP | DMG | armor | evasion | speed | attack range | minFloor | XP (fallback) | size (w×h) | kb resist | notes |
+| key | display | HP | DMG | armor | evasion | speed | attack range | minFloor | XP formula | size (w×h) | kb resist | notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `grunt` | Goblin | **60** | **15** | 2 | 0 | 2.5 | 1.25 | 1 | 10 | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
-| `imp` | Imp | **38** | **10** | 0 | 0 | 3.5 | 1.05 | 4 | 12 | 0.60×0.66 | 1.35 | Tiny, fragile, painfully fast |
-| `brute` | Brute | **140** | **30** | 6 | 0 | 2 | 1.55 | 3 | 25 | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.46) |
-| `wraith` | Wraith | **100** | **19** | 0 | 0.4 | 2.8 | 7.5 (min 3.2) | 4 | 22 | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion |
-| `golem` | Golem | **280** | **46** | 12 | 0 | 1.75 | 1.85 | 6 | 55 | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.60), drops loot |
-| `mimic` | Mimic | **200** | **50** | 4 | 0 | 3.2 | 1.45 | 1 | 60 | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
+| `grunt` | Goblin | **60** | **15** | 2 | 0 | 2.5 | 1.25 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
+| `imp` | Imp | **38** | **10** | 0 | 0 | 3.5 | 1.05 | 4 | `24 + floor` | 0.60×0.66 | 1.35 | Tiny, fragile, painfully fast |
+| `brute` | Brute | **140** | **30** | 6 | 0 | 2 | 1.55 | 3 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup (`wd` 0.46) |
+| `wraith` | Wraith | **100** | **19** | 0 | 0.4 | 2.8 | 7.5 (min 3.2) | 4 | `40 + floor×2` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion |
+| `golem` | Golem | **280** | **46** | 12 | 0 | 1.75 | 1.85 | 6 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut (`wd` 0.60), drops loot |
+| `mimic` | Mimic | **200** | **50** | 4 | 0 | 3.2 | 1.45 | 1 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
 
 ### Armor
 
@@ -32,6 +32,14 @@ depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 (Gob
 just a blue italic MISS float and the dodge sfx. It gates **every** `damageEnemy` call (melee, skill
 AoEs, phoenix burst, thorns reflect); the burn DoT subtracts HP directly in the enemy update and is
 unaffected. Only the **Wraith** has it: `eva: 0.4` (40%). Bestiary shows an EVASION row when `eva > 0`.
+
+### XP
+
+Each enemy's reward scales with floor depth per the **XP formula** column above (implemented in
+`enemyXp(type)` using the global `floorNum`; `sync_enemies.py` reads the column and rewrites the
+matching `enemyXp` case). XP is stored per-enemy as `e.xp` at spawn; kill rewards use
+`e.xp || t.xp || 0` — the static `xp:` numbers still inside `ETYPES` are only a safety fallback and
+are no longer synced from this doc.
 
 Buff applied 2026-12-12 (old → new): Goblin 42/11→60/15 · Imp 26/7→38/10 · Brute 95/22→140/30 ·
 Wraith 70/14→100/19 · Golem 190/34→280/46 · Mimic 120/26→200/50 (first buffed to 170/35,
@@ -72,19 +80,6 @@ and keep this table in sync by hand.)
 
 - **Mimics** hide in chests (20% chance of one extra chest per floor is a mimic). On reveal (`revealMimic`) it spawns with the **same floor scaling as normal spawns** (HP ×(1+0.07(f−1)), DMG ×(1+0.05(f−1)) — the former ×1.4 HP / ×1.15 DMG ambush bonus was removed), instantly in `chase` state with no windup grace (`atkCd` 0.3) — it ambushed you.
 - **Golem nests** in secret chambers (30% of chambers roll chest / portal / golem nest).
-
-## XP rewards (`enemyXp(type)`, scale with floor)
-
-| enemy | formula |
-|---|---|
-| Goblin | `19 + floor` |
-| Imp | `24 + floor` |
-| Brute | `50 + floor×2` |
-| Wraith | `40 + floor×2` |
-| Golem | `100 + floor×4` |
-| Mimic | `125 + floor×5` |
-
-XP is stored per-enemy as `e.xp` at spawn; kill rewards use `e.xp || t.xp || 0`.
 
 ## Gold drops (on kill, from `damageEnemy`)
 

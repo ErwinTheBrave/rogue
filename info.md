@@ -8,6 +8,9 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - `powers.md` → power-up draft pool, rarities, effects (`python sync_powers.py`)
 - `skills.md` → skill data table: names, descriptions, cooldowns, mana costs, dmg/heal params with level formulas (`python sync_skills.py` regenerates the `SKPARAMS` block)
 
+## Game version
+- **`GAME_VERSION`** constant at the top of the `<script>` block — currently **`'0.5'`** (versioning starts here). Shown on the title screen as a dim `v0.5` line under the subtitle (`#titleVer`, filled at startup from the constant). Bump the constant on every release round.
+
 ## Working rules (how this repo is managed)
 - **Canonical file:** `F:\unsloth projects\rogue\rogue.html` (git repo, branch `main`). Edit THIS copy — the chat sandbox (`C:\Users\Stanislav\.unsloth\studio\sandbox\__LOCALID_6WHeWRz\rogue.html`) holds an old duplicate; ignore it. `C:\Users\Stanislav\Downloads\rogue.html` is a stale pre-XP version.
 - **Commit after every round of changes** with a message describing the change. `git add rogue.html` (+ new files if any).

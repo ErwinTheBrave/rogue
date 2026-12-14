@@ -2467,7 +2467,8 @@ function equipItem(id){
   updateHUD();
 }
 /* ---- trader: every 3rd floor a hooded merchant sells 3 floor-appropriate items for gold ---- */
-/* price is an item property (ITEMS[id].price, sourced from items.md) — not derived from rarity or floor */
+/* price is an item property (ITEMS[id].price, sourced from items.md) — not derived from rarity or floor.
+   Traders haggle: the listed price varies ±10% around it (some deals better, some worse). */
 function rollTraderStock(fl){
   const stock=[],used={};
   for(let guard=0;guard<200&&stock.length<3;guard++){
@@ -2476,7 +2477,7 @@ function rollTraderStock(fl){
     if(!pool.length)continue;
     const id=pool[Math.floor(rng()*pool.length)];
     used[id]=1;
-    stock.push({id,price:ITEMS[id].price,sold:false});
+    stock.push({id,price:Math.max(1,Math.round(ITEMS[id].price*(0.9+rng()*0.2))),sold:false});
   }
   return stock;
 }

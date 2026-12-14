@@ -118,6 +118,19 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .sw-row .sw-name{min-width:calc(88px*var(--us))}
 .sw-tip{color:#767e94;font-size:calc(11px*var(--us));flex:1}
 .sw-empty{color:#7d86a0;text-align:center;padding:calc(12px*var(--us)) 0;letter-spacing:2px;font-size:calc(12.5px*var(--us))}
+/* ---- title screen: RECORDS tab — past-run cards + detail view ---- */
+#titleRecords{width:min(calc(760px*var(--us)),94vw);max-height:46vh;overflow-y:auto;margin-bottom:calc(20px*var(--us));text-align:left;cursor:default}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(170px*var(--us)),1fr));gap:calc(10px*var(--us))}
+.rec-card{background:linear-gradient(180deg,rgba(24,24,38,.95),rgba(12,12,22,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(12px*var(--us)) calc(14px*var(--us));cursor:pointer;transition:border-color .12s ease,box-shadow .12s ease}
+.rec-card:hover{border-color:#e8c66a;box-shadow:0 0 14px rgba(232,198,106,.25)}
+.rec-head{color:#e8c66a;font-size:calc(12.5px*var(--us));letter-spacing:2px;margin-bottom:calc(8px*var(--us));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-nums{display:grid;grid-template-columns:1fr 1fr;gap:calc(4px*var(--us)) calc(10px*var(--us));font-size:calc(11.5px*var(--us));letter-spacing:1px;color:#8b93a8}
+.rec-nums b{color:#cfd6e6;font-weight:normal}
+.rec-date{margin-top:calc(8px*var(--us));font-size:calc(10.5px*var(--us));color:#565d72;letter-spacing:1px;line-height:1.5;overflow-wrap:anywhere}
+.rec-empty{color:#7d86a0;text-align:center;letter-spacing:2px;font-size:calc(12.5px*var(--us));padding:calc(18px*var(--us)) 0}
+.rec-detail{background:linear-gradient(180deg,rgba(22,22,34,.99),rgba(10,10,18,.99));border:2px solid rgba(232,198,106,.35);border-radius:10px;padding:calc(18px*var(--us)) calc(24px*var(--us));text-align:left}
+.rec-detail .sw-title{text-align:center;color:#e8c66a;font-size:calc(16px*var(--us));letter-spacing:4px;margin-bottom:calc(14px*var(--us))}
+.rec-back{margin-top:calc(14px*var(--us));width:100%;text-align:center}
 .skglyph{font-size:calc(30px*var(--us));line-height:1.2;text-shadow:0 0 10px currentColor}
 .sw-cards{display:flex;flex-wrap:wrap;gap:calc(12px*var(--us));justify-content:center}
 .bcard{width:calc(102px*var(--us));background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(10px*var(--us)) calc(9px*var(--us))}
@@ -258,7 +271,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
   <h1>ROGUE</h1>
   <div class="sub">A WEBGL2 DESCENT · NO ASSETS · NO MERCY</div>
   <div id="titleVer"></div>
-  <div id="titleOpts"><div class="pbtn ptab on" id="titleTabControls">CONTROLS</div><div class="pbtn ptab" id="titleSettingsBtn">SETTINGS</div></div>
+  <div id="titleOpts"><div class="pbtn ptab on" id="titleTabControls">CONTROLS</div><div class="pbtn ptab" id="titleSettingsBtn">SETTINGS</div><div class="pbtn ptab" id="titleRecordsBtn">RECORDS</div></div>
   <div class="ctrls" id="titleCtrls">
     <span>WASD</span><span>move</span>
     <span>MOUSE</span><span>look</span>
@@ -268,6 +281,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
     <span>E</span><span>open chests &amp; secret doors</span>
     <span>RIFT</span><span>step into the cyan light to descend</span>
   </div>
+  <div id="titleRecords" class="hidden"></div>
   <div class="pbtn" id="descendBtn">DESCEND</div>
 </div>
 <div id="pauseOv" class="overlay hidden">
@@ -2731,16 +2745,88 @@ function placeSettings(where){
     if(setPanel.parentNode!==t)t.insertBefore(setPanel,$('descendBtn')); // keep DESCEND at the bottom
   }
 }
-/* title-screen tabs: CONTROLS (default) / SETTINGS — same shared settings panel */
+/* title-screen tabs: CONTROLS (default) / SETTINGS / RECORDS — same shared settings panel */
 function titleTab(which){
   $('titleTabControls').classList.toggle('on',which==='controls');
   $('titleSettingsBtn').classList.toggle('on',which==='settings');
+  $('titleRecordsBtn').classList.toggle('on',which==='records');
   $('titleCtrls').classList.toggle('hidden',which!=='controls');
+  $('titleRecords').classList.toggle('hidden',which!=='records');
+  if(which==='records')renderRecords();
   if(which==='settings'){placeSettings('title');setPanel.classList.remove('hidden');}
   else setPanel.classList.add('hidden');
 }
 $('titleTabControls').addEventListener('click',e=>{e.stopPropagation();titleTab('controls');});
 $('titleSettingsBtn').addEventListener('click',e=>{e.stopPropagation();titleTab('settings');});
+$('titleRecordsBtn').addEventListener('click',e=>{e.stopPropagation();titleTab('records');});
+
+/* ---- run records: final stats of every finished run (localStorage.rogueRecords, newest first, max 50) ---- */
+const REC_MAX=50;
+let records=[],recDetail=-1; /* recDetail = index of the run shown in detail view, -1 = card list */
+try{const r=JSON.parse(localStorage.getItem('rogueRecords')||'[]');if(Array.isArray(r))records=r.filter(x=>x&&typeof x==='object');}catch(err){}
+function saveRecords(){try{localStorage.setItem('rogueRecords',JSON.stringify(records));}catch(err){}}
+function recordRun(){
+  records.unshift({t:Date.now(),seed:runSeed,floor:floorNum,lvl:player.level,xp:Math.floor(player.xp),
+    kills,time:Math.floor(runTime),gold:player.gold,looted:runStats.gold,
+    chests:runStats.chests,mimics:runStats.mimics,potions:runStats.potions,crystals:runStats.crystals,
+    trades:runStats.trades,secretsFound:runStats.secretsFound,secretsMade:runStats.secretsMade,
+    killsBy:Object.assign({},runStats.kills)});
+  if(records.length>REC_MAX)records.length=REC_MAX;
+  saveRecords();
+}
+function fmtDate(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');
+  return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function renderRecords(){recDetail=-1;renderRecordsInner();}
+function renderRecordsInner(){
+  const el=$('titleRecords');
+  if(recDetail>=0&&records[recDetail]){el.innerHTML=recDetailHtml(records[recDetail],recDetail);el.scrollTop=0;return;}
+  if(!records.length){el.innerHTML='<div class="rec-empty">NO RUNS RECORDED YET — DIE TO LEAVE A TRACE</div>';return;}
+  let html='<div class="rec-grid">';
+  records.forEach((r,i)=>{
+    html+='<div class="rec-card" data-i="'+i+'">'+
+      '<div class="rec-head">RUN #'+(records.length-i)+'</div>'+
+      '<div class="rec-nums"><span>FLOOR <b>'+(r.floor||0)+'</b></span><span>LVL <b>'+(r.lvl||0)+'</b></span>'+
+      '<span>TIME <b>'+fmtTime(r.time||0)+'</b></span><span>KILLS <b>'+(r.kills||0)+'</b></span></div>'+
+      '<div class="rec-date">GOLD '+(r.gold||0)+' · '+fmtDate(r.t||Date.now())+'</div></div>';
+  });
+  el.innerHTML=html+'</div>';
+}
+function recDetailHtml(r,i){
+  const row=(name,val,tip)=>'<div class="sw-row"><span class="sw-name">'+name+'</span><span class="sw-num"><b>'+val+'</b></span><span class="sw-tip">'+(tip||'')+'</span></div>';
+  let html='<div class="rec-detail"><div class="sw-title">RUN #'+(records.length-i)+' — FLOOR '+(r.floor||0)+' · LEVEL '+(r.lvl||0)+'</div>'+
+    '<div class="sw-head"><span class="sw-name"></span><span class="sw-num">VALUE</span><span class="sw-tip"></span></div>'+
+    row('DIED',fmtDate(r.t||Date.now()))+
+    row('FLOOR',r.floor||0,'deepest floor reached')+
+    row('LEVEL',r.lvl||0,'character level at death')+
+    row('TIME',fmtTime(r.time||0),'active dungeon time (menus paused)')+
+    row('KILLS',r.kills||0,'total enemies slain')+
+    row('GOLD',r.gold||0,'gold on hand at death')+
+    row('LOOTED',r.looted||0,'gold looted from kills this run')+
+    row('CHESTS',r.chests||0,'chests opened')+
+    row('MIMICS',r.mimics||0,'mimics ambushed you')+
+    row('POTIONS',r.potions||0,'quaffed (+35 HP each)')+
+    row('CRYSTALS',r.crystals||0,'ancient gems (+20 mana each)')+
+    row('TRADES',r.trades||0,'items bought from traders')+
+    row('SECRETS',(r.secretsFound||0)+' / '+(r.secretsMade||0),'chambers opened / generated')+
+    row('SEED',r.seed==null?'—':r.seed,'run seed — replay with ?seed='+r.seed);
+  /* kill breakdown by enemy type */
+  let any=false,kb='';
+  for(const key in (r.killsBy||{})){
+    const n=r.killsBy[key];if(!n||!ETYPES[key])continue;
+    any=true;
+    const col='rgb('+ETYPES[key].col.map(c=>Math.round(c*255)).join(',')+')';
+    kb+=row('<span style="color:'+col+'">'+ETYPES[key].name.toUpperCase()+'</span>',n);
+  }
+  if(any)html+='<div class="sw-head" style="margin-top:calc(10px*var(--us))"><span class="sw-name">KILLS BY ENEMY</span><span class="sw-num">COUNT</span><span class="sw-tip"></span></div>'+kb;
+  html+='<div class="pbtn rec-back" id="recBack">BACK</div></div>';
+  return html;
+}
+$('titleRecords').addEventListener('click',e=>{
+  e.stopPropagation(); /* card / detail clicks must not start the run */
+  if(e.target.closest('#recBack')){recDetail=-1;renderRecordsInner();return;}
+  const card=e.target.closest('.rec-card');
+  if(card){recDetail=+card.dataset.i;renderRecordsInner();}
+});
 function setPauseTab(tab){
   $('pcWrap').classList.toggle('hidden',tab!=='char');
   $('swPanel').classList.toggle('hidden',tab!=='bestiary'&&tab!=='run');
@@ -3405,6 +3491,7 @@ function damagePlayer(dmg,src){
       return;
     }
     player.hp=0;mode='dead';
+    recordRun(); /* archive the final run stats for the title-screen RECORDS tab */
     document.exitPointerLock&&document.exitPointerLock();
     sfx('die');
       $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b><br>kills <b>'+kills+'</b> · gold <b>'+player.gold+'</b> · time <b>'+fmtTime(runTime)+'</b>';

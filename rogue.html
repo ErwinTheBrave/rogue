@@ -316,6 +316,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
       <div class="sw-title">SETTINGS</div>
       <div class="set-row"><span>FPS COUNTER</span><label class="switch"><input type="checkbox" id="optFps"><span class="knob"></span></label></div>
       <div class="set-row"><span>FULLSCREEN</span><label class="switch"><input type="checkbox" id="optFull"><span class="knob"></span></label></div>
+      <div class="set-row"><span title="Enemies deal 40% less damage">EASY MODE</span><label class="switch"><input type="checkbox" id="optEasy"><span class="knob"></span></label></div>
       <div class="set-row"><span>MAP SIZE</span><div class="set-ctl"><input type="range" id="optMapSize" min="50" max="200" step="5"><b id="optMapSizeVal">100%</b></div></div>
       <div class="set-row"><span>MAP OPACITY</span><div class="set-ctl"><input type="range" id="optMapOpacity" min="20" max="100" step="5"><b id="optMapOpacityVal">100%</b></div></div>
       <div class="set-row"><span>CAMERA SENSITIVITY</span><div class="set-ctl"><input type="range" id="optSens" min="25" max="200" step="5"><b id="optSensVal">100%</b></div></div>
@@ -358,8 +359,9 @@ const GAME_VERSION='0.6';
 const $=id=>document.getElementById(id);
 const canvas=$('gl'), mapCv=$('map'), mapCtx=mapCv.getContext('2d');
 /* persisted user options (pause menu → SETTINGS); declared early because fitMap reads OPTS.mapSize */
-let OPTS={fps:false};
-try{const o=JSON.parse(localStorage.getItem('rogueOpts')||'null');if(o&&typeof o==='object')OPTS=Object.assign(OPTS,o);}catch(err){}
+let OPTS={fps:false,easy:false};
+let hadSavedOpts=false;  // used below: easy mode defaults ON for touch devices only on a first visit
+try{const o=JSON.parse(localStorage.getItem('rogueOpts')||'null');if(o&&typeof o==='object'){OPTS=Object.assign(OPTS,o);hadSavedOpts=true;}}catch(err){}
 function saveOpts(){try{localStorage.setItem('rogueOpts',JSON.stringify(OPTS));}catch(err){}}
 (function(){for(const id of['titleVer','pauseVer']){const el=$(id);if(el){el.textContent='v'+GAME_VERSION;el.title='Game version '+GAME_VERSION;}}
 const pv=$('pauseVer');if(pv)pv.style.cssText='font-size:calc(11px*var(--us));letter-spacing:3px;color:#4a5168;margin-top:calc(4px*var(--us))';})()
@@ -3016,6 +3018,7 @@ function applyOpts(){
   $('optFps').checked=!!OPTS.fps;
   $('fpsEl').style.display=OPTS.fps?'block':'none';
   $('optFull').checked=!!OPTS.fullscreen;  // checkbox mirrors the saved state; fullscreenchange syncs it back
+  $('optEasy').checked=!!OPTS.easy;
   // map size (×multiplier on the auto-fit) + opacity, persisted with OPTS
   const ms=Math.round(100*(OPTS.mapSize||1)),mo=Math.round(100*(OPTS.mapOpacity==null?1:OPTS.mapOpacity));
   $('optMapSize').value=ms;$('optMapSizeVal').textContent=ms+'%';
@@ -3392,6 +3395,7 @@ function showRunStats(){
   $('swBody').innerHTML=html;
 }
 $('optFps').addEventListener('change',e=>{e.stopPropagation();OPTS.fps=e.target.checked;saveOpts();applyOpts();});
+$('optEasy').addEventListener('change',e=>{e.stopPropagation();OPTS.easy=e.target.checked;saveOpts();});
 $('optFull').addEventListener('change',e=>{e.stopPropagation();const on=e.target.checked;OPTS.fullscreen=on;saveOpts();
   try{if(on&&!document.fullscreenElement){document.documentElement.requestFullscreen().catch(()=>{});}
     else if(!on&&document.fullscreenElement){document.exitFullscreen().catch(()=>{});}}catch(err){}});
@@ -3423,6 +3427,7 @@ function enableTouchUI(){
   document.body.classList.add('touch');
 }
 if(isTouch)document.body.classList.add('touch');
+if(!hadSavedOpts&&isTouch){OPTS.easy=true;saveOpts();}  /* easy mode is the default on touch devices */
 if(hasTouch)document.addEventListener('touchstart',enableTouchUI,{passive:true,once:true});
 const touchMove={active:false,nx:0,ny:0,id:-1,ox:0,oy:0};
 let lookId=-1,lookX=0,lookY=0;
@@ -3791,6 +3796,8 @@ function damagePlayer(dmg,src){
     sfx('dodge');
     return;
   }
+  /* easy mode: enemies deal 40% less damage (applied before armor/block) */
+  if(OPTS.easy)dmg*=0.6;
   /* armor first: damage × 0.95^armor (each point removes 5% of remaining damage), then flat block subtracted */
   dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,player.armor)-player.dr));
   player.hp-=dmg;player.invuln=0.55+player.invulnBonus;

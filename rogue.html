@@ -232,7 +232,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 <body>
 <canvas id="gl"></canvas>
 <div id="hud">
-  <div id="topbar">FLOOR <b id="hFloor">1</b> &nbsp;·&nbsp; LV <b id="hLevel">1</b> &nbsp;·&nbsp; KILLS <b id="hKills">0</b> &nbsp;·&nbsp; GOLD <b id="hGold">0</b></div>
+  <div id="topbar">FLOOR <b id="hFloor">1</b> &nbsp;·&nbsp; LV <b id="hLevel">1</b> &nbsp;·&nbsp; KILLS <b id="hKills">0</b> &nbsp;·&nbsp; GOLD <b id="hGold">0</b> &nbsp;·&nbsp; TIME <b id="hTime">0:00</b></div>
   <div id="skillbar"></div>
   <div id="hpwrap"><div id="hpbar"></div><div id="hptext">100 / 100</div></div>
   <div id="mpwrap"><div id="mpbar"></div><div id="mptext">50 / 50</div></div>
@@ -1336,7 +1336,9 @@ function computeField(){
 /* ========================== GAME STATE =========================== */
 let mode='title';           // title | play | dead
 let paused=false;
-let floorNum=1,kills=0;
+let floorNum=1,kills=0,runTime=0;  /* runTime = seconds of active play this run (pause/loot/trade excluded) */
+function fmtTime(s){s=Math.max(0,Math.floor(s));const h=(s/3600)|0,m=((s%3600)/60)|0,ss=s%60;
+  return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(ss).padStart(2,'0');}
 // XP curve: level 1→2 costs 100 XP; each step adds 20×(current level−1) more:
 // cost(l) = cost(l−1) + (l−1)×20  (independent of floor)
 function xpNeed(lv){let n=100;for(let l=2;l<=lv;l++)n+=(l-1)*20;return n;}
@@ -2979,6 +2981,7 @@ function showRunStats(){
   html+='<div class="sw-row"><span class="sw-name">GOLD</span><span class="sw-num"><b>'+runStats.gold+'</b></span><span class="sw-tip">coins looted from kills this run</span></div>';
   html+='<div class="sw-row"><span class="sw-name">TRADES</span><span class="sw-num"><b>'+runStats.trades+'</b></span><span class="sw-tip">items bought from traders</span></div>';
   html+='<div class="sw-row"><span class="sw-name">SECRETS</span><span class="sw-num"><b>'+runStats.secretsFound+' / '+runStats.secretsMade+'</b></span><span class="sw-tip">chambers opened / generated so far</span></div>';
+  html+='<div class="sw-row"><span class="sw-name">TIME</span><span class="sw-num"><b>'+fmtTime(runTime)+'</b></span><span class="sw-tip">active time in the dungeon (menus paused)</span></div>';
   $('swTitle').textContent='RUN STATS — FLOOR '+floorNum;
   $('swBody').innerHTML=html;
 }
@@ -3396,7 +3399,7 @@ function damagePlayer(dmg,src){
     player.hp=0;mode='dead';
     document.exitPointerLock&&document.exitPointerLock();
     sfx('die');
-      $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b><br>kills <b>'+kills+'</b> · gold <b>'+player.gold+'</b>';
+      $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b><br>kills <b>'+kills+'</b> · gold <b>'+player.gold+'</b> · time <b>'+fmtTime(runTime)+'</b>';
     setTimeout(()=>$('deathOv').classList.remove('hidden'),450);
   }
 }
@@ -4306,6 +4309,7 @@ function updateHUD(){
   $('hLevel').textContent=player.level;
   $('hKills').textContent=kills;
   $('hGold').textContent=player.gold;
+  $('hTime').textContent=fmtTime(runTime);
   $('xpbar').style.width=Math.min(100,player.xp/xpNeed(player.level)*100)+'%';
   $('xptext').textContent='LV '+player.level+' \u2014 '+Math.floor(player.xp)+' / '+xpNeed(player.level);
   updateSkillbar();
@@ -4424,7 +4428,7 @@ function drawMinimap(){
 /* ========================= STATE / LOOP ========================== */
 function startGame(){
   initAudio();
-  floorNum=1;kills=0;
+  floorNum=1;kills=0;runTime=0;
   if(urlSeed===null)runSeed=(Math.random()*2147483647)|0;
   newRunStats();
   player.hp=player.maxhp;player.invuln=0;player.atkCd=0;player.swingT=9;
@@ -4473,6 +4477,7 @@ function frame(now){
   shake*=Math.exp(-6.5*rdt);
   fovKick*=Math.exp(-8*rdt);
   if(mode==='play'&&!paused){
+    if(!chestOpen)runTime+=rdt;  // run timer ticks only in the dungeon (not loot/trade screens)
     if(transition){
       transition.t+=rdt;
       if(transition.phase===0&&transition.t>0.36){

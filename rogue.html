@@ -79,12 +79,18 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .ctrls span:nth-child(odd){color:#e8c66a;text-align:right}
 .blink{color:#cfd6e6;letter-spacing:5px;font-size:calc(15px*var(--us));animation:blink 1.4s ease-in-out infinite}
 #fpsEl{position:fixed;top:calc(64px*var(--us));left:14px;z-index:5;color:#9fe89f;font-size:calc(12px*var(--us));letter-spacing:2px;text-shadow:0 0 6px #000;display:none;pointer-events:none}
-#pauseOpts{display:flex;gap:calc(16px*var(--us));margin-top:calc(14px*var(--us));flex-wrap:wrap;justify-content:center}
+#pauseOpts{display:flex;gap:calc(8px*var(--us));margin-top:calc(14px*var(--us));flex-wrap:wrap;justify-content:center}
+/* FPS switcher: pinned to the top-left corner of the pause menu */
+#optFps{position:absolute;left:calc(12px*var(--us));top:calc(12px*var(--us))}
+/* pause-menu tabs */
+.ptab{opacity:.7;border-color:rgba(232,198,106,.22)}
+.ptab:hover{opacity:1}
+.ptab.on{opacity:1;background:rgba(232,198,106,.12);box-shadow:0 0 14px rgba(232,198,106,.18)}
 .pbtn{padding:calc(11px*var(--us)) calc(20px*var(--us));border:1px solid rgba(232,198,106,.4);border-radius:6px;color:#cfd6e6;font-size:calc(12.5px*var(--us));letter-spacing:3px;cursor:pointer;background:rgba(18,18,30,.85);transition:border-color .12s ease,color .12s ease,box-shadow .12s ease;user-select:none;-webkit-user-select:none}
 .pbtn:hover{border-color:#e8c66a;color:#e8c66a;box-shadow:0 0 14px rgba(232,198,106,.25)}
 .pbtn.on{border-color:#e8c66a;color:#e8c66a}
-#statsWrap{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(3,3,8,.55)}
-#statsWin{width:min(calc(700px*var(--us)),94vw);max-height:76vh;overflow-y:auto;text-align:left;background:linear-gradient(180deg,rgba(22,22,34,.99),rgba(10,10,18,.99));border:2px solid rgba(232,198,106,.35);border-radius:10px;padding:calc(20px*var(--us)) calc(26px*var(--us));cursor:default;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+#swPanel{display:flex;justify-content:center;width:100%}
+#statsWin{width:min(calc(700px*var(--us)),94vw);max-height:58vh;overflow-y:auto;text-align:left;background:linear-gradient(180deg,rgba(22,22,34,.99),rgba(10,10,18,.99));border:2px solid rgba(232,198,106,.35);border-radius:10px;padding:calc(20px*var(--us)) calc(26px*var(--us));cursor:default;box-shadow:0 10px 40px rgba(0,0,0,.7)}
 #statsWin .sw-title{text-align:center;color:#e8c66a;font-size:calc(16px*var(--us));letter-spacing:4px;margin-bottom:calc(14px*var(--us))}
 .sw-head,.sw-row{display:flex;align-items:baseline;gap:calc(12px*var(--us));padding:calc(6px*var(--us)) 0;font-size:calc(12.5px*var(--us));letter-spacing:1px}
 .sw-head{color:#7d86a0;letter-spacing:2px;border-bottom:1px solid rgba(232,198,106,.25);font-size:calc(11px*var(--us))}
@@ -93,7 +99,6 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .sw-row .sw-num{min-width:calc(52px*var(--us));text-align:right}
 .sw-row .sw-name{min-width:calc(88px*var(--us))}
 .sw-tip{color:#767e94;font-size:calc(11px*var(--us));flex:1}
-.sw-center{display:flex;justify-content:center;margin-top:calc(16px*var(--us))}
 .sw-empty{color:#7d86a0;text-align:center;padding:calc(12px*var(--us)) 0;letter-spacing:2px;font-size:calc(12.5px*var(--us))}
 .skglyph{font-size:calc(30px*var(--us));line-height:1.2;text-shadow:0 0 10px currentColor}
 .sw-cards{display:flex;flex-wrap:wrap;gap:calc(12px*var(--us));justify-content:center}
@@ -234,17 +239,17 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 <div id="pauseOv" class="overlay hidden">
   <h1 style="font-size:calc(36px*var(--us));letter-spacing:calc(12px*var(--us))">PAUSED</h1>
   <div id="seedLine" title="Click to copy — report this seed to recreate the floor" style="font-size:calc(13px*var(--us));letter-spacing:calc(2px*var(--us));color:#8fa3c8;margin-top:calc(6px*var(--us));cursor:pointer">FLOOR 1 · SEED —</div>
+  <div class="pbtn" id="optFps">FPS: OFF</div>
   <div id="pauseOpts">
-    <div class="pbtn" id="optFps">FPS: OFF</div>
-    <div class="pbtn" id="optEnemies">ENEMY STATS</div>
-    <div class="pbtn" id="optRun">RUN STATS</div>
+    <div class="pbtn ptab on" data-tab="char">CHARACTER</div>
+    <div class="pbtn ptab" data-tab="bestiary">BESTIARY</div>
+    <div class="pbtn ptab" data-tab="run">RUN STATS</div>
   </div>
   <div id="pcWrap"></div>
-  <div id="statsWrap" class="hidden">
+  <div id="swPanel" class="hidden">
     <div id="statsWin">
       <div class="sw-title" id="swTitle"></div>
       <div id="swBody"></div>
-      <div class="sw-center"><div class="pbtn" id="swClose">BACK</div></div>
     </div>
   </div>
   <div class="blink" id="pauseHint" style="margin-top:24px">CLICK TO RESUME</div>
@@ -2399,15 +2404,14 @@ function applyOpts(){
   $('optFps').classList.toggle('on',OPTS.fps);
   $('fpsEl').style.display=OPTS.fps?'block':'none';
 }
-function closeStatsWin(){
-  $('statsWrap').classList.add('hidden');
-  $('pauseOpts').classList.remove('hidden');
-  $('pauseHint').classList.remove('hidden');
+/* pause-menu tabs: CHARACTER / BESTIARY / RUN STATS */
+function setPauseTab(tab){
+  $('pcWrap').classList.toggle('hidden',tab!=='char');
+  $('swPanel').classList.toggle('hidden',tab==='char');
+  document.querySelectorAll('#pauseOpts .ptab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
 }
-function openStatsWin(){
-  $('statsWrap').classList.remove('hidden');
-  $('pauseOpts').classList.add('hidden');
-  $('pauseHint').classList.add('hidden');
+function closeStatsWin(){
+  setPauseTab('char');
 }
 /* Equipment paper-doll: slot positions [left%, top%] over the figure outline */
 const EQ_POS={helmet:[50,9],amulet:[50,30],armor:[50,53],lhand:[15,42],rhand:[85,42],gloves:[15,67],ring:[85,67],boots:[50,89]};
@@ -2601,7 +2605,6 @@ function showEnemyStats(){
   if(!any)html='<div class="sw-empty">THIS FLOOR IS EMPTY</div>';
   $('swTitle').textContent='BESTIARY — FLOOR '+fl;
   $('swBody').innerHTML=html;
-  openStatsWin();
 }
 function showRunStats(){
   let total=0;
@@ -2625,14 +2628,17 @@ function showRunStats(){
   html+='<div class="sw-row"><span class="sw-name">SECRETS</span><span class="sw-num"><b>'+runStats.secretsFound+' / '+runStats.secretsMade+'</b></span><span class="sw-tip">chambers opened / generated so far</span></div>';
   $('swTitle').textContent='RUN STATS — FLOOR '+floorNum;
   $('swBody').innerHTML=html;
-  openStatsWin();
 }
 $('optFps').addEventListener('click',e=>{e.stopPropagation();OPTS.fps=!OPTS.fps;saveOpts();applyOpts();});
-$('optEnemies').addEventListener('click',e=>{e.stopPropagation();showEnemyStats();});
-$('optRun').addEventListener('click',e=>{e.stopPropagation();showRunStats();});
-$('swClose').addEventListener('click',e=>{e.stopPropagation();closeStatsWin();});
-$('statsWin').addEventListener('click',e=>e.stopPropagation());
-$('statsWrap').addEventListener('click',e=>{e.stopPropagation();closeStatsWin();});
+document.querySelectorAll('#pauseOpts .ptab').forEach(b=>{
+  b.addEventListener('click',e=>{
+    e.stopPropagation();
+    setPauseTab(b.dataset.tab);
+    if(b.dataset.tab==='bestiary')showEnemyStats();
+    else if(b.dataset.tab==='run')showRunStats();
+  });
+});
+$('swPanel').addEventListener('click',e=>e.stopPropagation());
 applyOpts();
 $('deathOv').addEventListener('click',()=>{startGame();});
 

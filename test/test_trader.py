@@ -99,6 +99,25 @@ with sync_playwright() as pw:
     }""")
     check('purchase deducts exactly the price', bought['goldSpent'] == bought['price'], json.dumps(bought))
     check('trades stat tracked', bought['trades'] >= 1)
+
+    # 5) buying a same-slot item opens the swap prompt ABOVE the trader overlay (z-index regression)
+    pg.evaluate("document.getElementById('lootOv2').classList.add('hidden');chestOpen=true;paused=true;tradeOpen=true;document.getElementById('tradeOv').classList.remove('hidden');")
+    swap = pg.evaluate("""()=>{
+        player.gold=9999; inventory.helmet='watchhelm';
+        const hid=Object.keys(ITEMS).filter(id=>ITEMS[id].slot==='helmet'&&id!=='watchhelm')[0];
+        trader.stock[0]={id:hid,sold:false,price:ITEMS[hid].price};
+        renderTrade(); buyTraderItem(0);
+        const p=document.getElementById('lootOv2');
+        const visible=!p.classList.contains('hidden');
+        // every swap-prompt button must be hit-testable (not covered by the trader overlay)
+        const hits=[...p.querySelectorAll('.obtn')].every(bn=>{
+            const r=bn.getBoundingClientRect();
+            return bn.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        });
+        return {visible:visible, hits:hits, z:parseInt(getComputedStyle(p).zIndex,10)};
+    }""")
+    check('same-slot buy opens swap prompt', swap['visible'])
+    check('swap prompt above trader overlay (hit-testable)', swap['hits'] and swap['z'] > 10, json.dumps(swap))
     check('no JS errors', not errs, str(errs[:3]))
     b.close()
 

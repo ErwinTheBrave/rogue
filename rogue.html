@@ -131,6 +131,8 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .hidden{display:none!important}
 #err{position:fixed;left:10px;top:10px;color:#f66;font-size:calc(12px*var(--us));z-index:99;max-width:90vw;white-space:pre-wrap}
 #chestOv{background:radial-gradient(ellipse at center,rgba(10,8,4,.86) 0%,rgba(2,2,6,.96) 100%)}
+/* swap prompt must sit ABOVE the trader overlay (buying a same-slot item opens it while the shop stays visible) */
+#lootOv2{z-index:11}
 #cards{display:flex;gap:calc(22px*var(--us));margin-top:calc(28px*var(--us))}
 .card{width:calc(196px*var(--us));padding:calc(20px*var(--us)) calc(16px*var(--us));background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:2px solid #555;border-radius:8px;cursor:pointer;text-align:center;transition:transform .12s ease,box-shadow .12s ease}
 .card:hover{transform:translateY(-6px) scale(1.045)}

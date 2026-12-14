@@ -154,6 +154,12 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .pc-row:first-of-type{border-top:none}
 .pc-row b{color:#e8c66a;font-weight:normal}
 .pc-tags{margin-top:calc(8px*var(--us));padding-top:calc(8px*var(--us));border-top:1px solid rgba(255,255,255,.1);font-size:calc(11px*var(--us));letter-spacing:1px;color:#7ce8ff;text-align:center}
+/* stat rows: scroll once the list grows past ~10 rows (~226px*us tall) */
+.pc-rows{max-height:calc(226px*var(--us));overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(232,198,106,.5) rgba(255,255,255,.05)}
+.pc-rows::-webkit-scrollbar{width:calc(6px*var(--us))}
+.pc-rows::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:calc(3px*var(--us))}
+.pc-rows::-webkit-scrollbar-thumb{background:rgba(232,198,106,.5);border-radius:calc(3px*var(--us))}
+.pc-rows::-webkit-scrollbar-thumb:hover{background:rgba(232,198,106,.75)}
 .pu-row{display:flex;gap:calc(10px*var(--us));align-items:flex-start;padding:calc(6px*var(--us)) 0;border-top:1px solid rgba(255,255,255,.06)}
 .pu-row:first-of-type{border-top:none}
 .pu-row img{width:calc(26px*var(--us));height:calc(26px*var(--us));image-rendering:pixelated;flex:none;margin-top:calc(1px*var(--us))}
@@ -2829,8 +2835,10 @@ function renderPlayerCard(){
   const eqHtml=renderEquipmentDoll();
   const html='<div class="pc">'+
     '<div class="pc-col"><div class="pc-head">THE DELVER</div>'+
-      rows.map(r=>'<div class="pc-row"><span>'+r[0]+'</span>'+r[1]+'</div>').join('')+
-      (tags.length?'<div class="pc-tags">'+tags.join(' \u00b7 ')+'</div>':'')+
+      '<div class="pc-rows">'+
+        rows.map(r=>'<div class="pc-row"><span>'+r[0]+'</span>'+r[1]+'</div>').join('')+
+        (tags.length?'<div class="pc-tags">'+tags.join(' \u00b7 ')+'</div>':'')+
+      '</div>'+
     '</div>'+
     eqHtml+
     '<div class="pc-col"><div class="pc-head">POWER-UPS \u00b7 '+puCount+'</div>'+puHtml+'</div>'+

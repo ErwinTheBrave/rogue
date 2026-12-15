@@ -60,6 +60,7 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 | `armorPiercing` | <img title="Deducted from enemy armor" src="assets/si_dmg.png" width="16"> | ARMOR PIERCING  | int | 0 | deducted from enemy armor before the ×0.95 curve: `eAr = max(0, t.armor − max(0, piercing))`; never raises armor; every `damageEnemy` caller incl. thorns procs | item token `apierce` (weapons/rings, `items.md`) | Deducted from enemy armor before damage is calculated |
 | `kbMul` | <img title="Knockback dealt multiplier" src="assets/si_kb.png" width="16"> | KB  | mul | 1.0 | knockback dealt multiplier | item token `kb`; power: Heavy Blade ×1.35 | Knockback strength |
 | `luck` | <img title="Rarity floor + gold bonus (borrows crit icon)" src="assets/si_crit.png" width="16"> | LUCK  | int | 0 | **+rarity floor**: `rollRarity` uses `max(1, fl + luck)` (weights and tier gates shift); **+5% gold/pt** via `luckGoldMul()` — enemy coin drops, chest gold, crate/urn bursts | powers: Lucky Shamrock +1, Fortune Coin +3; no gear yet (future `items.md` token) | Better loot rarity and more gold from enemies |
+| `aoe` | <img title="Splash damage (borrows thorns icon)" src="assets/si_thorns.png" width="16"> | AOE  | ratio | 0 | fraction of hit damage also dealt to every other live enemy within **2 cells** of the struck target: `splash = round(dmg × aoe)` where `dmg` is post-armor; each splash rolls its own evasion + armor, **never chains** (`noSplash`) | no source yet (future powers/items) | Part of your hit damage splashes to enemies near the target |
 
 ## Utility multipliers
 
@@ -110,9 +111,10 @@ mregen blue):
 | `twoh` | <img title="icon: two-handed" src="assets/si_twoh.png" width="16"> | `#c9d4e8` | crossed swords |
 | `luck` | <img title="icon: luck (borrows crit)" src="assets/si_crit.png" width="16"> | `#ffd75e` | 4-point star |
 | `critDmg` | <img title="icon: crit damage (borrows crit)" src="assets/si_crit.png" width="16"> | `#ffd75e` | 4-point star |
+| `aoe` | <img title="icon: aoe (borrows thorns)" src="assets/si_thorns.png" width="16"> | `#ffb066` | spiky burst |
 
 Borrowed icons to replace when convenient: evasion borrows `si_spd`, luck and
-critDmg borrow `si_crit`.
+critDmg borrow `si_crit`, aoe borrows `si_thorns`.
 
 ## Item bonus pipeline
 
@@ -121,4 +123,4 @@ critDmg borrow `si_crit`.
 thorns, invuln, vis, kb, dashCd, skillCd, eva, shockOnHit, hregen, mregen,
 mmax, critDmg, apierce`. `recalcEquipment()` sums/multiplies them into the
 player stats above on every equip change — a stat with **no** `BONUS_FIELDS`
-entry (currently only `luck`) has no gear source.
+entry (currently `luck`, `aoe`) has no gear source.

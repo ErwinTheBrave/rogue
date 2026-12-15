@@ -1639,7 +1639,7 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   level:1,xp:0,gold:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
-  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,
+  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,aoe:0,
   mana:50,maxmana:50,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,shockOnHit:false,
@@ -1648,7 +1648,7 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,
     mana:50,maxmana:50,hpRegen:0,manaRegen:0,
-    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,armorPiercing:0,luck:0,slowOnHit:false,shockOnHit:false,
+    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,armorPiercing:0,luck:0,aoe:0,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=[];player.skillCd={};player.skillLv={};
   for(const k in owned)delete owned[k];
@@ -2903,7 +2903,7 @@ const SI={
   eva:"<svg class='si' viewBox='0 0 12 12'><path d='M1 1 L6 6 L1 11 L3.2 11 L8.2 6 L3.2 1 Z' fill='#7ce8ff'/><path d='M5 1 L10 6 L5 11 L7.2 11 L12 6 L7.2 1 Z' fill='#7ce8ff' opacity='.6'/></svg>" /* borrowed si_spd, same as the pause-card EVASION row */
 };
 /* Stat hover descriptions — kept in sync with the description column in stats.md */
-const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:'Each point reduces damage taken by 5%',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',shock:'Hits unleash a shock burst',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
+const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',aoe:'Part of your hit damage splashes to enemies near the target',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:'Each point reduces damage taken by 5%',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',shock:'Hits unleash a shock burst',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
 function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
 /* global hover handler for .stt — positions #stTip above the label, flips below near the top edge */
 (function(){
@@ -3541,6 +3541,7 @@ function renderPlayerCard(){
   ];
   if(player.evasion>0)rows.push([SI.spd+tip('eva','EVASION'),'<b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>']); /* hidden at the 0 baseline */
   if(player.armorPiercing>0)rows.push([SI.dmg+tip('apierce','ARMOR PIERCING'),'<b style="color:#ffb066">'+player.armorPiercing+' pts (enemy armor −'+player.armorPiercing+')</b>']); /* hidden at the 0 baseline */
+  if(player.aoe>0)rows.push([SI.thorns+tip('aoe','AOE'),'<b>'+Math.round(player.aoe*100)+'% splash</b>']);
   if(player.luck>0)rows.push([SI.crit+tip('luck','LUCK'),'<b style="color:#ffd75e">+'+player.luck+' (rarity floor +'+player.luck+', enemy gold +'+(player.luck*5)+'%)</b>']); /* hidden at the 0 baseline */
   if(player.lifesteal>0)rows.push([SI.ls+tip('ls','LIFESTEAL'),'<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.hpRegen>0)rows.push([SI.hregen+tip('hregen','HP REGEN'),'<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
@@ -4097,7 +4098,7 @@ function gainXp(n){
   lastStatsKey=''; // force stats-line refresh
   updateHUD();     // reflect the new xp bar/level immediately
 }
-function damageEnemy(e,dmg,crit,nx,nz){
+function damageEnemy(e,dmg,crit,nx,nz,noSplash){
   const t=ETYPES[e.type];
   /* evasion: chance the attack misses entirely — no damage, no knockback, no wake-up,
      just a MISS float and the dodge sfx (burn DoT subtracts hp directly, unaffected) */
@@ -4117,6 +4118,17 @@ function damageEnemy(e,dmg,crit,nx,nz){
   bloodBurst(e.x,e.h*0.55,e.z,nx,nz,crit?22:12);
   spawnDmg(e.x,e.h+0.25,e.z,Math.round(dmg),crit?'crit':'');
   sfx(crit?'crit':'hit');
+  /* aoe: a % of the hit's damage splashes to every other live enemy within 2 cells
+     of the struck one — each splash rolls its own evasion/armor, never chains (noSplash) */
+  if(player.aoe>0&&!noSplash){
+    const sd=Math.max(1,Math.round(dmg*player.aoe));
+    for(const o of enemies){
+      if(o===e||o.state==='dead')continue;
+      const dx=o.x-e.x,dz=o.z-e.z;
+      if(dx*dx+dz*dz>4)continue;
+      damageEnemy(o,sd,false,dx||0.001,dz||0.001,1);
+    }
+  }
   if(e.hp<=0){
     e.state='dead';e.deadT=0;
     deathBurst(e.x,e.h*0.5,e.z,t.col);
@@ -5113,6 +5125,7 @@ function updateStats(){
     (player.skillCdMul!==1?'<br>'+IC.dash+tip('skcd','SKILL CD')+' <b>'+(player.skillCdMul<1?'\u2212':'+')+Math.round((1-player.skillCdMul)*100)+'%</b>':'')+
     (player.evasion>0?'<br>'+IC.spd+tip('eva','EVASION')+' <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+
     (player.armorPiercing>0?'<br>'+IC.dmg+tip('apierce','ARMOR PIERCING')+' <b style="color:#ffb066">'+player.armorPiercing+'</b>':'')+
+    (player.aoe>0?'<br>'+IC.thorns+tip('aoe','AOE')+' <b style="color:#ffb066">'+Math.round(player.aoe*100)+'%</b>':'')+
     (player.luck>0?'<br>'+IC.crit+tip('luck','LUCK')+' <b style="color:#ffd75e">+'+player.luck+'</b>':''); /* HUD line only while the stat is non-zero */
   const tags=[];
   if(player.lifesteal>0)tags.push(tip('ls','LS +'+Math.round(player.lifesteal*100)+'%'));

@@ -2952,7 +2952,7 @@ const POWERUPS=[
   {id:'soul', r:'epic', name:'Soulfeast', desc:'Every kill grants +2% {dmg}damage for the run', f:()=>{player.killStack=true;}},
   {id:'drac', r:'legendary', name:'Dragonfang', desc:'+50% {dmg}damage and hits ignite enemies', f:()=>{player.dmgMul+=0.6;player.burnOnHit=true;}},
   {id:'phx', r:'legendary', name:'Phoenix Plume', desc:'Cheat death once per floor: revive at full {hp}HP', f:()=>{player.revive=true;}},
-  {id:'reap', r:'legendary', name:'Reaper Pact', desc:'+50% {critDmg}critical damage, +12% {ls}lifesteal, +20% {crit}crit', f:()=>{player.critDmg+=0.4;player.lifesteal+=0.12;player.critBonus+=0.20;}},
+  {id:'reap', r:'legendary', name:'Reaper Pact', desc:'+50% {critDmg}critical damage, +12% {ls}lifesteal, +20% {crit}crit', f:()=>{player.critDmg+=0.5;player.lifesteal+=0.12;player.critBonus+=0.20;}},
 ];
 /* ---- power-up draft (now granted on level up) ---- */
 function openDraft(){

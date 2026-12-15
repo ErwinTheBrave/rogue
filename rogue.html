@@ -4110,6 +4110,7 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash){
   /* enemy armor: same curve as the player's — each point shaves 5% of incoming damage;
      flat armor piercing (int) is deducted from the enemy's armor first, floor 0 */
   const eAr=Math.max(0,(t.armor||0)-Math.max(0,player.armorPiercing));
+  const rawDmg=dmg; /* hit dmg before this enemy's armor — aoe splash is a % of THIS */
   if(eAr>0)dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,eAr)));
   e.hp-=dmg;e.flash=1;
   const kb=(t.kb||1)*(crit?7:4.5)*player.kbMul;
@@ -4118,10 +4119,11 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash){
   bloodBurst(e.x,e.h*0.55,e.z,nx,nz,crit?22:12);
   spawnDmg(e.x,e.h+0.25,e.z,Math.round(dmg),crit?'crit':'');
   sfx(crit?'crit':'hit');
-  /* aoe: a % of the hit's damage splashes to every other live enemy within 2 cells
-     of the struck one — each splash rolls its own evasion/armor, never chains (noSplash) */
+  /* aoe: a % of the hit's RAW damage (pre-armor) splashes to every other live enemy
+     within 2 cells of the struck one — each splash rolls its own evasion/armor,
+     never chains (noSplash) */
   if(player.aoe>0&&!noSplash){
-    const sd=Math.max(1,Math.round(dmg*player.aoe));
+    const sd=Math.max(1,Math.round(rawDmg*player.aoe));
     for(const o of enemies){
       if(o===e||o.state==='dead')continue;
       const dx=o.x-e.x,dz=o.z-e.z;

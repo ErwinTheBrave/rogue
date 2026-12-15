@@ -34,12 +34,12 @@ with sync_playwright() as pw:
       const t=mk(0,0,1e6), near1=mk(1,0,1e6), near2=mk(0,1.9,1e6), far=mk(3,0,1e6), edge=mk(1.42,1.42,1e6);
       enemies.push(t,near1,near2,far,edge);
       damageEnemy(t,100,false,1,0);
-      out.splashNear = Math.round(1e6-near1.hp);   // round(81*0.3)*0.95^4 = 20 (splash uses post-armor dmg, target armor applies)
-      out.splashNear2 = Math.round(1e6-near2.hp);  // 20
+      out.splashNear = Math.round(1e6-near1.hp);   // round(100*0.3)=30 raw, then near1's armor: round(30*0.95^4)=24
+      out.splashNear2 = Math.round(1e6-near2.hp);  // 24
       out.splashEdge = Math.round(1e6-edge.hp);    // 0 (dist^2=4.03 > 4 -> excluded)
       out.noSplashFar = far.hp===1e6;
       // near2 sits within 2 cells of near1 too: if splash chained it would take ~15 more
-      out.noChain = Math.round(1e6-near2.hp)===20; // exactly one splash hit
+      out.noChain = Math.round(1e6-near2.hp)===24; // exactly one splash hit
       const tHp=1e6-Math.round(1e6-t.hp);
       player.aoe=0;
 
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
       for(let i=0;i<evaRuns;i++){ w.hp=1e6; damageEnemy(t2,100,false,1,0); const d=1e6-w.hp; wDmgTotal+=d; if(d>0)evaHits++; } // d>0 = splash connected (d===0 = MISS)
       out.wraithSomeMissed = evaHits>0 && evaHits<evaRuns; // ~40% of splashes miss
       br.hp=1e6; damageEnemy(t2,100,false,1,0);
-      out.bruteArmor = Math.round(1e6-br.hp); // sd=81 (post-armor) -> 81*0.95^8 = 54
+      out.bruteArmor = Math.round(1e6-br.hp); // sd=100 raw -> 100*0.95^8 = 66
       player.aoe=0;
 
       // --- aoe=0 baseline: single-target only ---
@@ -85,9 +85,9 @@ with sync_playwright() as pw:
 
 print(json.dumps(results, indent=1))
 ok = (results['baseAoe']==0 and results['afterReset']==0 and results['inPlayerLiteral']
-      and results['splashNear']==20 and results['splashNear2']==20
+      and results['splashNear']==24 and results['splashNear2']==24
       and results['splashEdge']==0 and results['noSplashFar'] and results['noChain']
-      and results['wraithSomeMissed'] and results['bruteArmor']==54
+      and results['wraithSomeMissed'] and results['bruteArmor']==66
       and results['zeroNoSplash']
       and results['cardShown'] and results['cardVal'] and results['cardHiddenAtZero']
       and results['hudShown'] and results['hudVal'] and results['hudHiddenAtZero']

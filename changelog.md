@@ -4,6 +4,24 @@ Version updates for the game. Newest first.
 `GAME_VERSION` lives at the top of the `<script>` block in `rogue.html`; bump it on every release round and add the entry here in the same commit.
 Records of finished runs store the game version (`v` field in `localStorage.rogueRecords`) — see the 0.6 entry.
 
+## [0.8] — 2026-12-15
+
+### Added
+- **Luck stat** — new player stat: luck shifts item rarity rolls toward better tiers on deeper floors and boosts **every** gold source by 5% per point — enemy coin drops, chest gold and crate/urn bursts alike. Shows on the pause card and HUD while above zero; gear (rings, amulets) and new power-ups grant it. (`c8dd7bb`, `c238ad8`, `441fc77`, `ce0a0fe`)
+- **Splash (aoe) stat** — hits can now splash a portion of their raw damage to all enemies within 2 cells of the target (each splashed enemy rolls its own evasion/armor). Granted by weapons (Claymore 15%, Skyfall 25%, Dawnbreaker 40%, Eclipse Reaver 35%) and the Storm Brand power; HUD/pause rows appear while above zero. (`b5f32e0`, `6858aa6`, `f0c852a`)
+- **New power-ups** — Lucky Shamrock (+1 luck) and Fortune Coin (+3 luck); Evasive Cloak (+5% evasion), Umbral Shroud (+10%) and Ghost Walk (+15% evasion and +15% move speed). (`7fc9f9a`, `eb30101`)
+- **Item flavor text** — all 102 items now have a description, shown as an italic quote line at the top of every tooltip and loot card. (`f07de8c`)
+- **Stat hover hints** — every stat line (HUD, pause card, tag chips) explains itself on hover via a new gold-bordered hint panel styled like the rest of the game UI. (`a912497`, `33b4d6c`)
+
+### Changed
+- **Single-target melee** — a swing now damages only the closest enemy in its arc instead of everything in range; lifesteal and on-hit procs apply to that one target. Crates and AOE skills are unaffected. (`3c18d60`)
+- **Epic & legendary power-ups are one-copy** — once drawn and owned, they no longer appear in later level-up drafts (rarities below epic keep stacking). (`5e5e4c7`)
+- **Power rebalance** — a dozen powers tuned (Whetted Edge, Traveler Boots, Boiled Leather, Fleet Foot, Iron Will, Hawkeye, Bladed Haste, Adrenaline, Juggernaut, Farsight, Vampire Lord, Wind Dancer, Chrono Sigil, Retaliation Spines, Dragonfang); Berserker God trades damage for attack speed (60%→50% dmg, +25% as); Reaper Pact's critical damage bonus corrected to match its description (+50%). (`411eacb`, `40a66f6`)
+- **Storm Brand reworked** — the shock-on-hit mechanic is gone from the game entirely; Storm Brand is now a pure +20% splash power, and the old hidden shock bonus on gear (Talisman of Storms, Thunderfists, Pendant of Ruin) is removed. (`efee6fd`, `cc55d9e`)
+- **Armor & skill CDs read as percentages** — armor shows its damage reduction ("5 (−23% dmg)"), skill-cooldown gear shows the reduction ("−20%") instead of raw multipliers. (`8e6c588`, `f2f5f67`)
+- **Armor tooltips simplified** — item tooltips show a plain "N armor" without the damage-formula parenthetical. (`537cca5`)
+- **Amulets can roll vision** — the amulet pool gained the vision stat; Amulet of Farsight now +1 vision and Star of the First Age +2 (replacing its dash-cooldown roll). (`1f88dc4`)
+
 ## [0.7] — 2026-12-14
 
 ### Added

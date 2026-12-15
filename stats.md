@@ -59,7 +59,7 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 |---|---|---|---|---|---|---|---|
 | `armorPiercing` | <img title="Deducted from enemy armor" src="assets/si_dmg.png" width="16"> | ARMOR PIERCING  | int | 0 | deducted from enemy armor before the ×0.95 curve: `eAr = max(0, t.armor − max(0, piercing))`; never raises armor; every `damageEnemy` caller incl. thorns procs | item token `apierce` (weapons/rings, `items.md`) | Deducted from enemy armor before damage is calculated |
 | `kbMul` | <img title="Knockback dealt multiplier" src="assets/si_kb.png" width="16"> | KB  | mul | 1.0 | knockback dealt multiplier | item token `kb`; power: Heavy Blade ×1.35 | Knockback strength |
-| `luck` | <img title="Rarity floor + gold bonus (borrows crit icon)" src="assets/si_crit.png" width="16"> | LUCK  | int | 0 | **+rarity floor**: `rollRarity` uses `max(1, fl + luck)` (weights and tier gates shift); **+5% gold/pt** via `luckGoldMul()` — enemy coin drops, chest gold, crate/urn bursts | powers: Lucky Shamrock +1, Fortune Coin +3; no gear yet (future `items.md` token) | Better loot rarity and more gold from enemies |
+| `luck` | <img title="Rarity floor + gold bonus (borrows crit icon)" src="assets/si_crit.png" width="16"> | LUCK  | int | 0 | **+rarity floor**: `rollRarity` uses `max(1, fl + luck)` (weights and tier gates shift); **+5% gold/pt** via `luckGoldMul()` — enemy coin drops, chest gold, crate/urn bursts | powers: Lucky Shamrock +1, Fortune Coin +3; item token `luck` (ring/amulet pool — Brass Loop 1, Lucky Bead 1) | Better loot rarity and more gold from enemies |
 | `aoe` | <img title="Splash damage (borrows thorns icon)" src="assets/si_thorns.png" width="16"> | AOE  | ratio | 0 | fraction of the hit's RAW (pre-armor) damage also dealt to every other live enemy within **2 cells** of the struck target: `splash = round(raw × aoe)` (raw = pre-armor hit dmg); each splash rolls its own evasion + armor, **never chains** (`noSplash`) | item tokens: `N% aoe` (weapon pool — Claymore 15%, Skyfall 25%, Eclipse Reaver 35%, Dawnbreaker 40%) | Part of your hit damage splashes to enemies near the target |
 
 ## Utility multipliers
@@ -121,6 +121,5 @@ critDmg borrow `si_crit`, aoe borrows `si_thorns`.
 `items.md` tokens are parsed by `sync_items.py` into `ITEMS` fields listed in
 `BONUS_FIELDS` (`rogue.html`): `hp, dr, armor, crit, ls, spd, aspd, dmgPct,
 thorns, invuln, vis, kb, dashCd, skillCd, eva, shockOnHit, hregen, mregen,
-mmax, critDmg, apierce, aoe`. `recalcEquipment()` sums/multiplies them into the
-player stats above on every equip change — a stat with **no** `BONUS_FIELDS`
-entry (currently only `luck`) has no gear source.
+mmax, critDmg, apierce, aoe, luck`. `recalcEquipment()` sums/multiplies them into the
+player stats above on every equip change — every stat in the table now has a gear source.

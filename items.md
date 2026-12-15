@@ -21,8 +21,8 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Armor** | HP · armor · HP regen (small) · thorns · move speed (**only negative** — the price of the other bonuses) · block |
 | **Gloves** | HP · armor · dmg mult · crit · knockback · atk spd mult (can be negative — the price of the other bonuses) |
 | **Boots** | HP · armor · move speed · dash cd · block · evasion |
-| **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · block · evasion · armor pierce|
-| **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd · skill cd · vision |
+| **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · block · evasion · armor pierce · luck|
+| **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd · skill cd · vision · luck  |
 | **Weapon** | dmg mult · crit · crit mult · lifesteal · armor pierce · atk spd mult · knockback · aoe — plus the weapon's base DMG range and ATK SPD |
 | **Shield** | armor · block · thorns · atk spd mult (**only negative** — the price of the other bonuses) · move speed (**only negative** — the price of the other bonuses) |
 
@@ -151,7 +151,7 @@ Two-handed weapons are rhand items flagged `twoh` in `rogue.html`. Equipping one
 | Icon | Item | ID | Rarity | Stats | Price | Description |
 |---|---|---|---|---|---|---|
 | <img src="assets/copperband.png" width="24"> | **Copper Band** | `copperband` | common | +0.2 HP/s regen | 150 g | A warm circle for cold nights. |
-| <img src="assets/brassloop.png" width="24"> | **Brass Loop** | `brassloop` | common | 1 block | 150 g | Brass, luck, and a small prayer. |
+| <img src="assets/brassloop.png" width="24"> | **Brass Loop** | `brassloop` | common | 1 luck | 150 g | Brass, luck, and a small prayer. |
 | <img src="assets/eagleye.png" width="24"> | **Eagle Eye Band** | `eagleye` | uncommon | 3% crit, 5% crit mult | 210 g | The eagle notices what you miss. |
 | <img src="assets/slateband.png" width="24"> | **Slate Band** | `slateband` | uncommon | 3% lifesteal, 5% attack speed | 210 g | A steady hand and a stolen drop of blood. |
 | <img src="assets/bloodstone.png" width="24"> | **Bloodstone Ring** | `bloodstone` | magic | 5% lifesteal, +0.5 HP/s regen | 280 g | It keeps a small account of violence. |
@@ -168,7 +168,7 @@ Two-handed weapons are rhand items flagged `twoh` in `rogue.html`. Equipping one
 | Icon | Item | ID | Rarity | Stats | Price | Description |
 |---|---|---|---|---|---|---|
 | <img src="assets/bonecharm.png" width="24"> | **Bone Charm** | `bonecharm` | common | ×0.9 dash cd | 150 g | A runner's bone, tied on for luck and speed. |
-| <img src="assets/luckybead.png" width="24"> | **Lucky Bead** | `luckybead` | common | +5 max mana | 150 g | Four leaves, one liar. |
+| <img src="assets/luckybead.png" width="24"> | **Lucky Bead** | `luckybead` | common | 1 luck| 150 g | Four leaves, one liar. |
 | <img src="assets/toothneck.png" width="24"> | **Tooth Necklace** | `toothneck` | uncommon | 3% lifesteal, +0.3 HP/s regen | 210 g | A trophy with a pulse. |
 | <img src="assets/moonstone.png" width="24"> | **Moonstone Amulet** | `moonstone` | uncommon | +10 max mana, +0.2 mana/s regen | 210 g | The tides answer when it whispers. |
 | <img src="assets/riftcharm.png" width="24"> | **Amulet of the Rift** | `riftcharm` | magic | ×0.85 dash cd, +15 max mana | 280 g | Shortcuts always cost a step somewhere else. |

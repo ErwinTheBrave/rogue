@@ -1797,7 +1797,7 @@ const ITEMS={
        python sync_items.py
      Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE/DOC_DESC; hand-rolled literals
      in ITEMS may carry stale bonuses and are wiped at load below. */
-  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg','apierce','aoe'];
+  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg','apierce','aoe','luck'];
   const DOC_BONUS={
   adderring:{aspd:0.1,crit:0.07},
   bandedaxe:{critDmg:0.05,kb:1.25},
@@ -1808,7 +1808,7 @@ const ITEMS={
   bloodfang:{armor:10,dmgPct:0.08,hp:35},
   bloodstone:{hregen:0.5,ls:0.05},
   bonecharm:{dashCd:0.9},
-  brassloop:{dr:1},
+  brassloop:{luck:1},
   buckler:{armor:2},
   bulwark:{armor:8,aspd:-0.12,dr:8},
   chain:{dr:5,spd:-0.05},
@@ -1849,7 +1849,7 @@ const ITEMS={
   kingseal:{apierce:5,aspd:0.25,eva:0.2,hregen:2},
   leathcap:{armor:1},
   lionarmor:{armor:15,hp:100,hregen:1,thorns:0.45},
-  luckybead:{mmax:5},
+  luckybead:{luck:1},
   marchboots:{armor:3,spd:0.05},
   martyrband:{apierce:3,critDmg:0.2,ls:0.1},
   moonlit:{aspd:-0.1,dr:7},
@@ -2672,7 +2672,7 @@ function recalcEquipment(hard){
   player.dmgAdd=w?w.dmg[1]-w.dmg[0]:8;
   player.baseAtkSpd=w?w.atkSpd:1.5;
   /* sum bonuses from every equipped item */
-  const n={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,kbM:1,dashM:1,skCdM:1,shock:false};
+  const n={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1,shock:false};
   for(const s of INV_SLOTS){
     const it=inventory[s]?ITEMS[inventory[s]]:null;if(!it)continue;
     n.hp+=it.hp||0;n.dr+=it.dr||0;n.crit+=it.crit||0;n.ls+=it.ls||0;n.spd+=it.spd||0;
@@ -2680,7 +2680,7 @@ function recalcEquipment(hard){
     n.vis+=it.vis||0;
     n.armor+=it.armor||0;
     n.hregen+=it.hregen||0;n.mregen+=it.mregen||0;n.mmax+=it.mmax||0;n.cdmg+=it.critDmg||0;
-    n.eva+=it.eva||0;n.apierce+=it.apierce||0;n.aoe+=it.aoe||0;
+    n.eva+=it.eva||0;n.apierce+=it.apierce||0;n.aoe+=it.aoe||0;n.luck+=it.luck||0;
     if(it.kb)n.kbM*=it.kb;
     if(it.dashCd)n.dashM*=it.dashCd;
     if(it.skillCd)n.skCdM*=it.skillCd;
@@ -2688,7 +2688,7 @@ function recalcEquipment(hard){
   }
   /* hard=true: player stat fields were just reset to baseline, so only the
      maxhp contribution needs undoing (maxhp persists across resets) */
-  const o=hard?{hp:eqTot.hp,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,kbM:1,dashM:1,skCdM:1,shock:false}:eqTot;
+  const o=hard?{hp:eqTot.hp,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1,shock:false}:eqTot;
   const dHp=n.hp-o.hp;
   if(dHp>0)player.hp+=dHp; /* equipping HP gear heals the gained amount */
   player.maxhp+=dHp;
@@ -2710,6 +2710,7 @@ function recalcEquipment(hard){
   player.evasion=Math.max(0,player.evasion+n.eva-o.eva); /* ratio dodge chance (rolled in damagePlayer) */
   player.armorPiercing=Math.max(0,player.armorPiercing+n.apierce-o.apierce); /* flat: enemy armor −pts before the ×0.95 curve */
   player.aoe=Math.max(0,player.aoe+n.aoe-o.aoe); /* gear aoe: % of raw hit dmg splashed nearby (damageEnemy) */
+  player.luck=Math.max(0,player.luck+n.luck-o.luck); /* gear luck: rarity floor + gold bonus (rollRarity, luckGoldMul) */
   player.skillCdMul*=n.skCdM/o.skCdM; /* skill cd gear; same convention as the Chrono Sigil power */
   player.invulnBonus=Math.max(0,player.invulnBonus+n.invuln-o.invuln);
   player.kbMul*=n.kbM/o.kbM;
@@ -2746,6 +2747,7 @@ function itemStatLines(it){
   if(it.eva)L.push(SI.spd+'+'+Math.round(it.eva*100)+'% evasion');
   if(it.apierce)L.push(SI.dmg+'+'+it.apierce+' armor piercing');
   if(it.aoe)L.push(SI.thorns+'+'+Math.round(it.aoe*100)+'% aoe splash');
+  if(it.luck)L.push(SI.luck+'+'+it.luck+' luck');
   return L;
 }
 

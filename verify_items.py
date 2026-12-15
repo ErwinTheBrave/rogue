@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     """)
     # 2) unique ids, no duplicate names, all stat keys known
     r['sanity'] = pg.evaluate("""
-      (()=>{const keys=new Set(['name','slot','dmg','atkSpd','rarity','hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg','apierce','aoe','price','twoh','desc']);
+      (()=>{const keys=new Set(['name','slot','dmg','atkSpd','rarity','hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg','apierce','aoe','luck','price','twoh','desc']);
       const bad=[],names={};for(const[id,it]of Object.entries(ITEMS)){
         for(const k in it)if(!keys.has(k))bad.push(id+':'+k);
         names[it.name]=(names[it.name]||0)+1;}

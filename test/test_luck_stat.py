@@ -86,6 +86,20 @@ with sync_playwright() as pw:
       out.hudVal = document.getElementById('stLine1').textContent.includes('LUCK +7');
       lastStatsKey=null; player.luck=0; updateStats();
       out.hudHiddenAtZero = !document.getElementById('stLine1').textContent.includes('LUCK');
+
+      // --- gear source: "N luck" item tokens (Brass Loop ring, Lucky Bead amulet) ---
+      out.brassDoc = ITEMS.brassloop.luck;            // 1 (doc token parsed by sync)
+      out.luckybeadDoc = ITEMS.luckybead.luck;        // 1 (old +5 max mana wiped at load)
+      out.luckybeadNoMana = !ITEMS.luckybead.mmax;
+      equipItem('brassloop'); recalcEquipment();
+      out.gearEq = player.luck;                       // 1
+      equipItem('luckybead'); recalcEquipment();
+      out.gearBoth = player.luck;                     // 2
+      inventory.ring=null; inventory.amulet=null; recalcEquipment();
+      out.gearBack = player.luck;                     // 0
+      resetPlayerStats(); recalcEquipment(true);
+      out.gearReset = player.luck;                    // 0
+      out.gearLine = itemStatLines(ITEMS.brassloop).some(s=>s.includes('+1 luck'));
       return out;
     }""")
     results.update(res)
@@ -100,5 +114,8 @@ ok = (results['baseLuck']==0 and results['afterReset']==0 and results['inPlayerL
       and results['chestLuckMul'] and results['crateLuckMul']
       and results['cardShown'] and results['cardVal'] and results['cardHiddenAtZero']
       and results['hudShown'] and results['hudVal'] and results['hudHiddenAtZero']
+      and results['brassDoc']==1 and results['luckybeadDoc']==1 and results['luckybeadNoMana']
+      and results['gearEq']==1 and results['gearBoth']==2 and results['gearBack']==0
+      and results['gearReset']==0 and results['gearLine']
       and not results['pageerrors'])
 print('PASS' if ok else 'FAIL')

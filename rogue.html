@@ -206,6 +206,8 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .skchip{position:relative;width:calc(64px*var(--us));height:calc(64px*var(--us));flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:rgba(10,14,24,.85);border:1px solid #2c425e;border-radius:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .skchip .skk{position:absolute;top:calc(3px*var(--us));left:calc(4px*var(--us));min-width:calc(13px*var(--us));text-align:center;border:1px solid rgba(232,198,106,.5);border-radius:3px;color:#e8c66a;font-size:calc(9px*var(--us));padding:0 calc(3px*var(--us));letter-spacing:0}
 .skchip .sklv2{position:absolute;top:calc(3px*var(--us));right:calc(4px*var(--us));font-size:calc(9px*var(--us));color:#ffd94a;text-shadow:0 1px 2px #000;letter-spacing:0}
+/* rarity dot, bottom-left of the tile — colored by the skill's rarity tier */
+.skchip .skrdot{position:absolute;left:calc(5px*var(--us));bottom:calc(5px*var(--us));width:calc(6px*var(--us));height:calc(6px*var(--us));border-radius:50%;background:var(--rr,#888);box-shadow:0 0 calc(5px*var(--us)) var(--rr,#888)}
 .skchip .skg{font-size:calc(38px*var(--us));line-height:1;text-shadow:0 0 8px #000;margin-top:calc(6px*var(--us))}
 .skchip .skname{display:none}
 .skchip{transition:border-color .12s,box-shadow .12s,background .12s,transform .12s}
@@ -1644,13 +1646,13 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
-  skillOrder:[],skillCd:{},skillLv:{}}; /* skills are not starting gear — chests hide them */
+  skillOrder:['magicbolt'],skillCd:{},skillLv:{}}; /* STARTING SKILL: magic bolt (common) in slot 1; chests hide the rest */
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,
     mana:50,maxmana:50,hpRegen:0,manaRegen:0,
     thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,armorPiercing:0,luck:0,aoe:0,slowOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
-  player.skillOrder=[];player.skillCd={};player.skillLv={};
+  player.skillOrder=['magicbolt'];player.skillCd={};player.skillLv={};
   for(const k in owned)delete owned[k];
   resetInventory();recalcEquipment(true);
 }
@@ -3018,7 +3020,12 @@ function rollChestDrop(){
     if(kind==='skill'){
       if(skLeft&&known.length&&rng()<CHEST_DUP_SKILL_P)return{type:'skillup',id:known[Math.floor(rng()*known.length)]};
       if(!skLeft)return{type:'skillup',id:known[Math.floor(rng()*known.length)]};
-      return{type:'skill',id:unk[Math.floor(rng()*unk.length)]};
+      /* rarity-weighted: roll the power-up rarity table first, then a random unknown
+         skill of that rarity; if the rolled tier has no unknown skills, fall back to any */
+      const rar0=rollRarity(floorNum)[0];
+      const rarPool=unk.filter(k=>SKPARAMS[k].rar===rar0);
+      const pool=rarPool.length?rarPool:unk;
+      return{type:'skill',id:pool[Math.floor(rng()*pool.length)]};
     }
     const rar=rollRarity(floorNum)[0];
     const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].slot===kind&&ITEMS[id].rarity===rar&&id!=='oldsword');
@@ -3070,7 +3077,7 @@ function openChest(c){
     const uSlot=player.skillOrder.indexOf(upId)+1;
     sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
       '<div class="pn">'+P.name+' \u2192 LV '+lv+'</div>'+
-      '<div class="rn" style="color:'+sk.col+'">LEVEL UP \u00b7 SLOT '+uSlot+' \u00b7 +20% EFFECT</div>'+
+      '<div class="rn" style="color:'+sk.col+'">'+SKPARAMS[upId].rar.toUpperCase()+' \u00b7 LEVEL UP \u00b7 SLOT '+uSlot+' \u00b7 +20% EFFECT</div>'+
       '<div class="pd">'+dico(P.desc)+'<br>KEY '+uSlot+' \u00b7 CD '+P.cd+'s \u00b7 EFFECT \u00d7'+skLvl(upId).toFixed(2)+'</div>';
     body.appendChild(sc);
   }
@@ -3084,7 +3091,7 @@ function openChest(c){
     const nLv=skLvl(skId)+1;
     sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
       '<div class="pn">'+P.name+'</div>'+
-      '<div class="rn" style="color:'+sk.col+'">NEW SKILL \u00b7 SLOT '+nSlot+' \u00b7 WOULD BE LV '+nLv+'</div>'+
+      '<div class="rn" style="color:'+sk.col+'">'+SKPARAMS[skId].rar.toUpperCase()+' \u00b7 NEW SKILL \u00b7 SLOT '+nSlot+' \u00b7 WOULD BE LV '+nLv+'</div>'+
       '<div class="pd">'+dico(P.desc)+'<br>KEY '+nSlot+' \u00b7 CD '+P.cd+'s</div>';
     body.appendChild(sc);
   }
@@ -3576,14 +3583,15 @@ function renderPlayerCard(){
     const s=SKILLS[player.skillOrder[i]];if(!s)continue;
     const p=SKPARAMS[player.skillOrder[i]];
     const lv=skLvl(player.skillOrder[i]);
-    skHtml+='<div class="skchip" data-slot="'+i+'" style="--sc:'+s.col+'">'+
-      '<span class="skk">'+(i+1)+'</span>'+
+    const rc=(RARITIES.find(x=>x[0]===p.rar)||['','#888'])[1];
+    skHtml+='<div class="skchip" data-slot="'+i+'" style="--sc:'+s.col+';--rr:'+rc+'">'+
+      '<span class="skk">'+(i+1)+'</span><span class="skrdot"></span>'+
       (lv>1?'<span class="sklv2">LV '+lv+'</span>':'')+
       '<span class="skg" style="color:'+s.col+'">'+s.glyph+'</span>'+
       '<span class="skname">'+p.name+'</span>'+
       '<div class="sktip"><div class="tk-name" style="color:'+s.col+'">'+p.name+(lv>1?' \u00b7 LV '+lv:'')+'</div>'+
         '<div class="tk-desc">'+dico(p.desc)+'</div>'+
-        '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>CD <b class="cd">'+((p.cd*player.skillCdMul).toFixed(1))+'s</b></span>'+
+        '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>RARITY <b style="color:'+rc+'">'+p.rar.toUpperCase()+'</b></span><span>CD <b class="cd">'+((p.cd*player.skillCdMul).toFixed(1))+'s</b></span>'+
         '<span>EFFECT \u00b7 <b>\u00d7'+skLvl(player.skillOrder[i]).toFixed(2)+'</b></span></div></div></div>';
   }
   if(!skHtml)skHtml='<div class="sw-empty">NO SKILLS YET \u2014 TREASURE CHESTS HIDE THEM</div>';
@@ -4002,15 +4010,162 @@ const SKILLS={
         cur=nx;dmg*=P.jumpFalloff;
       }
       sfx('cast');sfx('hit');shake=Math.min(shake+0.25,1);
+    }},
+  magicbolt:{glyph:'✦',col:'#8fa8ff',
+    cast(){
+      const P=SKPARAMS.magicbolt;
+      let cur=null,best=P.range;
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const d=Math.hypot(e.x-player.x,e.z-player.z);
+        if(d<best){best=d;cur=e;}
+      }
+      if(!cur)return false; // no target — don't burn cd/mana
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('magicbolt');
+      damageEnemy(cur,dmg,false,(cur.x-player.x)/Math.max(best,0.001),(cur.z-player.z)/Math.max(best,0.001));
+      for(let k=0;k<8;k++){ // tracer sparks along the bolt path
+        const t=k/8;
+        addP(player.x+(cur.x-player.x)*t,0.7+(cur.h*0.6-0.7)*t,player.z+(cur.z-player.z)*t,
+          (rng()-0.5),0.5,(rng()-0.5),0.25,0.05,0.55,0.7,1,0.4,true);
+      }
+      sparkBurst(cur.x,cur.h*0.6,cur.z,8,[0.55,0.7,1],3,0.4);
+      sfx('cast');
+    }},
+  twinfang:{glyph:'Ψ',col:'#9fe86d',
+    cast(){
+      const P=SKPARAMS.twinfang;
+      const live=enemies.filter(e=>e.state!=='dead').map(e=>({e,d:Math.hypot(e.x-player.x,e.z-player.z)})).filter(o=>o.d<=P.range).sort((a,b)=>a.d-b.d).slice(0,P.maxTargets);
+      if(!live.length)return false; // no target — don't burn cd/mana
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('twinfang');
+      for(const o of live){
+        damageEnemy(o.e,dmg,false,(o.e.x-player.x)/o.d,(o.e.z-player.z)/o.d);
+        sparkBurst(o.e.x,o.e.h*0.6,o.e.z,8,[0.6,0.9,0.4],3,0.4);
+      }
+      sfx('cast');
+    }},
+  impale:{glyph:'↑',col:'#ffb066',
+    cast(){
+      const P=SKPARAMS.impale;
+      const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);let any=false;
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('impale');
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const dx=e.x-player.x,dz=e.z-player.z;
+        const t=dx*fx+dz*fz; // projection along facing
+        if(t<0||t>P.len)continue;
+        if(Math.abs(dx*fz-dz*fx)>P.width)continue; // perpendicular distance
+        any=true;
+        damageEnemy(e,dmg,false,fx,fz);
+      }
+      if(!any)return false; // nothing impaled — don't burn cd/mana
+      for(let k=0;k<14;k++){
+        const t=rng()*P.len;
+        addP(player.x+fx*t+(rng()-0.5)*P.width,0.15,player.z+fz*t+(rng()-0.5)*P.width,
+          0,1+rng()*2,0,0.3,0.07,1,0.6,0.25,0.8,false);
+      }
+      shake=Math.min(shake+0.3,1);sfx('cast');sfx('hit');
+    }},
+  soulharvest:{glyph:'☾',col:'#ff7a6a',
+    cast(){
+      const P=SKPARAMS.soulharvest;let n=0;
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('soulharvest');
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
+        if(dd>P.r)continue;n++;
+        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        addP(e.x,e.h*0.6,e.z,0,1.2,0,0.5,0.06,1,0.45,0.4,0.7,true); // soul wisp rises
+      }
+      if(!n)return false; // no souls to reap
+      const h=Math.round(player.maxhp*P.healPct*n*skLvl('soulharvest'));
+      player.hp=Math.min(player.maxhp,player.hp+h);
+      spawnDmgScreen('+'+h,'heal');
+      shake=Math.min(shake+0.3,1);sfx('cast');
+    }},
+  blizzard:{glyph:'❅',col:'#aee6ff',
+    cast(){
+      const P=SKPARAMS.blizzard,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('blizzard');
+      sparkBurst(player.x,0.7,player.z,34,[0.7,0.9,1],5,0.9);
+      let any=false;
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
+        if(dd>R)continue;any=true;
+        damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        if(e.state!=='dead')e.slowT=P.slow;
+      }
+      if(any){hitstop=0.05;shake=Math.min(shake+0.35,1);}
+      sfx('cast');
+    }},
+  timewarp:{glyph:'◷',col:'#7affd4',
+    cast(){
+      const P=SKPARAMS.timewarp,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('timewarp');
+      let any=false;
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
+        if(dd>R)continue;any=true;
+        damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        if(e.state!=='dead')e.slowT=P.slow;
+      }
+      for(let i=0;i<24;i++){ // time shimmer over the whole warped area
+        const a=rng()*Math.PI*2,rr=rng()*R;
+        addP(player.x+Math.cos(a)*rr,0.3+rng(),player.z+Math.sin(a)*rr,0,0.8,0,0.8,0.06,0.5,1,0.85,0.6,true);
+      }
+      if(any)shake=Math.min(shake+0.3,1);
+      sfx('cast');
+    }},
+  meteor:{glyph:'✸',col:'#ff7a1a',
+    cast(){
+      const P=SKPARAMS.meteor,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('meteor');
+      sparkBurst(player.x,0.7,player.z,50,[1,0.45,0.1],7,1.6);
+      let any=false;
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
+        if(dd>R)continue;any=true;
+        damageEnemy(e,d*(1-P.falloff*dd/R),false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        if(e.state!=='dead')e.burnT=P.burn;
+      }
+      breakContainersAt(player.x,player.z,R);
+      if(any){hitstop=0.09;shake=Math.min(shake+0.9,1);}
+      sfx('cast');sfx('hit');
+    }},
+  omnislash:{glyph:'✺',col:'#ffd94a',
+    cast(){
+      const P=SKPARAMS.omnislash,R=P.r;let any=false;
+      for(const e of enemies){
+        if(e.state==='dead')continue;
+        const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
+        if(dd>R)continue;any=true;
+        const dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*P.mult*player.dmgMul*skLvl('omnislash');
+        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+      }
+      for(let i=0;i<26;i++){ // ring of blade glints
+        const a=rng()*Math.PI*2;
+        addP(player.x+Math.cos(a)*0.6,0.4+rng()*0.9,player.z+Math.sin(a)*0.6,
+          Math.cos(a)*4,0.5,Math.sin(a)*4,0.4,0.06,1,0.85,0.35,0.8,false);
+      }
+      breakContainersAt(player.x,player.z,R);
+      if(any){hitstop=0.07;shake=Math.min(shake+0.7,1);}
+      sfx('swing');
     }}
 };
 /*SKPARAMS-START — generated from skills.md by `python sync_skills.py`; do not hand-edit*/
 const SKPARAMS={
-  firanova:{name:'FIRE NOVA',cd:9,mp:25,desc:'Burst of flame around you — damage + burn',r:3.6,dmg:26,dmgPerLv:2,falloff:0.35,burn:3},
-  frostnova:{name:'FROST NOVA',cd:12,mp:30,desc:'Chill everything nearby — heavy slow + light damage',r:4.4,dmg:14,dmgPerLv:1,slow:4},
-  mend:{name:'MEND',cd:18,mp:35,desc:'Restore 10% of max HP',healPct:0.1},
-  whirl:{name:'WHIRLWIND',cd:8,mp:20,desc:'360° strike — 1.8× melee damage all around',r:2.6,mult:1.8},
-  chain:{name:'CHAIN LIGHTNING',cd:11,mp:30,desc:'Arc between up to 4 enemies (needs a target)',dmg:20,dmgPerLv:2,range:10,maxTargets:4,arcRange:5,jumpFalloff:0.75},
+  magicbolt:{rar:'common',name:'MAGIC BOLT',cd:3,mp:8,desc:'Hurl a arcane bolt at the nearest enemy (needs a target)',dmg:12,dmgPerLv:2,range:12},
+  mend:{rar:'common',name:'MEND',cd:18,mp:35,desc:'Restore 10% of max HP',healPct:0.1},
+  firanova:{rar:'uncommon',name:'FIRE NOVA',cd:9,mp:25,desc:'Burst of flame around you — damage + burn',r:3.6,dmg:26,dmgPerLv:2,falloff:0.35,burn:3},
+  whirl:{rar:'uncommon',name:'WHIRLWIND',cd:8,mp:20,desc:'360° strike — 1.8× melee damage all around',r:2.6,mult:1.8},
+  twinfang:{rar:'uncommon',name:'TWIN FANG',cd:7,mp:22,desc:'Two spectral fangs strike the two nearest enemies (needs a target)',dmg:16,dmgPerLv:2,range:9,maxTargets:2},
+  frostnova:{rar:'magic',name:'FROST NOVA',cd:12,mp:30,desc:'Chill everything nearby — heavy slow + light damage',r:4.4,dmg:14,dmgPerLv:1,slow:4},
+  chain:{rar:'magic',name:'CHAIN LIGHTNING',cd:11,mp:30,desc:'Arc between up to 4 enemies (needs a target)',dmg:20,dmgPerLv:2,range:10,maxTargets:4,arcRange:5,jumpFalloff:0.75},
+  impale:{rar:'rare',name:'IMPALE',cd:10,mp:30,desc:'Spike a piercing line of earth in front of you (needs a target)',len:8,width:1.2,dmg:30,dmgPerLv:3},
+  soulharvest:{rar:'rare',name:'SOUL HARVEST',cd:14,mp:40,desc:'Reap nearby souls — damage + heal 2% max HP per soul',r:3.2,dmg:22,dmgPerLv:2,healPct:0.02},
+  blizzard:{rar:'epic',name:'BLIZZARD',cd:16,mp:45,desc:'Howling blizzard — heavy slow + damage in a wide radius',r:5,dmg:18,dmgPerLv:2,slow:6},
+  timewarp:{rar:'epic',name:'TIME WARP',cd:20,mp:50,desc:'Warp time around you — everything nearby crawls',r:10,slow:5,dmg:10,dmgPerLv:1},
+  meteor:{rar:'legendary',name:'METEOR',cd:25,mp:60,desc:'Call a meteor — massive AoE damage + burn',r:6,dmg:70,dmgPerLv:5,falloff:0.4,burn:4},
+  omnislash:{rar:'legendary',name:'OMNISLASH',cd:22,mp:55,desc:'Whirl of blades — 3× melee damage to everything around you',r:3.5,mult:3.0},
 };
 /*SKPARAMS-END*/
 function useSkill(slot){
@@ -4056,7 +4211,7 @@ function refreshSkillbar(){
     skCells[i].lv.textContent=lv>1?'LV '+lv:'';
     skCells[i].el.classList.toggle('maxlv',lv>=5);
     if(skCells[i].mp)skCells[i].mp.textContent=(p.mp||0)+'mp';
-    skCells[i].el.title=p.name+(lv>1?' LV '+lv:'')+' — '+(i+1)+' · CD '+(+(p.cd*player.skillCdMul).toFixed(1))+'s · '+(p.mp||0)+' mana';
+    skCells[i].el.title=p.name+(lv>1?' LV '+lv:'')+' ['+p.rar.toUpperCase()+'] — '+(i+1)+' · CD '+(+(p.cd*player.skillCdMul).toFixed(1))+'s · '+(p.mp||0)+' mana';
   }
 }
 function updateSkillbar(){

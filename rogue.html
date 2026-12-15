@@ -4626,8 +4626,17 @@ function updatePlayer(dt){
     }
   }
   // pickups
+  const MAG_R=2.2; /* magnet radius: pickups drift to the player only while they can still be taken */
   for(let i=pickups.length-1;i>=0;i--){
     const p=pickups[i];
+    const canTake=p.kind==='gold'||(p.kind==='potion'?player.hp<player.maxhp:player.mana<player.maxmana);
+    if(canTake){
+      const mdx=player.x-p.x,mdz=player.z-p.z,md=Math.hypot(mdx,mdz);
+      if(md<MAG_R&&md>0.001){
+        const step=Math.min(md,(3.5+6*(1-md/MAG_R))*dt); /* drifts faster the closer it gets */
+        p.x+=mdx/md*step;p.z+=mdz/md*step;
+      }
+    }
     if(Math.hypot(player.x-p.x,player.z-p.z)<0.75){
       if(p.kind==='potion'){
         if(player.hp>=player.maxhp)continue; /* HP already full — potion stays on the ground */

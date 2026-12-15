@@ -50,6 +50,27 @@ with sync_playwright() as pw:
     st3 = pg.evaluate("({hp:player.hp, mh:player.maxhp, mp:player.mana, mm:player.maxmana})")
     check('partial pools clamp to max, no overflow', st3['hp']==st3['mh'] and st3['mp']==st3['mm'], str(st3))
 
+    # 4) magnet: only pickups that CAN be taken drift in; others hold position
+    pg.evaluate("player.hp=player.maxhp; player.mana=player.maxmana;")
+    pg.evaluate("""()=>{
+        pickups.length=0;
+        pickups.push({kind:'potion',x:player.x+1.5,z:player.z,ph:0});        // in range, NOT takeable (hp full)
+        pickups.push({kind:'gem',x:player.x+1.5,z:player.z,ph:0});           // in range, NOT takeable (mana full)
+        pickups.push({kind:'gem',x:player.x+3.5,z:player.z,ph:0});           // in range of player but out of magnet
+        pickups.push({kind:'gold',amt:1,x:player.x+3.0,z:player.z,ph:0});    // always takeable but out of magnet
+    }""")
+    m0 = pg.evaluate("pickups.map(p=>+(p.x-player.x).toFixed(3))")
+    pg.wait_for_timeout(200)
+    m1 = pg.evaluate("pickups.map(p=>+(p.x-player.x).toFixed(3))")
+    check('magnet: full HP/mana pickups stay put, out-of-range pickups stay put',
+          all(abs(a-b)<0.05 for a,b in zip(m0,m1)) and len(m1)==4, str((m0,m1)))
+    base = pg.evaluate("({pot:runStats.potions, cry:runStats.crystals})")
+    pg.evaluate("player.hp=10; player.mana=5;")
+    pg.wait_for_timeout(600)
+    m2 = pg.evaluate("({d:pickups.map(p=>+(p.x-player.x).toFixed(3)), n:pickups.length, pot:runStats.potions, cry:runStats.crystals})")
+    check('magnet: damaged+drained pulls in-range potion & gem, out-of-range gold stays until reached',
+          m2['n']==2 and m2['pot']-base['pot']==1 and m2['cry']-base['cry']==1 and abs(m2['d'][0]-3.5)<0.05 and abs(m2['d'][1]-3.0)<0.05, str(m2))
+
     check('zero page errors', not errs, str(errs[:3]))
 
     fails=[r for r in results if not r[1]]

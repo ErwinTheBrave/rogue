@@ -66,7 +66,7 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 | key | icon | short name | type | baseline | mechanic | sources | description (in-game hover) |
 |---|---|---|---|---|---|---|---|
 | `dashCdMul` | <img title="Dash cooldown multiplier" src="assets/si_dash.png" width="16"> | DASH CD  | mul | 1.0 (base 4.0 s) | dash cooldown = `4.0 × dashCdMul` | item token `dashCd`; power: Wind Dancer ×0.65 | Dash cooldown — lower is shorter |
-| `skillCdMul` | <img title="Skill cooldown multiplier" src="assets/si_skcd.png" width="16"> | SKILL CD  | mul | 1.0 | every skill cooldown × this | item token `skillCd`; power: Chrono Sigil ×0.80 | Skill cooldowns — lower is shorter |
+| `skillCdMul` | <img title="Skill cooldown multiplier" src="assets/si_skcd.png" width="16"> | SKILL CD  | mul | 1.0 | every skill cooldown × this; **displayed as %** — `−20%` at ×0.80 (`+25%` if ever >1) | item token `skillCd`; power: Chrono Sigil ×0.80 | Skill cooldowns — lower is shorter |
 
 ## Boolean flags (pause-card tags)
 

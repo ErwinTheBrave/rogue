@@ -18,7 +18,7 @@ def check(name, cond, detail=''):
 # expected two-h weapon ids + base stats straight from items.md
 doc = (root / 'items.md').read_text(encoding='utf-8')
 sec = doc.split('## Two-Handed Weapon')[1].split('##')[0]
-rows = re.findall(r'\|\s*(?:<img[^>]*>\s*)?\*\*(.+?)\*\*\s*\|\s*`(\w+)`\s*\|\s*(\w+)\s*\|\s*([\d.\u2013-]+)\s*dmg\s*@\s*([\d.]+)\s*spd', sec)
+rows = re.findall(r'\|\s*(?:(?:<img[^>]*>)\s*\|\s*)?\*\*(.+?)\*\*\s*\|\s*`(\w+)`\s*\|\s*(\w+)\s*\|\s*([\d.\u2013-]+)\s*dmg\s*@\s*([\d.]+)\s*spd', sec)
 expected = {}
 for name, iid, rar, dmg, spd in rows:
     lo, hi = dmg.split('\u2013')

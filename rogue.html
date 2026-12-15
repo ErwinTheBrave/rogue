@@ -1631,7 +1631,7 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   level:1,xp:0,gold:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
-  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,evasion:0,armorPiercing:0,
+  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,
   mana:50,maxmana:50,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,shockOnHit:false,
@@ -1640,7 +1640,7 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,
     mana:50,maxmana:50,hpRegen:0,manaRegen:0,
-    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,armorPiercing:0,slowOnHit:false,shockOnHit:false,
+    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,armorPiercing:0,luck:0,slowOnHit:false,shockOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=[];player.skillCd={};player.skillLv={};
   for(const k in owned)delete owned[k];
@@ -2650,6 +2650,7 @@ const RARITIES=[
    suppression. CURRENTLY UNUSED — all callers (power-up draft, chests, traders) pass no bias,
    so every system rolls the raw floor curve; the parameter is kept for future tuning. */
 function rollRarity(fl,bias){
+  fl=Math.max(1,fl+(player.luck|0)); /* luck: flat int added to the floor for rarity rolls */
   bias=bias||1;
   const wt=r=>fl<3?r[2](fl):(r[2](fl)*(r[0]==='rare'||r[0]==='epic'||r[0]==='legendary'?bias:1));
   let tot=0;for(const r of RARITIES)tot+=wt(r);
@@ -3391,6 +3392,7 @@ function renderPlayerCard(){
   ];
   if(player.evasion>0)rows.push([SI.spd+'EVASION','<b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>']); /* hidden at the 0 baseline */
   if(player.armorPiercing>0)rows.push([SI.dmg+'ARMOR PIERCING','<b style="color:#ffb066">'+player.armorPiercing+' pts (enemy armor −'+player.armorPiercing+')</b>']); /* hidden at the 0 baseline */
+  if(player.luck>0)rows.push([SI.crit+'LUCK','<b style="color:#ffd75e">+'+player.luck+' (added to floor for rarity)</b>']); /* hidden at the 0 baseline */
   if(player.lifesteal>0)rows.push([SI.ls+'LIFESTEAL','<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.hpRegen>0)rows.push([SI.hregen+'HP REGEN','<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push([SI.mregen+'MANA REGEN','<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
@@ -4954,7 +4956,8 @@ function updateStats(){
     IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'+ /* HUD line only when the stat is modified */
     (player.skillCdMul!==1?'<br>'+IC.dash+'SKILL CD <b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>':'')+
     (player.evasion>0?'<br>'+IC.spd+'EVASION <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+
-    (player.armorPiercing>0?'<br>'+IC.dmg+'ARMOR PIERCING <b style="color:#ffb066">'+player.armorPiercing+'</b>':''); /* HUD line only while the stat is non-zero */
+    (player.armorPiercing>0?'<br>'+IC.dmg+'ARMOR PIERCING <b style="color:#ffb066">'+player.armorPiercing+'</b>':'')+
+    (player.luck>0?'<br>'+IC.crit+'LUCK <b style="color:#ffd75e">+'+player.luck+'</b>':''); /* HUD line only while the stat is non-zero */
   const tags=[];
   if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');
   if(player.armor>0)tags.push('ARM '+player.armor);

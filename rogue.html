@@ -168,7 +168,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 #chestPrompt{position:fixed;left:50%;bottom:23%;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;font-weight:600;font-size:calc(14px*var(--us));line-height:1;font-family:monospace;letter-spacing:3px;color:#ffd94a;text-shadow:0 0 12px rgba(255,200,60,.65);z-index:5;pointer-events:none;display:none}
 /* Bottom-left corner: stats block only — the power-up list lives in the pause menu's player card now */
 #blCorner{position:fixed;left:18px;bottom:calc(14px*var(--us));display:flex;flex-direction:column;align-items:flex-start;transform:scale(var(--us));transform-origin:0 100%;pointer-events:none;z-index:5}
-#stats{font-family:monospace;font-size:calc(11px*var(--us));line-height:1.5;letter-spacing:1px;text-shadow:0 1px 2px #000;color:#8b93a8;white-space:nowrap}
+#stats{font-family:monospace;font-size:calc(11px*var(--us));line-height:1.5;letter-spacing:1px;text-shadow:0 1px 2px #000;color:#8b93a8;white-space:nowrap;pointer-events:auto} /* hover targets: native title tooltips from STIPS */
 #stats b{color:#e8c66a;font-weight:normal}
 #stats .si{width:11px;height:11px;vertical-align:-1.5px;margin-right:6px}
 #stats .tags{color:#7ce8ff}
@@ -2785,6 +2785,9 @@ const SI={
   skcd:"<svg class='si' viewBox='0 0 12 12'><circle cx='6' cy='6' r='4.7' fill='none' stroke='#cfa9ff' stroke-width='1.4'/><path d='M6 3.2 V6 L8.1 7.3' stroke='#cfa9ff' stroke-width='1.4' fill='none'/></svg>",
   twoh:"<svg class='si' viewBox='0 0 12 12'><path d='M1.6 1 L9.8 9.2 M10.4 1 L2.2 9.2' stroke='#c9d4e8' stroke-width='1.4'/><path d='M8.4 11.4 L11.4 8.4 M0.6 8.4 L3.6 11.4' stroke='#c9762e' stroke-width='1.5'/></svg>"
 };
+/* Stat hover descriptions — kept in sync with the description column in stats.md */
+const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:'Each point reduces damage taken by 5%',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',shock:'Hits unleash a shock burst',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +60% damage, +25% speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
+function tip(k,s){return '<span title="'+(STIPS[k]||'')+'">'+s+'</span>';}
 function dico(d){return d.replace(/\{(\w+)\}/g,(m,k)=>SI[k]||m);}
 const POWERUPS=[
   {id:'edge', r:'common', name:'Whetted Edge', desc:'+10% {dmg}damage', f:()=>{player.dmgMul+=0.10;}},
@@ -3379,37 +3382,37 @@ function renderPlayerCard(){
     ['LEVEL','<b>'+player.level+'</b>'],
     ['XP',Math.floor(player.xp)+' / '+xpNeed(player.level)],
     ['GOLD','<b style="color:#e8c66a">'+player.gold+'</b>'],
-    [SI.hp+'HP','<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
-    [SI.mana+'MANA','<b style="color:#54a8ff">'+Math.floor(player.mana)+' / '+player.maxmana+'</b>'],
-    [SI.dmg+'DMG','<span><b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span></span>'],
-    [SI.dmg+'DMG MULT','<b>\u00d7'+dm.toFixed(2)+'</b>'],
-    [SI.crit+'CRIT','<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
-    [SI.crit+'CRIT DMG','<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b>'],
-    [SI.spd+'SPD','<b>'+(3.0*player.speedMul).toFixed(2)+'</b>'],
-    [SI.vis+'VISION','<b>'+player.vision.toFixed(1)+'</b>'],
-    [SI.as+'ATK SPD','<span><b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span></span>'],
-    [SI.as+'ATK SPD MULT','<b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'],
-    [SI.dash+'DASH CD','<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>'],
-    [SI.skcd+'SKILL CD','<b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>'] /* skill cd reduction: effective cd = base × this */
+    [SI.hp+tip('hp','HP'),'<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
+    [SI.mana+tip('mana','MANA'),'<b style="color:#54a8ff">'+Math.floor(player.mana)+' / '+player.maxmana+'</b>'],
+    [SI.dmg+tip('dmg','DMG'),'<span><b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span></span>'],
+    [SI.dmg+tip('dmgMul','DMG MULT'),'<b>\u00d7'+dm.toFixed(2)+'</b>'],
+    [SI.crit+tip('crit','CRIT'),'<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
+    [SI.crit+tip('critDmg','CRIT DMG'),'<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b>'],
+    [SI.spd+tip('spd','SPD'),'<b>'+(3.0*player.speedMul).toFixed(2)+'</b>'],
+    [SI.vis+tip('vis','VISION'),'<b>'+player.vision.toFixed(1)+'</b>'],
+    [SI.as+tip('as','ATK SPD'),'<span><b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span></span>'],
+    [SI.as+tip('aspd','ATK SPD MULT'),'<b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'],
+    [SI.dash+tip('dash','DASH CD'),'<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>'],
+    [SI.skcd+tip('skcd','SKILL CD'),'<b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>'] /* skill cd reduction: effective cd = base × this */
   ];
-  if(player.evasion>0)rows.push([SI.spd+'EVASION','<b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>']); /* hidden at the 0 baseline */
-  if(player.armorPiercing>0)rows.push([SI.dmg+'ARMOR PIERCING','<b style="color:#ffb066">'+player.armorPiercing+' pts (enemy armor −'+player.armorPiercing+')</b>']); /* hidden at the 0 baseline */
-  if(player.luck>0)rows.push([SI.crit+'LUCK','<b style="color:#ffd75e">+'+player.luck+' (rarity floor +'+player.luck+', enemy gold +'+(player.luck*5)+'%)</b>']); /* hidden at the 0 baseline */
-  if(player.lifesteal>0)rows.push([SI.ls+'LIFESTEAL','<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
-  if(player.hpRegen>0)rows.push([SI.hregen+'HP REGEN','<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
-  if(player.manaRegen>0)rows.push([SI.mregen+'MANA REGEN','<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
-  if(player.armor>0)rows.push([SI.armor+'ARMOR','<b>'+player.armor+' pts (\u00d7'+Math.pow(0.95,player.armor).toFixed(2)+' dmg)</b>']);
-  if(player.dr>0)rows.push([SI.dr+'BLOCK','<b>-'+Math.round(player.dr)+' dmg/hit</b>']);
-  if(player.thorns>0)rows.push([SI.thorns+'THORNS','<b>'+Math.round(player.thorns*100)+'% reflect</b>']);
-  if(player.invulnBonus>0)rows.push([SI.mercy+'MERCY','<b>+'+player.invulnBonus.toFixed(1)+'s</b>']);
+  if(player.evasion>0)rows.push([SI.spd+tip('eva','EVASION'),'<b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>']); /* hidden at the 0 baseline */
+  if(player.armorPiercing>0)rows.push([SI.dmg+tip('apierce','ARMOR PIERCING'),'<b style="color:#ffb066">'+player.armorPiercing+' pts (enemy armor −'+player.armorPiercing+')</b>']); /* hidden at the 0 baseline */
+  if(player.luck>0)rows.push([SI.crit+tip('luck','LUCK'),'<b style="color:#ffd75e">+'+player.luck+' (rarity floor +'+player.luck+', enemy gold +'+(player.luck*5)+'%)</b>']); /* hidden at the 0 baseline */
+  if(player.lifesteal>0)rows.push([SI.ls+tip('ls','LIFESTEAL'),'<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
+  if(player.hpRegen>0)rows.push([SI.hregen+tip('hregen','HP REGEN'),'<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
+  if(player.manaRegen>0)rows.push([SI.mregen+tip('mregen','MANA REGEN'),'<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
+  if(player.armor>0)rows.push([SI.armor+tip('armor','ARMOR'),'<b>'+player.armor+' pts (\u00d7'+Math.pow(0.95,player.armor).toFixed(2)+' dmg)</b>']);
+  if(player.dr>0)rows.push([SI.dr+tip('dr','BLOCK'),'<b>-'+Math.round(player.dr)+' dmg/hit</b>']);
+  if(player.thorns>0)rows.push([SI.thorns+tip('thorns','THORNS'),'<b>'+Math.round(player.thorns*100)+'% reflect</b>']);
+  if(player.invulnBonus>0)rows.push([SI.mercy+tip('mercy','MERCY'),'<b>+'+player.invulnBonus.toFixed(1)+'s</b>']);
   const tags=[];
-  if(player.omni)tags.push('360\u00b0 WHIRLWIND');
-  if(player.slowOnHit)tags.push('CHILL');
-  if(player.burnOnHit)tags.push('BURN');
-  if(player.shockOnHit)tags.push('SHOCK');
-  if(player.berserk)tags.push('BERSERK');
-  if(player.killStack)tags.push('KILL STACK');
-  if(player.revive)tags.push('REVIVE'+(player.reviveUsed?' (used)':''));
+  if(player.omni)tags.push(tip('omni','360\u00b0 WHIRLWIND'));
+  if(player.slowOnHit)tags.push(tip('chill','CHILL'));
+  if(player.burnOnHit)tags.push(tip('burn','BURN'));
+  if(player.shockOnHit)tags.push(tip('shock','SHOCK'));
+  if(player.berserk)tags.push(tip('rage','BERSERK'));
+  if(player.killStack)tags.push(tip('stack','KILL STACK'));
+  if(player.revive)tags.push(tip('revive','REVIVE'+(player.reviveUsed?' (used)':'')));
   let puHtml='';
   let puCount=0;
   for(const id in owned){
@@ -4951,28 +4954,28 @@ function updateStats(){
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
   const dm=player.dmgMul*(rage?1.6:1);
   const IC=SI;
-  const l1=IC.dmg+'DMG <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span><br>'+
-    IC.dmg+'DMG MULT <b>\u00d7'+dm.toFixed(2)+'</b><br>'+
-    IC.crit+'CRIT <b>'+Math.round((0.10+player.critBonus)*100)+'%</b> \u00d7<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b><br>'+
-    IC.spd+'SPD <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
-    IC.as+'ATK SPD <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
-    IC.as+'ATK SPD MULT <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'+ /* HUD line only when the stat is modified */
-    (player.skillCdMul!==1?'<br>'+IC.dash+'SKILL CD <b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>':'')+
-    (player.evasion>0?'<br>'+IC.spd+'EVASION <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+
-    (player.armorPiercing>0?'<br>'+IC.dmg+'ARMOR PIERCING <b style="color:#ffb066">'+player.armorPiercing+'</b>':'')+
-    (player.luck>0?'<br>'+IC.crit+'LUCK <b style="color:#ffd75e">+'+player.luck+'</b>':''); /* HUD line only while the stat is non-zero */
+  const l1=IC.dmg+tip('dmg','DMG')+' <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span><br>'+
+    IC.dmg+tip('dmgMul','DMG MULT')+' <b>\u00d7'+dm.toFixed(2)+'</b><br>'+
+    IC.crit+tip('crit','CRIT')+' <b>'+Math.round((0.10+player.critBonus)*100)+'%</b> \u00d7<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b><br>'+
+    IC.spd+tip('spd','SPD')+' <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
+    IC.as+tip('as','ATK SPD')+' <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
+    IC.as+tip('aspd','ATK SPD MULT')+' <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'+ /* HUD line only when the stat is modified */
+    (player.skillCdMul!==1?'<br>'+IC.dash+tip('skcd','SKILL CD')+' <b>\u00d7'+player.skillCdMul.toFixed(2)+'</b>':'')+
+    (player.evasion>0?'<br>'+IC.spd+tip('eva','EVASION')+' <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+
+    (player.armorPiercing>0?'<br>'+IC.dmg+tip('apierce','ARMOR PIERCING')+' <b style="color:#ffb066">'+player.armorPiercing+'</b>':'')+
+    (player.luck>0?'<br>'+IC.crit+tip('luck','LUCK')+' <b style="color:#ffd75e">+'+player.luck+'</b>':''); /* HUD line only while the stat is non-zero */
   const tags=[];
-  if(player.lifesteal>0)tags.push('LS +'+Math.round(player.lifesteal*100)+'%');
-  if(player.armor>0)tags.push('ARM '+player.armor);
-  if(player.dr>0)tags.push('BLK -'+Math.round(player.dr));
-  if(player.thorns>0)tags.push('THORN '+Math.round(player.thorns*100)+'%');
-  if(player.omni)tags.push('360\u00b0');
-  if(player.slowOnHit)tags.push('CHILL');
-  if(player.burnOnHit)tags.push('BURN');
-  if(player.shockOnHit)tags.push('SHOCK');
-  if(player.berserk)tags.push('RAGE');
-  if(player.killStack)tags.push('STACK');
-  if(player.revive)tags.push('REVIVE'+(player.reviveUsed?' \u2713':''));
+  if(player.lifesteal>0)tags.push(tip('ls','LS +'+Math.round(player.lifesteal*100)+'%'));
+  if(player.armor>0)tags.push(tip('armor','ARM '+player.armor));
+  if(player.dr>0)tags.push(tip('dr','BLK -'+Math.round(player.dr)));
+  if(player.thorns>0)tags.push(tip('thorns','THORN '+Math.round(player.thorns*100)+'%'));
+  if(player.omni)tags.push(tip('omni','360\u00b0'));
+  if(player.slowOnHit)tags.push(tip('chill','CHILL'));
+  if(player.burnOnHit)tags.push(tip('burn','BURN'));
+  if(player.shockOnHit)tags.push(tip('shock','SHOCK'));
+  if(player.berserk)tags.push(tip('rage','RAGE'));
+  if(player.killStack)tags.push(tip('stack','STACK'));
+  if(player.revive)tags.push(tip('revive','REVIVE'+(player.reviveUsed?' \u2713':'')));
   const key=l1+'|'+tags.join(',');
   if(key===lastStatsKey)return;
   lastStatsKey=key;

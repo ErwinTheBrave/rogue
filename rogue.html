@@ -3184,10 +3184,11 @@ function openChest(c){
     sc.style.borderColor=sk.col;
     sc.style.boxShadow='0 0 18px '+sk.col+'55';
     const nSlot=player.skillOrder.length+1;
-    const nLv=skLvl(skId)+1;
+    /* a newly found skill is learned at LV 1 (player.skillLv[skId]=1 on take) —
+       the card must show that, not skLvl+1 which read as a phantom upgrade */
     sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
       '<div class="pn">'+P.name+'</div>'+
-      '<div class="rn" style="color:'+sk.col+'">'+SKPARAMS[skId].rar.toUpperCase()+' \u00b7 NEW SKILL \u00b7 SLOT '+nSlot+' \u00b7 WOULD BE LV '+nLv+'</div>'+
+      '<div class="rn" style="color:'+sk.col+'">'+SKPARAMS[skId].rar.toUpperCase()+' \u00b7 NEW SKILL \u00b7 SLOT '+nSlot+' \u00b7 LV '+skLvl(skId)+'</div>'+
       '<div class="pd">'+dico(P.desc)+'<br>KEY '+nSlot+' \u00b7 CD '+P.cd+'s</div>';
     body.appendChild(sc);
   }

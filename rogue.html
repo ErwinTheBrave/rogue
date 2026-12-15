@@ -237,6 +237,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .eqt-name{font-size:calc(12px*var(--us));letter-spacing:1px;white-space:nowrap}
 .eqt-rar{font-size:calc(9px*var(--us));letter-spacing:2px;opacity:.85;margin:calc(1px*var(--us)) 0 calc(4px*var(--us))}
 .eqt-row{font-size:calc(10.5px*var(--us));color:#aeb6c8;letter-spacing:1px;line-height:1.55;white-space:nowrap}
+.eqt-desc{font-size:calc(10px*var(--us));color:#7c8498;font-style:italic;letter-spacing:.5px;line-height:1.45;white-space:normal;max-width:calc(210px*var(--us));margin:calc(1px*var(--us)) 0 calc(5px*var(--us));border-left:2px solid #2c3448;padding-left:calc(7px*var(--us))}
 /* chest loot: single item card + gold / swap-confirmation prompts */
 .lootcard{width:calc(250px*var(--us));margin:0 auto;padding:calc(22px*var(--us)) calc(18px*var(--us));background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:2px solid #555;border-radius:8px;text-align:center}
 .lootcard .pi{display:block;width:calc(72px*var(--us));height:calc(72px*var(--us));margin:0 auto calc(12px*var(--us)) auto;image-rendering:pixelated}
@@ -1794,7 +1795,7 @@ const ITEMS={
   /* ===== Item bonuses: items.md is the SOURCE OF TRUTH =====
      Generated from items.md by sync_items.py - edit the document, then run:
        python sync_items.py
-     Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE; the hand-rolled literals
+     Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE/DOC_DESC; hand-rolled literals
      in ITEMS may carry stale bonuses and are wiped at load below. */
   const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg','apierce'];
   const DOC_BONUS={
@@ -2023,12 +2024,117 @@ const ITEMS={
   wornboots:150,
   wyrmscale:450
 };
+  const DOC_DESC={
+  adderring:"The adder strikes first, and then again.",
+  bandedaxe:"Gold bands, iron argument.",
+  bandedshield:"Reinforced with honest bands of iron.",
+  bastionhelm:"So much steel it costs you the view.",
+  battlewraps:"Knuckles first, questions later.",
+  blackiron:"Thorns in the metal, weight in the soul.",
+  bloodfang:"It bites back on your behalf.",
+  bloodstone:"It keeps a small account of violence.",
+  bonecharm:"A runner's bone, tied on for luck and speed.",
+  brassloop:"Brass, luck, and a small prayer.",
+  buckler:"Small enough to forget. Heavy enough to matter.",
+  bulwark:"A wall that follows you.",
+  chain:"A hundred rings and one long sigh.",
+  chargerboots:"Built for the second impact.",
+  claymore:"The moss claims what the maintenance refused.",
+  cleaver:"A butcher's blade, chipped but still honest about its work.",
+  clothhood:"Keeps the dawn off your nose.",
+  copperband:"A warm circle for cold nights.",
+  dawnbreaker:"The first light of morning, folded into a blade.",
+  deepcrown:"Cold pressure at the deep; calm under the crown.",
+  dragonbone:"A targe cut from a beast that refused to die.",
+  dragoneye:"A dragon blinked. You did not.",
+  dreadhelm:"It wears the skull of whatever scared it first.",
+  dreamcirclet:"A thin silver ring that hums with borrowed sleep.",
+  duskrender:"It finishes whatever the daylight started.",
+  eagleye:"The eagle notices what you miss.",
+  echosaber:"Strikes twice: once for you, once for the echo.",
+  eclipsereaver:"A ring of fire around a swallowed sun.",
+  embersilk:"Spun from the cocoons of fire moths.",
+  emberwall:"Still warm from a fire it once survived.",
+  eternalshroud:"Death gets bored of waiting eventually.",
+  farsight:"The fog parts a polite pace ahead of you.",
+  firstking:"Carried by the guard that never broke.",
+  firststar:"The first star ever named, still burning.",
+  forcegaunt:"Every blow lands twice: once here, once there.",
+  ghostweave:"Light as a memory, kind as rain.",
+  giantgrip:"A giant's handshake, permanently.",
+  gloomfang:"A void-forged fang that hums when the lights go out.",
+  glovelets:"Thin leather, thinner hopes.",
+  grandmedal:"Awarded for battles nobody remembers.",
+  greaves:"Bark-hard leather that outlasts its owner.",
+  groundshaker:"They arrive first.",
+  hastegloves:"Hands that refuse to be late.",
+  heatershield:"A knight's classic, painted with old campaigns.",
+  huntvisor:"The gaze of something that hunts for a living.",
+  ironblade:"Standard steel. Dependable as a locked door.",
+  ironhelm:"Heavy, dented, honest.",
+  jerkin:"Padded well enough to lie about it.",
+  kingseal:"The court bows; the armor does not.",
+  leathcap:"Boiled leather. More hope than helmet.",
+  lionarmor:"The pride walks one step behind you.",
+  luckybead:"Four leaves, one liar.",
+  marchboots:"Issue-grade mile-eaters.",
+  martyrband:"Pain, converted into precision.",
+  moonlit:"Moonlight sleeps on its face.",
+  moonstone:"The tides answer when it whispers.",
+  mosstread:"Soft-footed, even on stone.",
+  mountainheart:"Stone patience, iron pulse.",
+  nightgrips:"Midnight, stitched to your knuckles.",
+  nightreaver:"Stars wheel along its edge; the night leans in to watch.",
+  oldsword:"A family heirloom, worn thin by a thousand desperate nights.",
+  ragcloak:"Half cloak, half prayer.",
+  riftcharm:"Shortcuts always cost a step somewhere else.",
+  ruinpendant:"Ruin, postponed one heartbeat at a time.",
+  runegreatblade:"The runes drink a little mana with every swing.",
+  rustgreatsword:"Rust is just metal eating its own past.",
+  sandals:"Barely footwear. Mostly momentum.",
+  shadowfist:"Punches from the dark side of things.",
+  silkrobe:"Woven by hands that never learned calluses.",
+  silversaber:"Silvered and curved, honed for moonlit duels.",
+  skyfall:"A shard of frozen sky, light as a promise.",
+  slateband:"A steady hand and a stolen drop of blood.",
+  sovereign:"Authority, worn lightly.",
+  spikes:"Holding it is a terrible idea for everyone else.",
+  spikewall:"Grab it and regret it.",
+  stalkers:"You will never hear them arrive.",
+  stormcrown:"Thunder answers when it is called.",
+  stormguard:"Lightning kites off its storm-blue steel.",
+  stormstrider:"Haste has its privileges.",
+  stormtalis:"A storm in a bottle, uncorked often.",
+  studdedvest:"Rivets everywhere; so are the dents.",
+  sunsever:"Cuts so clean the shadow follows a beat late.",
+  swiftstep:"The ground has to catch up to you.",
+  tactigloves:"Fingertips that count your chances.",
+  talonbeast:"The beast's talon; the beast's appetite.",
+  thorncrown:"A crown that pays its debts in patience.",
+  thunderfists:"Slow swings, loud conclusions.",
+  thurering:"Storms follow wherever it steps.",
+  titangants:"Titan-forged. Your arms will file a complaint.",
+  toothneck:"A trophy with a pulse.",
+  tortoise:"Slow is another word for unbreakable.",
+  vampdoublet:"It drinks whatever reaches it.",
+  vitalsignet:"Life, leaking in slowly.",
+  voidsignet:"The void signs everything twice.",
+  watchhelm:"The watch always sees a little more.",
+  westwind:"Fast enough to become a rumor.",
+  woodaxe:"Fells trees. Fells other things, too.",
+  workgloves:"Honest labor, honest holes.",
+  worldbreaker:"Built to open graves. Opens everything else, too.",
+  worldwaker:"Every step argues with the map.",
+  wornboots:"They have seen more road than you have.",
+  wyrmscale:"Shed by a wyrm that resented losing."
+};
   for(const id in ITEMS){
     const it=ITEMS[id];
     for(const k of BONUS_FIELDS)delete it[k]; /* wipe stale hand-rolled bonuses */
     const b=DOC_BONUS[id];if(b)Object.assign(it,b);
     const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];}
     const p=DOC_PRICE[id];if(p!==undefined)it.price=p; /* price is an item property (items.md) */
+    const dsc=DOC_DESC[id];if(dsc)it.desc=dsc; /* hover description (items.md) */
   }
 })();
 let inventory={};   // slot -> item id | null
@@ -2552,6 +2658,7 @@ function C_(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.29);c.fil
 function itemTipHTML(it){
   let h='<div class="eqtip"><div class="eqt-name" style="color:'+rarCol(it.rarity)+'">'+it.name+'</div>'+
     '<div class="eqt-rar" style="color:'+rarCol(it.rarity)+'">'+it.rarity.toUpperCase()+'</div>';
+  if(it.desc)h+='<div class="eqt-desc">'+it.desc+'</div>';
   for(const ln of itemStatLines(it))h+='<div class="eqt-row">'+ln+'</div>';
   return h+'</div>';
 }

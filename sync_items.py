@@ -44,7 +44,7 @@ PATTERNS = [
     (re.compile(r"[x\u00d7]" + NUM + r"\s*skill cd$", re.I),  "skillCd",  1,    None),
 ]
 ICON_CELL = r"(?:(?:<img[^>]*>)\s*\|\s*)?"  # optional leading icon cell (own column)
-ROW = re.compile(r"^\|\s*" + ICON_CELL + r"\*\*(.+?)\*\*\s*\|\s*`(\w+)`\s*\|\s*(\w+)\s*\|\s*(.+?)\s*\|\s*(\d+)\s*g\s*\|")
+ROW = re.compile(r"^\|\s*" + ICON_CELL + r"\*\*(.+?)\*\*\s*\|\s*`(\w+)`\s*\|\s*(\w+)\s*\|\s*(.+?)\s*\|\s*(\d+)\s*g\s*\|\s*(.*?)\s*\|\s*$")
 SLOT = re.compile(r"^## .*\(`(\w+)`\)")
 BASE = re.compile(r"([\d.]+)\s*[\u2013\u2014-]\s*([\d.]+)\s*dmg\s*@\s*([\d.]+)\s*spd", re.I)
 
@@ -56,14 +56,14 @@ def fmt(v):
 def main():
     lines = DOC.read_text(encoding="utf-8").splitlines()
     slot = None
-    bonus, weapons, unknown, ids, prices = {}, {}, [], [], {}
+    bonus, weapons, unknown, ids, prices, descs = {}, {}, [], [], {}, {}
     for ln in lines:
         m = SLOT.match(ln)
         if m:
             slot = m.group(1); continue
         m = ROW.match(ln)
         if not (m and slot): continue
-        name, iid, rarity, stats, price = m.groups()
+        name, iid, rarity, stats, price, desc = m.groups()
         ids.append(iid)
         b = {}
         base = BASE.search(stats)
@@ -82,12 +82,15 @@ def main():
                 unknown.append((iid, tok))
         if b: bonus[iid] = b
         prices[iid] = int(price)
+        descs[iid] = desc
     if unknown:
         print("UNPARSED TOKENS:"); [print(" ", i, repr(t)) for i, t in unknown]; sys.exit(1)
     if len(ids) != len(set(ids)):
         print("DUPLICATE ids in items.md"); sys.exit(1)
     if len(prices) != len(ids):
         print("MISSING prices in items.md (Price column required on every row)"); sys.exit(1)
+    if len(descs) != len(ids) or any(not d for d in descs.values()):
+        print("MISSING descriptions in items.md (Description column required on every row)"); sys.exit(1)
     print(f"parsed {len(ids)} items, {len(weapons)} weapon bases, {sum(len(v) for v in bonus.values())} bonus fields, {len(prices)} prices")
 
     def jsobj(d):
@@ -106,24 +109,29 @@ def main():
         return "{\n  " + ",\n  ".join(f"{i}:[{fmt(w[0])},{fmt(w[1])},{fmt(w[2])}]" for i, w in sorted(d.items())) + "\n}"
     def pricestojs(d):
         return "{\n  " + ",\n  ".join(f"{i}:{p}" for i, p in sorted(d.items())) + "\n}"
+    def descstojs(d):
+        esc = lambda t: t.replace("\\", "\\\\").replace('"', '\\"')
+        return "{\n  " + ",\n  ".join(f'{i}:"{esc(t)}"' for i, t in sorted(d.items())) + "\n}"
 
     new_block = (
         "  /* ===== Item bonuses: items.md is the SOURCE OF TRUTH =====\n"
         "     Generated from items.md by sync_items.py - edit the document, then run:\n"
         "       python sync_items.py\n"
-        "     Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE; the hand-rolled literals\n"
+        "     Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE/DOC_DESC; hand-rolled literals\n"
         "     in ITEMS may carry stale bonuses and are wiped at load below. */\n"
         "  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns',"
         "'invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg','apierce'];\n"
         f"  const DOC_BONUS={bonustojs(bonus)};\n"
         f"  const DOC_WEAPON={wepstojs(weapons)};\n"
         f"  const DOC_PRICE={pricestojs(prices)};\n"
+        f"  const DOC_DESC={descstojs(descs)};\n"
         "  for(const id in ITEMS){\n"
         "    const it=ITEMS[id];\n"
         "    for(const k of BONUS_FIELDS)delete it[k]; /* wipe stale hand-rolled bonuses */\n"
         "    const b=DOC_BONUS[id];if(b)Object.assign(it,b);\n"
         "    const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];}\n"
         "    const p=DOC_PRICE[id];if(p!==undefined)it.price=p; /* price is an item property (items.md) */\n"
+        "    const dsc=DOC_DESC[id];if(dsc)it.desc=dsc; /* hover description (items.md) */\n"
         "  }"
     )
 

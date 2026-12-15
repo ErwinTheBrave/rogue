@@ -55,6 +55,27 @@ with sync_playwright() as pw:
           sale_stats['bad'] == 0 and abs(sale_stats['withSale']/sale_stats['n'] - 0.30) < 0.04,
           json.dumps(sale_stats))
 
+    # 2c) empty-slot guarantee: with empty equipment slots, every stock contains >=1 item fitting an empty slot
+    fit = pg.evaluate("""()=>{
+        const saved={...inventory};let bad=0,n=0;
+        inventory={helmet:null,armor:null,gloves:null,boots:null,lhand:null,rhand:'oldsword',ring:null,amulet:null};
+        const empty=INV_SLOTS.filter(s=>!inventory[s]);
+        for(let i=0;i<2000;i++){
+            const st=rollTraderStock(1+Math.floor(rng()*12));n++;
+            if(st.length!==3||!st.some(s=>empty.includes(ITEMS[s.id].slot)))bad++;
+        }
+        // all slots filled → constraint inactive, stock still sane
+        let bad2=0;
+        for(const s of INV_SLOTS)inventory[s]=Object.keys(ITEMS).find(id=>ITEMS[id].slot===s&&id!=='oldsword');
+        for(let i=0;i<200;i++){
+            const st=rollTraderStock(6);
+            if(st.length!==3||st.some(s=>s.sold))bad2++;
+        }
+        Object.assign(inventory,saved);
+        return {n,bad,bad2};}""")
+    check('every stock fits ≥1 empty slot when slots are free',
+          fit['bad'] == 0 and fit['bad2'] == 0, json.dumps(fit))
+
     # 3) invulnerability (structural): damage code never touches the trader
     html_src = (pathlib.Path(__file__).parent.parent / 'rogue.html').read_text(encoding='utf-8')
     check('trader not in enemies array', pg.evaluate("!enemies.includes(trader) && enemies.every(e=>!(e.x===trader.x&&e.z===trader.z))"))

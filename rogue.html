@@ -3286,6 +3286,20 @@ function rollTraderStock(fl){
     used[id]=1;
     stock.push({id,price:Math.max(1,Math.round(ITEMS[id].price*(0.9+rng()*0.2))),sale:0,sold:false});
   }
+  // guarantee: if the player has any empty equipment slot, at least one stock item fits one of them
+  {
+    const empty=INV_SLOTS.filter(s=>!inventory[s]);
+    if(empty.length&&!stock.some(s=>empty.includes(ITEMS[s.id].slot))){
+      for(let g=0;g<200;g++){
+        const rar=rollRarity(fl)[0];
+        const pool=Object.keys(ITEMS).filter(id=>id!=='oldsword'&&!used[id]&&ITEMS[id].rarity===rar&&empty.includes(ITEMS[id].slot));
+        if(!pool.length)continue;
+        const id=pool[Math.floor(rng()*pool.length)];used[id]=1;
+        stock[stock.length-1]={id,price:Math.max(1,Math.round(ITEMS[id].price*(0.9+rng()*0.2))),sale:0,sold:false};
+        break;
+      }
+    }
+  }
   // 30% of traders run a sale: ONE item gets -20%/-25%/-30%/-35% off (5% increments)
   if(stock.length&&rng()<0.3){
     const SALE_DISCOUNTS=[0.20,0.25,0.30,0.35];

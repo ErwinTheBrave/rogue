@@ -20,7 +20,7 @@ chance/effect · **mul** = multiplicative modifier · **bool** = on/off flag.
 ## Core stats
 
 | key | icon | short name | type | baseline | mechanic | sources |
-|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | `baseDmg` | <img src="assets/si_dmg.png" width="16"> | DMG  | int | weapon | weapon damage floor; shown as `baseDmg–(baseDmg+dmgAdd)`, ×`dmgMul`, ×`critDmg` on crit | weapon (`ITEMS` dmg range) |
 | `dmgAdd` | <img src="assets/si_dmg.png" width="16"> | DMG  | int | weapon | weapon damage spread on top of `baseDmg` | weapon |
 | `dmgMul` | <img src="assets/si_dmg.png" width="16"> | DMG MULT  | ratio-add | 1.0 | additive multiplier on all outgoing weapon damage | powers: Whetted Edge +0.10, Heavy Blade +0.10, Berserker God (conditional), Dragonfang +0.70, Reaper Pact +0.40 |
@@ -41,7 +41,7 @@ chance/effect · **mul** = multiplicative modifier · **bool** = on/off flag.
 Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) → armor → block**, min 1.
 
 | key | icon | short name | type | baseline | mechanic | sources |
-|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | `evasion` | <img src="assets/si_spd.png" width="16"> | EVASION  | ratio | 0 | dodge chance, rolled first, capped 0.9; a dodge takes no damage, no thorns, no i-frames | item token `eva` (`items.md` boots/rings) |
 | `armor` | <img src="assets/si_armor.png" width="16"> | ARMOR  | int | 0 | `dmg × 0.95^armor` — each point removes 5% of remaining damage | item token `armor` |
 | `dr` | <img src="assets/si_dr.png" width="16"> | BLOCK  | int | 0 | flat subtraction **after** armor: `max(1, round(dmg×0.95^armor − dr))` | item token `dr`; power: Juggernaut +8 |
@@ -51,7 +51,7 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 ## Offensive modifiers
 
 | key | icon | short name | type | baseline | mechanic | sources |
-|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | `armorPiercing` | <img src="assets/si_dmg.png" width="16"> | ARMOR PIERCING  | int | 0 | deducted from enemy armor before the ×0.95 curve: `eAr = max(0, t.armor − max(0, piercing))`; never raises armor; every `damageEnemy` caller incl. thorns procs | item token `apierce` (weapons/rings, `items.md`) |
 | `kbMul` | <img src="assets/si_kb.png" width="16"> | KB  | mul | 1.0 | knockback dealt multiplier | item token `kb`; power: Heavy Blade ×1.35 |
 | `luck` | <img src="assets/si_crit.png" width="16"> | LUCK  | int | 0 | **+rarity floor**: `rollRarity` uses `max(1, fl + luck)` (weights and tier gates shift); **+5% gold/pt** via `luckGoldMul()` — enemy coin drops, chest gold, crate/urn bursts | **none yet** (future `items.md` token) |
@@ -59,7 +59,7 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 ## Utility multipliers
 
 | key | icon | short name | type | baseline | mechanic | sources |
-|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | `dashCdMul` | <img src="assets/si_dash.png" width="16"> | DASH CD  | mul | 1.0 (base 4.0 s) | dash cooldown = `4.0 × dashCdMul` | item token `dashCd`; power: Wind Dancer ×0.65 |
 | `skillCdMul` | <img src="assets/si_skcd.png" width="16"> | SKILL CD  | mul | 1.0 | every skill cooldown × this | item token `skillCd`; power: Chrono Sigil ×0.80 |
 

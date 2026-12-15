@@ -2964,12 +2964,14 @@ function openDraft(){
   $('chestPrompt').style.display='none';
   if(document.exitPointerLock)document.exitPointerLock();
   // draft 3 distinct cards, rarity rolled per floor
+  // epic/legendary powers are one-copy: already owned ones are excluded from the draft
+  const excl=p=>(p.r==='epic'||p.r==='legendary')&&owned[p.id]>0;
   const cards=[],used=new Set();
   let guard=0;
   while(cards.length<3&&guard++<80){
     const rar=rollRarity(floorNum);
-    let pool=POWERUPS.filter(p=>p.r===rar[0]&&!used.has(p.id));
-    if(!pool.length)pool=POWERUPS.filter(p=>!used.has(p.id));
+    let pool=POWERUPS.filter(p=>p.r===rar[0]&&!used.has(p.id)&&!excl(p));
+    if(!pool.length)pool=POWERUPS.filter(p=>!used.has(p.id)&&!excl(p));
     if(!pool.length)break;
     const p=pool[Math.floor(rng()*pool.length)];
     used.add(p.id);cards.push({p,rar});

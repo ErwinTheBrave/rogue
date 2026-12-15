@@ -7,6 +7,8 @@ unknown ids abort without writing). The **effect** column is plain player-stat
 JS, executed on pick; `{tok}` in the description is a colored inline tag rendered
 in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash luck eva).
 Rarity determines draft weight via `rollRarity` (common → legendary).
+**Epic and legendary powers are one-copy**: once owned, they are excluded from
+level-up drafts (`openDraft` filters on the `owned` map); all other rarities stack freely.
 
 ## Pool
 

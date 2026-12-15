@@ -5,7 +5,7 @@ After editing the table, run `python sync_powers.py` — it regenerates the
 `POWERUPS` array in `rogue.html` (id order and the set of ids are checked;
 unknown ids abort without writing). The **effect** column is plain player-stat
 JS, executed on pick; `{tok}` in the description is a colored inline tag rendered
-in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash).
+in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash luck).
 Rarity determines draft weight via `rollRarity` (common → legendary).
 
 ## Pool
@@ -16,6 +16,7 @@ Rarity determines draft weight via `rollRarity` (common → legendary).
 | `boots` | common | Traveler Boots | +10% {spd}move speed | `player.speedMul+=0.10;` |
 | `hide` | common | Boiled Leather | +25 {hp}max HP and heal 25 | `player.maxhp+=25;player.hp=Math.min(player.maxhp,player.hp+25);` |
 | `ring` | common | Leech Ring | +5% {ls}lifesteal | `player.lifesteal+=0.05;` |
+| `sham` | common | Lucky Shamrock | +1 {luck}luck | `player.luck+=1;` |
 | `inst` | uncommon | Killer Instinct | +5% {crit}critical chance | `player.critBonus+=0.05;` |
 | `fleet` | uncommon | Fleet Foot | +15% {spd}move speed | `player.speedMul+=0.15;` |
 | `grit` | uncommon | Iron Will | +0.2s mercy after taking hits | `player.invulnBonus+=0.2;` |
@@ -31,6 +32,7 @@ Rarity determines draft weight via `rollRarity` (common → legendary).
 | `chrono` | rare | Chrono Sigil | Skill cooldowns -20% | `player.skillCdMul*=0.80;` |
 | `spine` | rare | Retaliation Spines | Reflect 40% of {dr}damage taken | `player.thorns+=0.4;` |
 | `storm` | rare | Storm Brand | Hits unleash a shock burst (14 AoE) | `player.shockOnHit=true;` |
+| `fort` | rare | Fortune Coin | +3 {luck}luck | `player.luck+=3;` |
 | `whirl` | epic | Whirlwind Style | Attacks strike everything around you | `player.omni=true;` |
 | `rage` | epic | Berserker God | Below 35% {hp}HP: +60% {dmg}damage, +25% {spd}speed | `player.berserk=true;` |
 | `soul` | epic | Soulfeast | Every kill grants +2% {dmg}damage for the run | `player.killStack=true;` |

@@ -122,7 +122,7 @@ def main():
         "     Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE/DOC_DESC; hand-rolled literals\n"
         "     in ITEMS may carry stale bonuses and are wiped at load below. */\n"
         "  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns',"
-        "'invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg','apierce','aoe','luck'];\n"
+        "'invuln','vis','kb','dashCd','skillCd','eva','hregen','mregen','mmax','critDmg','apierce','aoe','luck'];\n"
         f"  const DOC_BONUS={bonustojs(bonus)};\n"
         f"  const DOC_WEAPON={wepstojs(weapons)};\n"
         f"  const DOC_PRICE={pricestojs(prices)};\n"

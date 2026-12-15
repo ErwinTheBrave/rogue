@@ -1642,13 +1642,13 @@ const player={x:0,z:0,yaw:0,pitch:0,hp:100,maxhp:100,
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,aoe:0,
   mana:50,maxmana:50,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
-  invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,shockOnHit:false,
+  invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
   skillOrder:[],skillCd:{},skillLv:{}}; /* skills are not starting gear — chests hide them */
 function resetPlayerStats(){
   Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,
     mana:50,maxmana:50,hpRegen:0,manaRegen:0,
-    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,armorPiercing:0,luck:0,aoe:0,slowOnHit:false,shockOnHit:false,
+    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,armorPiercing:0,luck:0,aoe:0,slowOnHit:false,
     burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
   player.skillOrder=[];player.skillCd={};player.skillLv={};
   for(const k in owned)delete owned[k];
@@ -1697,7 +1697,7 @@ const ITEMS={
   bonecharm:{name:'Bone Charm',slot:'amulet',hp:10,invuln:0.1,rarity:'common'},
   riftcharm:{name:'Amulet of the Rift',slot:'amulet',dashCd:0.80,rarity:'magic'},
   farsight:{name:'Amulet of Farsight',slot:'amulet',vis:1.5,rarity:'magic'},
-  stormtalis:{name:'Talisman of Storms',slot:'amulet',shockOnHit:true,rarity:'epic'},
+  stormtalis:{name:'Talisman of Storms',slot:'amulet',rarity:'epic'},
   /* --- expansion pack: every slot has ≥2 items of every rarity --- */
   /* right hand */
   woodaxe:{name:'Woodcutter\'s Axe',slot:'rhand',dmg:[26,49],atkSpd:1.2,rarity:'uncommon'},
@@ -1752,7 +1752,7 @@ const ITEMS={
   hastegloves:{name:'Gloves of Haste',slot:'gloves',aspd:0.12,rarity:'magic'},
   giantgrip:{name:'Grip of the Giant',slot:'gloves',dmgPct:0.12,kb:1.2,rarity:'rare'},
   bloodfang:{name:'Bloodfang Grips',slot:'gloves',crit:0.12,ls:0.04,rarity:'epic'},
-  thunderfists:{name:'Thunderfists',slot:'gloves',dmgPct:0.08,shockOnHit:true,rarity:'epic'},
+  thunderfists:{name:'Thunderfists',slot:'gloves',dmgPct:0.08,rarity:'epic'},
   titangants:{name:'Gauntlets of the Titan',slot:'gloves',dmgPct:0.18,kb:1.5,rarity:'legendary'},
   nightgrips:{name:'Midnight Grips',slot:'gloves',crit:0.15,aspd:0.10,rarity:'legendary'},
   /* boots */
@@ -1782,7 +1782,7 @@ const ITEMS={
   grandmedal:{name:'Grand Medallion',slot:'amulet',hp:35,dr:0.03,rarity:'rare'},
   mountainheart:{name:'Heart of the Mountain',slot:'amulet',hp:50,dr:0.06,rarity:'epic'},
   firststar:{name:'Star of the First Age',slot:'amulet',vis:2,invuln:0.2,rarity:'legendary'},
-  ruinpendant:{name:'Pendant of Ruin',slot:'amulet',dmgPct:0.12,shockOnHit:true,rarity:'legendary'}
+  ruinpendant:{name:'Pendant of Ruin',slot:'amulet',dmgPct:0.12,rarity:'legendary'}
 };
 /* ---- bonus rework: each item TYPE grants bonuses from its own pool ----
    helmet: hp/armor/vision(±)/mana regen/max mana · armor: hp/armor/hp regen/thorns/move speed(−)
@@ -1797,7 +1797,7 @@ const ITEMS={
        python sync_items.py
      Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE/DOC_DESC; hand-rolled literals
      in ITEMS may carry stale bonuses and are wiped at load below. */
-  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','shockOnHit','hregen','mregen','mmax','critDmg','apierce','aoe','luck'];
+  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','hregen','mregen','mmax','critDmg','apierce','aoe','luck'];
   const DOC_BONUS={
   adderring:{aspd:0.1,crit:0.07},
   bandedaxe:{critDmg:0.05,kb:1.25},
@@ -2665,14 +2665,14 @@ function itemTipHTML(it){
 function equippedWeapon(){return inventory.rhand?ITEMS[inventory.rhand]:null;}
 /* currently-applied equipment bonuses (delta bookkeeping so power-up stat
    changes and gear changes can coexist without clobbering each other) */
-let eqTot={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,kbM:1,dashM:1,shock:false};
+let eqTot={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,kbM:1,dashM:1};
 function recalcEquipment(hard){
   const w=equippedWeapon();
   player.baseDmg=w?w.dmg[0]:22;
   player.dmgAdd=w?w.dmg[1]-w.dmg[0]:8;
   player.baseAtkSpd=w?w.atkSpd:1.5;
   /* sum bonuses from every equipped item */
-  const n={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1,shock:false};
+  const n={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1};
   for(const s of INV_SLOTS){
     const it=inventory[s]?ITEMS[inventory[s]]:null;if(!it)continue;
     n.hp+=it.hp||0;n.dr+=it.dr||0;n.crit+=it.crit||0;n.ls+=it.ls||0;n.spd+=it.spd||0;
@@ -2684,11 +2684,10 @@ function recalcEquipment(hard){
     if(it.kb)n.kbM*=it.kb;
     if(it.dashCd)n.dashM*=it.dashCd;
     if(it.skillCd)n.skCdM*=it.skillCd;
-    if(it.shockOnHit)n.shock=true;
   }
   /* hard=true: player stat fields were just reset to baseline, so only the
      maxhp contribution needs undoing (maxhp persists across resets) */
-  const o=hard?{hp:eqTot.hp,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1,shock:false}:eqTot;
+  const o=hard?{hp:eqTot.hp,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1}:eqTot;
   const dHp=n.hp-o.hp;
   if(dHp>0)player.hp+=dHp; /* equipping HP gear heals the gained amount */
   player.maxhp+=dHp;
@@ -2715,7 +2714,6 @@ function recalcEquipment(hard){
   player.invulnBonus=Math.max(0,player.invulnBonus+n.invuln-o.invuln);
   player.kbMul*=n.kbM/o.kbM;
   player.dashCdMul*=n.dashM/o.dashM;
-  player.shockOnHit=n.shock||owned.storm>0; /* item OR Storm Brand power-up */
   eqTot=n;
 }
 /* plain-language stat lines for loot cards and swap prompts */
@@ -2739,7 +2737,6 @@ function itemStatLines(it){
   if(it.invuln)L.push(SI.mercy+'+'+it.invuln.toFixed(1)+'s mercy after hits');
   if(it.dashCd)L.push(SI.dash+'Dash cooldown \u00d7'+it.dashCd.toFixed(2));
   if(it.skillCd)L.push(SI.skcd+'Skill cooldown \u00d7'+it.skillCd.toFixed(2));
-  if(it.shockOnHit)L.push(SI.crit+'Hits unleash a shock burst');
   if(it.critDmg)L.push(SI.crit+'+'+Math.round(it.critDmg*100)+'% crit damage');
   if(it.hregen)L.push(SI.hregen+'+'+it.hregen.toFixed(1)+' HP/s regen');
   if(it.mregen)L.push(SI.mregen+'+'+it.mregen.toFixed(1)+' mana/s regen');
@@ -2908,7 +2905,7 @@ const SI={
   aoe:"<svg class='si' viewBox='0 0 12 12'><circle cx='6' cy='6' r='2.2' fill='#ffb066'/><path d='M6 0.4 V2.4 M6 9.6 V11.6 M0.4 6 H2.4 M9.6 6 H11.6 M2.2 2.2 L3.6 3.6 M8.4 8.4 L9.8 9.8 M9.8 2.2 L8.4 3.6 M3.6 8.4 L2.2 9.8' stroke='#ffb066' stroke-width='1.2'/></svg>" /* spiky burst, per the stats.md SI registry */
 };
 /* Stat hover descriptions — kept in sync with the description column in stats.md */
-const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',aoe:'Part of your hit damage splashes to enemies near the target',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:'Each point reduces damage taken by 5%',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',shock:'Hits unleash a shock burst',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
+const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',aoe:'Part of your hit damage splashes to enemies near the target',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:'Each point reduces damage taken by 5%',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
 function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
 /* global hover handler for .stt — positions #stTip above the label, flips below near the top edge */
 (function(){
@@ -2953,7 +2950,7 @@ const POWERUPS=[
   {id:'wind', r:'rare', name:'Wind Dancer', desc:'{dash}Dash cooldown -25%', f:()=>{player.dashCdMul*=0.75;}},
   {id:'chrono', r:'rare', name:'Chrono Sigil', desc:'Skill cooldowns -15%', f:()=>{player.skillCdMul*=0.85;}},
   {id:'spine', r:'rare', name:'Retaliation Spines', desc:'Reflect 30% of {dr}damage taken', f:()=>{player.thorns+=0.3;}},
-  {id:'storm', r:'rare', name:'Storm Brand', desc:'Hits unleash a shock burst (14 AoE) and +20% {aoe}splash', f:()=>{player.shockOnHit=true;player.aoe+=0.2;}},
+  {id:'storm', r:'rare', name:'Storm Brand', desc:'Hits splash +20% {aoe}damage nearby', f:()=>{player.aoe+=0.2;}},
   {id:'fort', r:'rare', name:'Fortune Coin', desc:'+3 {luck}luck', f:()=>{player.luck+=3;}},
   {id:'whirl', r:'epic', name:'Whirlwind Style', desc:'Attacks strike everything around you', f:()=>{player.omni=true;}},
   {id:'rage', r:'epic', name:'Berserker God', desc:'Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed', f:()=>{player.berserk=true;}},
@@ -3559,7 +3556,6 @@ function renderPlayerCard(){
   if(player.omni)tags.push(tip('omni','360\u00b0 WHIRLWIND'));
   if(player.slowOnHit)tags.push(tip('chill','CHILL'));
   if(player.burnOnHit)tags.push(tip('burn','BURN'));
-  if(player.shockOnHit)tags.push(tip('shock','SHOCK'));
   if(player.berserk)tags.push(tip('rage','BERSERK'));
   if(player.killStack)tags.push(tip('stack','KILL STACK'));
   if(player.revive)tags.push(tip('revive','REVIVE'+(player.reviveUsed?' (used)':'')));
@@ -3893,13 +3889,6 @@ function playerAttack(){
     if(player.slowOnHit&&e.state!=='dead')e.slowT=2;
     if(player.burnOnHit&&e.state!=='dead')e.burnT=3;
     if(player.lifesteal>0)player.hp=Math.min(player.maxhp,player.hp+dmg*player.lifesteal);
-    if(player.shockOnHit){
-      sparkBurst(e.x,0.6,e.z,14,[0.5,0.8,1.0],4,2);
-      for(const o of enemies){
-        if(o===e||o.state==='dead')continue;
-        if(Math.hypot(o.x-e.x,o.z-e.z)<2.2)damageEnemy(o,14,false,0,0);
-      }
-    }
   }
   // breakable crates/urns — same swing arc, smashed in one hit
   for(let i=containers.length-1;i>=0;i--){
@@ -5142,7 +5131,6 @@ function updateStats(){
   if(player.omni)tags.push(tip('omni','360\u00b0'));
   if(player.slowOnHit)tags.push(tip('chill','CHILL'));
   if(player.burnOnHit)tags.push(tip('burn','BURN'));
-  if(player.shockOnHit)tags.push(tip('shock','SHOCK'));
   if(player.berserk)tags.push(tip('rage','RAGE'));
   if(player.killStack)tags.push(tip('stack','STACK'));
   if(player.revive)tags.push(tip('revive','REVIVE'+(player.reviveUsed?' \u2713':'')));

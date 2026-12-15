@@ -35,7 +35,7 @@ level-up drafts (`openDraft` filters on the `owned` map); all other rarities sta
 | `wind` | rare | Wind Dancer | {dash}Dash cooldown -25% | `player.dashCdMul*=0.75;` |
 | `chrono` | rare | Chrono Sigil | Skill cooldowns -15% | `player.skillCdMul*=0.85;` |
 | `spine` | rare | Retaliation Spines | Reflect 30% of {dr}damage taken | `player.thorns+=0.3;` |
-| `storm` | rare | Storm Brand | Hits unleash a shock burst (14 AoE) and +20% {aoe}splash | `player.shockOnHit=true;player.aoe+=0.2;` |
+| `storm` | rare | Storm Brand | Hits splash +20% {aoe}damage nearby | `player.aoe+=0.2;` |
 | `fort` | rare | Fortune Coin | +3 {luck}luck | `player.luck+=3;` |
 | `whirl` | epic | Whirlwind Style | Attacks strike everything around you | `player.omni=true;` |
 | `rage` | epic | Berserker God | Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed | `player.berserk=true;` |

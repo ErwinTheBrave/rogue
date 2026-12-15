@@ -74,7 +74,6 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 | key | tag | effect | sources | description (in-game hover) |
 |---|---|---|---|---|
 | `slowOnHit` | CHILL | hits apply chill | power: Frost Brand | Hits chill enemies |
-| `shockOnHit` | SHOCK | hits unleash a shock burst | item token `shockOnHit`; power: Storm Brand | Hits unleash a shock burst |
 | `burnOnHit` | BURN | hits ignite enemies | power: Dragonfang | Hits ignite enemies |
 | `omni` | 360° WHIRLWIND | attacks strike everything around | power: Whirlwind Style | Attacks strike everything around you |
 | `berserk` | BERSERK | below 35% HP: +50% dmg, +25% speed, +25% atk speed | power: Berserker God | Below 35% HP: +50% damage, +25% speed, +25% attack speed |
@@ -120,6 +119,6 @@ critDmg borrow `si_crit`, aoe borrows `si_thorns`.
 
 `items.md` tokens are parsed by `sync_items.py` into `ITEMS` fields listed in
 `BONUS_FIELDS` (`rogue.html`): `hp, dr, armor, crit, ls, spd, aspd, dmgPct,
-thorns, invuln, vis, kb, dashCd, skillCd, eva, shockOnHit, hregen, mregen,
+thorns, invuln, vis, kb, dashCd, skillCd, eva, hregen, mregen,
 mmax, critDmg, apierce, aoe, luck`. `recalcEquipment()` sums/multiplies them into the
 player stats above on every equip change — every stat in the table now has a gear source.

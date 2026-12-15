@@ -2899,7 +2899,8 @@ const SI={
   skcd:"<svg class='si' viewBox='0 0 12 12'><circle cx='6' cy='6' r='4.7' fill='none' stroke='#cfa9ff' stroke-width='1.4'/><path d='M6 3.2 V6 L8.1 7.3' stroke='#cfa9ff' stroke-width='1.4' fill='none'/></svg>",
   twoh:"<svg class='si' viewBox='0 0 12 12'><path d='M1.6 1 L9.8 9.2 M10.4 1 L2.2 9.2' stroke='#c9d4e8' stroke-width='1.4'/><path d='M8.4 11.4 L11.4 8.4 M0.6 8.4 L3.6 11.4' stroke='#c9762e' stroke-width='1.5'/></svg>",
   luck:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z' fill='#ffd75e'/></svg>", /* borrowed si_crit, same as the pause-card LUCK row */
-  critDmg:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z' fill='#ffd75e'/></svg>" /* borrowed si_crit, per stats.md */
+  critDmg:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z' fill='#ffd75e'/></svg>", /* borrowed si_crit, per stats.md */
+  eva:"<svg class='si' viewBox='0 0 12 12'><path d='M1 1 L6 6 L1 11 L3.2 11 L8.2 6 L3.2 1 Z' fill='#7ce8ff'/><path d='M5 1 L10 6 L5 11 L7.2 11 L12 6 L7.2 1 Z' fill='#7ce8ff' opacity='.6'/></svg>" /* borrowed si_spd, same as the pause-card EVASION row */
 };
 /* Stat hover descriptions — kept in sync with the description column in stats.md */
 const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:'Each point reduces damage taken by 5%',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',shock:'Hits unleash a shock burst',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
@@ -2931,6 +2932,7 @@ const POWERUPS=[
   {id:'hide', r:'common', name:'Boiled Leather', desc:'+10 {hp}max HP and heal 20', f:()=>{player.maxhp+=10;player.hp=Math.min(player.maxhp,player.hp+20);}},
   {id:'ring', r:'common', name:'Leech Ring', desc:'+5% {ls}lifesteal', f:()=>{player.lifesteal+=0.05;}},
   {id:'sham', r:'common', name:'Lucky Shamrock', desc:'+1 {luck}luck', f:()=>{player.luck+=1;}},
+  {id:'veil', r:'common', name:'Evasive Cloak', desc:'+5% {eva}evasion', f:()=>{player.evasion+=0.05;}},
   {id:'inst', r:'uncommon', name:'Killer Instinct', desc:'+5% {crit}critical chance', f:()=>{player.critBonus+=0.05;}},
   {id:'fleet', r:'uncommon', name:'Fleet Foot', desc:'+10% {spd}move speed', f:()=>{player.speedMul+=0.10;}},
   {id:'grit', r:'uncommon', name:'Iron Will', desc:'+0.1s mercy after taking hits', f:()=>{player.invulnBonus+=0.1;}},
@@ -2941,6 +2943,7 @@ const POWERUPS=[
   {id:'jug', r:'magic', name:'Juggernaut', desc:'Block 3 {dr}damage from every hit', f:()=>{player.dr+=3;}},
   {id:'heavy', r:'magic', name:'Heavy Blade', desc:'+35% {kb}knockback and +10% {dmg}damage', f:()=>{player.kbMul*=1.35;player.dmgMul+=0.10;}},
   {id:'farsee', r:'magic', name:'Farsight', desc:'+1.5 {vis}vision distance', f:()=>{player.vision+=1.5;}},
+  {id:'shade', r:'magic', name:'Umbral Shroud', desc:'+10% {eva}evasion', f:()=>{player.evasion+=0.10;}},
   {id:'vamp', r:'rare', name:'Vampire Lord', desc:'+13% {ls}lifesteal', f:()=>{player.lifesteal+=0.13;}},
   {id:'wind', r:'rare', name:'Wind Dancer', desc:'{dash}Dash cooldown -25%', f:()=>{player.dashCdMul*=0.75;}},
   {id:'chrono', r:'rare', name:'Chrono Sigil', desc:'Skill cooldowns -15%', f:()=>{player.skillCdMul*=0.85;}},
@@ -2950,6 +2953,7 @@ const POWERUPS=[
   {id:'whirl', r:'epic', name:'Whirlwind Style', desc:'Attacks strike everything around you', f:()=>{player.omni=true;}},
   {id:'rage', r:'epic', name:'Berserker God', desc:'Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed', f:()=>{player.berserk=true;}},
   {id:'soul', r:'epic', name:'Soulfeast', desc:'Every kill grants +2% {dmg}damage for the run', f:()=>{player.killStack=true;}},
+  {id:'ghost', r:'epic', name:'Ghost Walk', desc:'+15% {eva}evasion and +15% {spd}move speed', f:()=>{player.evasion+=0.15;player.speedMul+=0.15;}},
   {id:'drac', r:'legendary', name:'Dragonfang', desc:'+50% {dmg}damage and hits ignite enemies', f:()=>{player.dmgMul+=0.6;player.burnOnHit=true;}},
   {id:'phx', r:'legendary', name:'Phoenix Plume', desc:'Cheat death once per floor: revive at full {hp}HP', f:()=>{player.revive=true;}},
   {id:'reap', r:'legendary', name:'Reaper Pact', desc:'+50% {critDmg}critical damage, +12% {ls}lifesteal, +20% {crit}crit', f:()=>{player.critDmg+=0.5;player.lifesteal+=0.12;player.critBonus+=0.20;}},

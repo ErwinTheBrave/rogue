@@ -47,7 +47,7 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 
 | key | icon | short name | type | baseline | mechanic | sources | description (in-game hover) |
 |---|---|---|---|---|---|---|---|
-| `evasion` | <img title="Chance to dodge an attack (borrows spd icon)" src="assets/si_spd.png" width="16"> | EVASION  | ratio | 0 | dodge chance, rolled first, capped 0.9; a dodge takes no damage, no thorns, no i-frames | item token `eva` (`items.md` boots/rings) | Chance to fully dodge an attack |
+| `evasion` | <img title="Chance to dodge an attack (borrows spd icon)" src="assets/si_spd.png" width="16"> | EVASION  | ratio | 0 | dodge chance, rolled first, capped 0.9; a dodge takes no damage, no thorns, no i-frames | item token `eva` (`items.md` boots/rings); powers: Evasive Cloak +0.05, Umbral Shroud +0.10, Ghost Walk +0.15 | Chance to fully dodge an attack |
 | `armor` | <img title="Each point cuts damage taken ×0.95" src="assets/si_armor.png" width="16"> | ARMOR  | int | 0 | `dmg × 0.95^armor` — each point removes 5% of remaining damage; **displayed as** `armor (−dmg%)`, e.g. `5 (−23% dmg)` from `1−0.95^armor` | item token `armor` | Each point reduces damage taken by 5% |
 | `dr` | <img title="Flat damage subtracted after armor" src="assets/si_dr.png" width="16"> | BLOCK  | int | 0 | flat subtraction **after** armor: `max(1, round(dmg×0.95^armor − dr))` | item token `dr`; power: Juggernaut +3 | Flat damage removed per hit |
 | `thorns` | <img title="% of damage taken reflected" src="assets/si_thorns.png" width="16"> | THORNS  | ratio | 0 | reflects % of damage taken back to the attacker | item token `thorns`; power: Retaliation Spines 0.30 | Reflects damage taken back at attackers |
@@ -92,6 +92,7 @@ mregen blue):
 | `dmg` | <img title="icon: damage" src="assets/si_dmg.png" width="16"> | `#ff8a5c` | single blade |
 | `crit` | <img title="icon: critical hit" src="assets/si_crit.png" width="16"> | `#ffd75e` | 4-point star |
 | `spd` | <img title="icon: speed" src="assets/si_spd.png" width="16"> | `#7ce8ff` | chevrons |
+| `eva` | <img title="icon: evasion (borrows spd)" src="assets/si_spd.png" width="16"> | `#7ce8ff` | chevrons |
 | `as` | <img title="icon: attack speed" src="assets/si_as.png" width="16"> | `#8fff9e` | lightning bolt |
 | `hp` | <img title="Health" src="assets/si_hp.png" width="16"> | `#ff5c6e` | heart |
 | `ls` | <img title="icon: lifesteal" src="assets/si_ls.png" width="16"> | `#ff4f8b` | droplet |

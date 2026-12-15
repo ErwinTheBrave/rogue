@@ -5,7 +5,7 @@ After editing the table, run `python sync_powers.py` — it regenerates the
 `POWERUPS` array in `rogue.html` (id order and the set of ids are checked;
 unknown ids abort without writing). The **effect** column is plain player-stat
 JS, executed on pick; `{tok}` in the description is a colored inline tag rendered
-in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash luck).
+in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash luck eva).
 Rarity determines draft weight via `rollRarity` (common → legendary).
 
 ## Pool
@@ -17,6 +17,7 @@ Rarity determines draft weight via `rollRarity` (common → legendary).
 | `hide` | common | Boiled Leather | +10 {hp}max HP and heal 20 | `player.maxhp+=10;player.hp=Math.min(player.maxhp,player.hp+20);` |
 | `ring` | common | Leech Ring | +5% {ls}lifesteal | `player.lifesteal+=0.05;` |
 | `sham` | common | Lucky Shamrock | +1 {luck}luck | `player.luck+=1;` |
+| `veil` | common | Evasive Cloak | +5% {eva}evasion | `player.evasion+=0.05;` |
 | `inst` | uncommon | Killer Instinct | +5% {crit}critical chance | `player.critBonus+=0.05;` |
 | `fleet` | uncommon | Fleet Foot | +10% {spd}move speed | `player.speedMul+=0.10;` |
 | `grit` | uncommon | Iron Will | +0.1s mercy after taking hits | `player.invulnBonus+=0.1;` |
@@ -27,6 +28,7 @@ Rarity determines draft weight via `rollRarity` (common → legendary).
 | `jug` | magic | Juggernaut | Block 3 {dr}damage from every hit | `player.dr+=3;` |
 | `heavy` | magic | Heavy Blade | +35% {kb}knockback and +10% {dmg}damage | `player.kbMul*=1.35;player.dmgMul+=0.10;` |
 | `farsee` | magic | Farsight | +1.5 {vis}vision distance | `player.vision+=1.5;` |
+| `shade` | magic | Umbral Shroud | +10% {eva}evasion | `player.evasion+=0.10;` |
 | `vamp` | rare | Vampire Lord | +13% {ls}lifesteal | `player.lifesteal+=0.13;` |
 | `wind` | rare | Wind Dancer | {dash}Dash cooldown -25% | `player.dashCdMul*=0.75;` |
 | `chrono` | rare | Chrono Sigil | Skill cooldowns -15% | `player.skillCdMul*=0.85;` |
@@ -36,6 +38,7 @@ Rarity determines draft weight via `rollRarity` (common → legendary).
 | `whirl` | epic | Whirlwind Style | Attacks strike everything around you | `player.omni=true;` |
 | `rage` | epic | Berserker God | Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed | `player.berserk=true;` |
 | `soul` | epic | Soulfeast | Every kill grants +2% {dmg}damage for the run | `player.killStack=true;` |
+| `ghost` | epic | Ghost Walk | +15% {eva}evasion and +15% {spd}move speed | `player.evasion+=0.15;player.speedMul+=0.15;` |
 | `drac` | legendary | Dragonfang | +50% {dmg}damage and hits ignite enemies | `player.dmgMul+=0.6;player.burnOnHit=true;` |
 | `phx` | legendary | Phoenix Plume | Cheat death once per floor: revive at full {hp}HP | `player.revive=true;` |
 | `reap` | legendary | Reaper Pact | +50% {critDmg}critical damage, +12% {ls}lifesteal, +20% {crit}crit | `player.critDmg+=0.5;player.lifesteal+=0.12;player.critBonus+=0.20;` |

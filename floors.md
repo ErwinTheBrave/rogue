@@ -1,0 +1,155 @@
+# ROGUE — floor generation
+
+Everything here describes the `genLevel(fl, seedOverride)` pipeline in `rogue.html`
+(the `/* level gen */` section, ~line 1219). The code is the source of truth;
+this doc explains it. Single-file game — no build step, one inline `<script>`.
+
+## Grid & constants
+
+| Name | Value | Meaning |
+|---|---|---|
+| `GW`, `GH` | 44 × 44 | tile grid; index = `j*GW+i` |
+| `WH` | 2.2 | wall height (world units) |
+| `MAXCORR` | 12 | max straight corridor run in tiles |
+| grid values | `1` bedrock wall, `0` floor, `2` exit rift | written at gen, mutated when walls open |
+| bedrock margin | 1 cell | `carveCell` refuses `i/j` on the outer ring (`i>0 && j>0 && i<GW-1 && j<GH-1`) |
+
+1 tile = 1 world unit; entities live at tile-center + 0.5 offsets (`i+0.5`).
+
+## Seeding & determinism
+
+- `floorSeed(fl) = (imul(runSeed ^ 0x9E3779B9, 2654435761) ^ imul(fl, 0x85EBCA6B)) >>> 0` —
+  each floor derives its own seed from the run seed, so the same run + floor number
+  always rebuilds the identical level.
+- `genLevel` sets `curFloorSeed` (or an explicit `seedOverride`, used by tests),
+  re-seeds the global `rng = mulberry32(seed)`, then consumes randomness in a
+  fixed order: rooms, corridors, secret chamber, torches, enemies, chests,
+  trader, containers. Determinism = fixed call order; never insert an `rng()`
+  call in the middle of the pipeline without expecting every downstream floor
+  layout to change.
+- Debug hook: `window.reproFloor(seed, fl)` — regenerates a floor and resets the
+  player/field for inspection.
+
+## Pipeline order (genLevel)
+
+1. Reset state: `grid.fill(1)` (all bedrock), clear `explored`, `rooms`,
+   `enemies`, `pickups`, `particles`, `chests`, `containers`, `projectiles`,
+   `torches`, `trader`, `homeFields`, per-floor bestiary flags.
+2. Rooms.
+3. Corridors (<=12-tile runs).
+4. Start / exit placement.
+5. Secret chamber.
+6. Torches.
+7. Enemies.
+8. Treasure chests (+ mimic).
+9. Trader (every 3rd floor).
+10. Breakable containers.
+11. `buildWorld()` (renders geometry/VBOs) + `computeField()` (pathfinding /
+    enemy home-leash fields).
+
+## Rooms
+
+- Up to **11 rooms**, at most **90 placement attempts**: `w,h = 4 + rng()*5`
+  (4–8 tiles), position uniform inside the bedrock margin, rejected if it comes
+  within **2 tiles** of any existing room (axis-aligned gap test).
+- Each room carves its footprint to `0`; stored as `{x,y,w,h,cx,cy}` where
+  `cx,cy` are the float center — corridors connect centers.
+- **Fallback:** if fewer than 2 rooms survive, two fixed 6×6 rooms are forced in
+  opposite corners and carved in a rectangular loop via `carveTo`.
+
+## Corridors — the 12-tile rule
+
+Rooms `k-1 -> k` (in placement order) are connected with L-shaped corridors from
+center to center; axis order is a 50/50 `rng()` coin (`horizFirst`).
+
+Carving goes through **`carveTo(x, y, tx, ty, horiz)`**, which never emits a
+straight run of more than `MAXCORR=12` corridor tiles:
+
+- `corrRunLen(i,j,horiz)` measures the straight run of open, **non-room** cells
+  through `(i,j)` along an axis — rooms break the line, so a corridor never
+  counts across a room it passes through.
+- Before each step it checks **both axes** (a cell carved by the horizontal leg
+  can still be the tail of a too-long vertical run). When continuing straight
+  would exceed 12 on either axis, the path **jogs**: it turns one cell
+  perpendicular from the *last carved cell* (stays 4-connected), then resumes.
+  Jog side candidates are +/-1 (alternating sign on repeated jogs), clamped
+  inside the bedrock margin, and the side whose perpendicular run stays
+  shortest is picked.
+- A `stuck` counter (limit 10, reset on every straight step) prevents
+  oscillation against map edges — in the rare fully-blocked case the step
+  proceeds anyway, which can leave an over-long run (seen at a low rate in
+  headless scans).
+- **Realign:** after reaching the target coordinate, `carveTo` carves the
+  corner cell and steps the perpendicular coordinate back onto the target
+  line, so a jogged endpoint can never end up diagonally (and thus
+  disconnected) from the room center.
+
+## Start & exit
+
+- `startPos` = center of room 0 (wherever the player spawns).
+- Exit = the room center **farthest** from start (squared distance); its tile
+  is set to grid value `2` (the exit rift, cyan glow pad in `buildWorld`).
+
+## Secret chamber (60% of floors)
+
+A 2×3 hidden chamber behind a mossy wall cell, opened with **E**
+(`openSecretDoor`). Candidate doors are found **after all layout carving**, so
+the check sees the final level shape:
+
+- Wall cell with a walkable cell on one face (the access side).
+- All 6 chamber cells AND the one-cell-thick bedrock shell around the chamber
+  (except the door and the access cell) must be untouched bedrock — the chamber
+  can never touch or open into a room, corridor or the exit rift.
+- Candidates are shuffled; the first passable one is used.
+
+Chamber cells get `secretCells=1` (masked off the minimap until opened, and
+adjacent bedrock is hidden too so border passes can't leak). The door cell is
+rendered as dense dark moss. **Reward roll:** 40% treasure chest (`secret:true`),
+30% hidden rift (`secretPortals`, a secret exit), 30% golem nest (spawns a golem
+at floor scaling). `runStats.secretsMade++`.
+
+## Torches
+
+Wall cells with a floor face (secret doors excluded — no sconces on them) are
+candidates; shuffled; up to **14** placed, skipping candidates whose
+distance-from-start is within ~5 tiles of the previously placed one's
+(even spacing). Each torch gets a flicker phase `ph` and a sconce mount
+position tilted by `TORCH_ANG`.
+
+## Enemies
+
+- Count: `min(4 + fl*2, 18)`. Scaling: `hpMul = 1+0.07(fl-1)`, `dmgMul = 1+0.05(fl-1)`.
+- Weighted mix by floor: grunt (always w10), imp (fl>=4, w5), brute (fl>=3, w5),
+  wraith (fl>=4, w6), golem (fl>=6, w 3+min(fl-6,5)).
+- Spawned in rooms **1..n** (never the start room), >=9 tiles from start,
+  `free(x,z,0.35)` collision check, <=40 tries.
+
+## Treasure chests
+
+- **2 regular chests** per floor in non-start rooms (pool = rooms[1..] when
+  >1 room): random open tile, not the exit tile, >=2.5 tiles from other
+  non-secret chests, 30 tries; fallback = room center.
+- **20% chance** of one extra **mimic** chest (disguised, `mimic:true`), >=1.2
+  tiles from existing chests.
+
+## Trader
+
+On floors divisible by 3 (`fl%3===0`): one trader in a non-start room, >=5
+tiles from start, >=2 from exit, >=1.6 from chests, `free(x,z,0.45)`, 60 tries.
+Stock comes from `rollTraderStock(fl)` (items findable on this floor's rarity
+table). Invulnerable — lives outside `enemies[]`.
+
+## Containers
+
+**7** breakables per floor, 50/50 crate/urn, scattered in **any** room
+(including the start room), >=0.3 clearance, >=1.2 from chests, >=0.9 from other
+containers, 30 tries. Loot table lives in `breakContainer`.
+
+## Verification recipe
+
+- Syntax: esprima-parse the single `<script>` block (info.md recipe).
+- Layout scans: headless Chrome (`window.reproFloor`) over many seeds, checking
+  (a) BFS from `startPos` reaches every room center, (b) no straight open
+  non-room run >12 (rooms and secret chambers excluded from the rule).
+- Unit-style checks for the corridor code: chained-room carve trials asserting
+  connectivity and the run cap.

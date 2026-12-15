@@ -1217,6 +1217,63 @@ function C0(h){return hx(h);} // shorthand used by the emblem blocks above
 
 /* --------------------------- level gen --------------------------- */
 let rooms=[];
+const MAXCORR=12; // max straight corridor run in tiles
+function carveCell(i,j){if(i>0&&j>0&&i<GW-1&&j<GH-1)grid[j*GW+i]=0;}
+// length of the straight run of open, non-room cells through (i,j)
+// (rooms "break" the line, so a corridor never counts across a room)
+function corrRunLen(i,j,horiz){
+  const inRoom=(a,b)=>rooms.some(r=>a>=r.x&&a<r.x+r.w&&b>=r.y&&b<r.y+r.h);
+  const open=(a,b)=>a>=0&&b>=0&&a<GW&&b<GH&&grid[b*GW+a]!==1&&!inRoom(a,b);
+  let n=1;
+  if(horiz){for(let k=i-1;open(k,j);k--)n++;for(let k=i+1;open(k,j);k++)n++;}
+  else{for(let k=j-1;open(i,k);k--)n++;for(let k=j+1;open(i,k);k++)n++;}
+  return n;
+}
+function corrRunTooLong(i,j,horiz){return corrRunLen(i,j,horiz)>MAXCORR;}
+// carve a run from (x,y) toward tx (horiz) / ty (vert); never more than
+// MAXCORR straight corridor tiles — when continuing straight would exceed
+// the cap, the path jogs one cell perpendicular (bridged so it stays
+// 4-connected) and resumes. Returns the new [x,y].
+function carveTo(x,y,tx,ty,horiz){
+  const t=horiz?tx:ty;
+  let p=horiz?x:y;
+  let a=horiz?y:x; // current perpendicular coordinate
+  const dir=Math.sign(t-p);
+  let jog=1,stuck=0;
+  while(p!==t){
+    // check BOTH axes: a cell carved by a horizontal path can still be the
+    // last cell of a too-long vertical run (and vice versa)
+    if(stuck<10&&(corrRunTooLong(horiz?p:a,horiz?a:p,horiz)||corrRunTooLong(horiz?p:a,horiz?a:p,!horiz))){
+      // too straight to continue: turn from the LAST carved cell one row/col
+      // over (stays 4-connected), then resume along the new line. Pick the
+      // side whose perpendicular run through the jog cell stays shortest,
+      // clamped inside the bedrock margin.
+      const lo=2,lim=(horiz?GH:GW)-3;
+      let cands=[a+jog,a-jog].filter(c=>c>=lo&&c<=lim);
+      if(!cands.length)cands=[a+jog,a-jog];
+      let j2=cands[0],bl=1e9;
+      for(const c of cands){
+        const L=Math.max(corrRunLen(horiz?p-dir:c,horiz?c:p-dir,!horiz),
+                         corrRunLen(horiz?p-dir:c,horiz?c:p-dir,horiz));
+        if(L<bl){bl=L;j2=c;}
+      }
+      const oldA=a;
+      a=j2;if(horiz)y=j2;else x=j2;
+      if(horiz)carveCell(p-dir,j2);else carveCell(j2,p-dir);
+      jog=(j2===oldA+jog)?-1:1;stuck++;
+    }else{
+      if(horiz){carveCell(p,a);p+=dir;}else{carveCell(a,p);p+=dir;}
+      stuck=0;
+    }
+  }
+  if(horiz)x=p;else y=p;
+  // realign: if jogs shifted the perpendicular coordinate off the target
+  // line, step back onto it so the endpoint stays 4-connected
+  const tp=horiz?ty:tx;
+  if(horiz)carveCell(p,a);else carveCell(a,p); // corner cell on the joggled line
+  while(a!==tp){a+=Math.sign(tp-a);if(horiz)carveCell(p,a);else carveCell(a,p);}
+  return [x,y];
+}
 function genLevel(fl,seedOverride){
   curFloorSeed=(seedOverride!==undefined)?(seedOverride>>>0):floorSeed(fl);
   rng=mulberry32(curFloorSeed|0);
@@ -1242,21 +1299,16 @@ function genLevel(fl,seedOverride){
     let x=Math.floor(a.cx),y=Math.floor(a.cy);
     const tx=Math.floor(b.cx),ty=Math.floor(b.cy);
     const horizFirst=rng()<0.5;
-    const carve=(i,j)=>{if(i>0&&j>0&&i<GW-1&&j<GH-1)grid[j*GW+i]=0;};
-    if(horizFirst){
-      while(x!==tx){carve(x,y);x+=Math.sign(tx-x);}
-      while(y!==ty){carve(x,y);y+=Math.sign(ty-y);}
-    }else{
-      while(y!==ty){carve(x,y);y+=Math.sign(ty-y);}
-      while(x!==tx){carve(x,y);x+=Math.sign(tx-x);}
-    }
-    carve(tx,ty);
+    if(horizFirst){[x,y]=carveTo(x,y,tx,ty,true);[x,y]=carveTo(x,y,tx,ty,false);}
+    else{[x,y]=carveTo(x,y,tx,ty,false);[x,y]=carveTo(x,y,tx,ty,true);}
+    carveCell(tx,ty);
   }
   // ensure at least 4 rooms exist
   if(rooms.length<2){rooms=[{x:2,y:2,w:6,h:6,cx:5,cy:5},{x:GW-9,y:GH-9,w:6,h:6,cx:GW-6,cy:GH-6}];
     for(const r of rooms)for(let j=r.y;j<r.y+r.h;j++)for(let i=r.x;i<r.x+r.w;i++)grid[j*GW+i]=0;
-    for(let i=2;i<GW-2;i++){grid[5*GW+i]=0;grid[(GH-6)*GW+i]=0;}
-    for(let j=2;j<GH-2;j++){grid[j*GW+5]=0;grid[j*GW+GW-6]=0;}
+    let fx=5,fy=5;
+    [fx,fy]=carveTo(fx,fy,GW-6,5,true);[fx,fy]=carveTo(fx,fy,GW-6,GH-6,false);
+    [fx,fy]=carveTo(fx,fy,5,GH-6,true);[fx,fy]=carveTo(fx,fy,5,5,false);
   }
   startPos={x:rooms[0].cx,z:rooms[0].cy};
   // exit: farthest room center from start

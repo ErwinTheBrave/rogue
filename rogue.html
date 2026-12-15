@@ -3866,6 +3866,8 @@ function playerAttack(){
   player.atkCd=(1/player.baseAtkSpd)*player.atkSpdMul*(rage?1/1.25:1); /* rage: +25% attack speed */player.swingT=0;player.swingKind=(Math.random()*4)|0;sfx('swing');
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   let hitAny=false;
+  // single-target swing: pick the closest enemy in the arc, hit only it
+  let tgt=null,tgtd=Infinity,tgtux=0,tgtuz=0;
   for(const e of enemies){
     if(e.state==='dead')continue;
     const dx=e.x-player.x,dz=e.z-player.z;
@@ -3873,11 +3875,15 @@ function playerAttack(){
     if(d>2.0)continue;
     const dot=(dx*fx+dz*fz)/Math.max(d,0.001);
     if(!player.omni&&dot<0.42&&d>0.7)continue;
+    if(d<tgtd){tgtd=d;tgt=e;tgtux=dx/Math.max(d,0.001);tgtuz=dz/Math.max(d,0.001);}
+  }
+  if(tgt){
+    const e=tgt,dx=tgtux*tgtd,dz=tgtuz*tgtd,d=tgtd;
     hitAny=true;
     const crit=rng()<0.10+player.critBonus;
     let dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*player.dmgMul*(rage?1.5:1);
     if(crit)dmg*=player.critDmg;
-    damageEnemy(e,dmg,crit,dx/Math.max(d,0.001),dz/Math.max(d,0.001));
+    damageEnemy(e,dmg,crit,tgtux,tgtuz);
     if(player.slowOnHit&&e.state!=='dead')e.slowT=2;
     if(player.burnOnHit&&e.state!=='dead')e.burnT=3;
     if(player.lifesteal>0)player.hp=Math.min(player.maxhp,player.hp+dmg*player.lifesteal);

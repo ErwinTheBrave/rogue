@@ -22,7 +22,7 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | **Gloves** | HP · armor · dmg mult · crit · knockback · atk spd mult (can be negative on 3+ bonus items) |
 | **Boots** | HP · armor · move speed · dash cd · block · evasion |
 | **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · block · evasion · armor pierce|
-| **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd · skill cd |
+| **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd · skill cd · vision |
 | **Weapon** | dmg mult · crit · crit mult · lifesteal · armor pierce · atk spd mult · knockback — plus the weapon's base DMG range and ATK SPD |
 | **Shield** | armor · block · thorns · atk spd mult (**only negative** — the price of the other bonuses) · move speed (**only negative** — the price of the other bonuses) |
 
@@ -172,12 +172,12 @@ Two-handed weapons are rhand items flagged `twoh` in `rogue.html`. Equipping one
 | <img src="assets/toothneck.png" width="24"> **Tooth Necklace** | `toothneck` | uncommon | 3% lifesteal, +0.3 HP/s regen | 210 g |
 | <img src="assets/moonstone.png" width="24"> **Moonstone Amulet** | `moonstone` | uncommon | +10 max mana, +0.2 mana/s regen | 210 g |
 | <img src="assets/riftcharm.png" width="24"> **Amulet of the Rift** | `riftcharm` | magic | ×0.85 dash cd, +15 max mana | 280 g |
-| <img src="assets/farsight.png" width="24"> **Amulet of Farsight** | `farsight` | magic | +0.3 mana/s regen, +0.5 HP/s regen | 280 g |
+| <img src="assets/farsight.png" width="24"> **Amulet of Farsight** | `farsight` | magic | +0.3 mana/s regen, +1 vision | 280 g |
 | <img src="assets/talonbeast.png" width="24"> **Talon of the Beast** | `talonbeast` | rare | 6% lifesteal, +0.6 HP/s regen, 15% thorns | 360 g |
 | <img src="assets/grandmedal.png" width="24"> **Grand Medallion** | `grandmedal` | rare | +25 max mana, ×0.9 skill cd, +0.4 mana/s regen | 360 g |
 | <img src="assets/stormtalis.png" width="24"> **Talisman of Storms** | `stormtalis` | epic | +35 max mana, +0.5 mana/s regen, x0.75 dash cd | 450 g |
 | <img src="assets/mountainheart.png" width="24"> **Heart of the Mountain** | `mountainheart` | epic | 7% lifesteal, +0.8 HP/s regen, 25% thorns | 450 g |
-| <img src="assets/firststar.png" width="24"> **Star of the First Age** | `firststar` | legendary | 10% lifesteal, 30% thorns, ×0.75 dash cd, +1 HP/s regen | 600 g |
+| <img src="assets/firststar.png" width="24"> **Star of the First Age** | `firststar` | legendary | 10% lifesteal, 30% thorns, +2 vision, +1 HP/s regen | 600 g |
 | <img src="assets/ruinpendant.png" width="24"> **Pendant of Ruin** | `ruinpendant` | legendary | x0.75 skill cd, +1.5 HP/s regen, +0.7 mana/s regen, +50 max mana | 600 g |
 
 ---

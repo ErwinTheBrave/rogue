@@ -1779,8 +1779,8 @@ const ITEMS={
 /* ---- bonus rework: each item TYPE grants bonuses from its own pool ----
    helmet: hp/armor/vision(±)/mana regen/max mana · armor: hp/armor/hp regen/thorns/move speed(−)
    gloves: hp/armor/dmg mult/crit/kb/atk spd(±) · boots: hp/armor/move spd/dash cd/evasion
-   ring: crit/crit mult/atk spd/lifesteal/hp regen/block/evasion · amulet: max mana/mana regen/hp regen/lifesteal/thorns/dash cd/skill cd
-   weapon: dmg mult/crit/crit mult/lifesteal/atk spd/kb · shield: armor/thorns/atk spd(−)/move speed(−)
+   ring: crit/crit mult/atk spd/lifesteal/hp regen/block/evasion/armor pierce · amulet: max mana/mana regen/hp regen/lifesteal/thorns/dash cd/skill cd/vision
+   weapon: dmg mult/crit/crit mult/lifesteal/armor pierce/atk spd/kb · shield: armor/thorns/atk spd(−)/move speed(−)
    Bonus count scales with rarity (1/2/2/3/3/4); negatives only on items with 3+ bonuses.
    Deterministic per item id, so loot & icons stay stable across sessions. */
 (function reworkItemBonuses(){
@@ -1821,9 +1821,9 @@ const ITEMS={
   embersilk:{hp:40,hregen:0.5},
   emberwall:{armor:12,dr:12,spd:-0.15},
   eternalshroud:{armor:15,dr:10,hregen:2,spd:-0.1},
-  farsight:{hregen:0.5,mregen:0.3},
+  farsight:{mregen:0.3,vis:1},
   firstking:{armor:5,aspd:-0.15,dr:30,spd:-0.1},
-  firststar:{dashCd:0.75,hregen:1,ls:0.1,thorns:0.3},
+  firststar:{hregen:1,ls:0.1,thorns:0.3,vis:2},
   forcegaunt:{armor:5,dmgPct:0.1,kb:1.25},
   ghostweave:{armor:10,dr:5,hregen:1.2},
   giantgrip:{armor:8,aspd:-0.08,dmgPct:0.15},

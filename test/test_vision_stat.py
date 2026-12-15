@@ -39,15 +39,15 @@ with sync_playwright() as pw:
 
       // --- gear: recalc delta bookkeeping ---
       player.vision=BASE_VISION; recalcEquipment(true);
-      inventory.ring='eagleye'; recalcEquipment(false);
-      out.ringVision=player.vision;                  // 5+1
-      inventory.ring=null; recalcEquipment(false);
-      out.ringUnequipVision=player.vision;           // back to 5
-      inventory.amulet='farsight'; recalcEquipment(false);
-      out.amuletVision=player.vision;                // +1.5
+      inventory.helmet='watchhelm'; recalcEquipment(false);
+      out.helmetVision=player.vision;                // 5+1
+      inventory.helmet=null; recalcEquipment(false);
+      out.helmetUnequipVision=player.vision;         // back to 5
+      inventory.helmet='huntvisor'; recalcEquipment(false);
+      out.huntvisorVision=player.vision;             // +1.5
       out.statLine = itemStatLines(ITEMS.farsight).join('|');
       out.itemIcons = !!(itemIcon('eagleye')&&itemIcon('farsight'));
-      inventory.amulet=null; recalcEquipment(false);
+      inventory.helmet=null; recalcEquipment(false);
 
       // --- reset restores baseline ---
       player.vision=12; resetPlayerStats();
@@ -94,8 +94,8 @@ with sync_playwright() as pw:
             'hawkDescResolves','itemIcons','base8Hidden','vision10_reaches8','cardHasVision']
     okFalse=['fwd7_base','fwd95_boosted','fwd7_restored','backStillBlocked']
     bad=[k for k in okTrue if not res.get(k)]+[k for k in okFalse if res.get(k) is not False]
-    for k,v in (('defaultStat',5),('hawkDelta',1.5),('farseeDelta',4),('ringVision',6),
-                ('ringUnequipVision',5),('amuletVision',6.5),('resetVision',5)):
+    for k,v in (('defaultStat',5),('hawkDelta',1.5),('farseeDelta',4),('helmetVision',6),
+                ('helmetUnequipVision',5),('huntvisorVision',6.5),('resetVision',5)):
         if res.get(k)!=v: bad.append(k)
     if errs: bad.append('pageerrors:'+str(errs))
     print("FAILURES:", bad if bad else "none")

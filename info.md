@@ -6,6 +6,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - `items.md` → item catalog, per-item-type bonus pools, damage/block formula (`python sync_items.py`)
 - `enemies.md` → enemy base stats, XP formulas, gold drops, scaling, AI tuning (`python sync_enemies.py`)
 - `powers.md` → power-up draft pool, rarities, effects (`python sync_powers.py`)
+- `stats.md` → player stats catalog: keys, short names (icons), types, baselines, exact mechanics, sources (item tokens + powers) — doc-only, no sync script yet
 - `skills.md` → skill data table: names, descriptions, cooldowns, mana costs, dmg/heal params with level formulas (`python sync_skills.py` regenerates the `SKPARAMS` block)
 - `history.md` → detailed per-change notes, newest first (moved here from this file's old "Commit history" section, 2026-12-14); `changelog.md` → player-facing release notes, written only on explicit user version-bump request
 

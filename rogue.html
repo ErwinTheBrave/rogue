@@ -2724,7 +2724,7 @@ function itemStatLines(it){
   if(it.dmg&&it.atkSpd)L.push(SI.dmg+'DPS \u2248'+((it.dmg[0]+it.dmg[1])/2*it.atkSpd).toFixed(1)); /* avg dmg per swing \u00d7 swings/sec */
   if(it.twoh)L.push(SI.twoh+'TWO-HANDED \u2014 uses both hands (no shield)');
   if(it.hp)L.push(SI.hp+'+'+it.hp+' max HP');
-  if(it.armor)L.push(SI.armor+it.armor+' armor (\u00d70.95/pt dmg taken)');
+  if(it.armor)L.push(SI.armor+it.armor+' armor'); /* formula deliberately not shown in item tooltips */
   if(it.dr)L.push(SI.dr+'Block '+it.dr);
   if(it.crit)L.push(SI.crit+'+'+Math.round(it.crit*100)+'% crit');
   if(it.ls)L.push(SI.ls+'+'+Math.round(it.ls*100)+'% lifesteal');

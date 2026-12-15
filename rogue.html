@@ -1217,7 +1217,7 @@ function C0(h){return hx(h);} // shorthand used by the emblem blocks above
 
 /* --------------------------- level gen --------------------------- */
 let rooms=[];
-const MAXCORR=12; // max straight corridor run in tiles
+const MAXCORR=15; // max straight corridor run in tiles
 function carveCell(i,j){if(i>0&&j>0&&i<GW-1&&j<GH-1)grid[j*GW+i]=0;}
 // length of the straight run of open, non-room cells through (i,j)
 // (rooms "break" the line, so a corridor never counts across a room)

@@ -10,7 +10,7 @@ this doc explains it. Single-file game — no build step, one inline `<script>`.
 |---|---|---|
 | `GW`, `GH` | 44 × 44 | tile grid; index = `j*GW+i` |
 | `WH` | 2.2 | wall height (world units) |
-| `MAXCORR` | 12 | max straight corridor run in tiles |
+| `MAXCORR` | 15 | max straight corridor run in tiles |
 | grid values | `1` bedrock wall, `0` floor, `2` exit rift | written at gen, mutated when walls open |
 | bedrock margin | 1 cell | `carveCell` refuses `i/j` on the outer ring (`i>0 && j>0 && i<GW-1 && j<GH-1`) |
 
@@ -36,7 +36,7 @@ this doc explains it. Single-file game — no build step, one inline `<script>`.
    `enemies`, `pickups`, `particles`, `chests`, `containers`, `projectiles`,
    `torches`, `trader`, `homeFields`, per-floor bestiary flags.
 2. Rooms.
-3. Corridors (<=12-tile runs).
+3. Corridors (<=15-tile runs).
 4. Start / exit placement.
 5. Secret chamber.
 6. Torches.
@@ -57,13 +57,13 @@ this doc explains it. Single-file game — no build step, one inline `<script>`.
 - **Fallback:** if fewer than 2 rooms survive, two fixed 6×6 rooms are forced in
   opposite corners and carved in a rectangular loop via `carveTo`.
 
-## Corridors — the 12-tile rule
+## Corridors — the 15-tile rule
 
 Rooms `k-1 -> k` (in placement order) are connected with L-shaped corridors from
 center to center; axis order is a 50/50 `rng()` coin (`horizFirst`).
 
 Carving goes through **`carveTo(x, y, tx, ty, horiz)`**, which never emits a
-straight run of more than `MAXCORR=12` corridor tiles:
+straight run of more than `MAXCORR=15` corridor tiles:
 
 - `corrRunLen(i,j,horiz)` measures the straight run of open, **non-room** cells
   through `(i,j)` along an axis — rooms break the line, so a corridor never
@@ -72,7 +72,7 @@ straight run of more than `MAXCORR=12` corridor tiles:
   cell is exactly what used to push runs to 13 — it checks **both axes** (a
   cell carved by the horizontal leg can still be the tail of a too-long
   vertical run).
-- When continuing straight would exceed 12 on either axis, the path **jogs**:
+- When continuing straight would exceed 15 on either axis, the path **jogs**:
   it bridges one/two cells perpendicular from the *last carved cell* (stays
   4-connected), then resumes along the new line. Candidates are +/-1 then +/-2
   (a +/-2 jog bridges through the intermediate column), clamped inside the
@@ -157,8 +157,8 @@ containers, 30 tries. Loot table lives in `breakContainer`.
 - Syntax: esprima-parse the single `<script>` block (info.md recipe).
 - Layout scans: headless Chrome (`window.reproFloor`) over many seeds, checking
   (a) BFS from `startPos` reaches every room center, (b) no straight open
-  non-room run >12 (rooms and secret chambers excluded from the rule).
+  non-room run >15 (rooms and secret chambers excluded from the rule).
 - Unit-style checks for the corridor code: chained-room carve trials asserting
   connectivity and the run cap.
-- Last full run (2026-12-15, 3000 floors): **0 run-cap violations, 0
-  disconnected floors, maxRun 12**.
+- Last full run (2026-12-15, 3000 floors, cap raised 12→15): **0 run-cap
+  violations, 0 disconnected floors, maxRun 15**.

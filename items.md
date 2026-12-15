@@ -17,13 +17,13 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 
 | Slot | Bonus pool |
 |---|---|
-| **Helmet** | HP · armor · vision (can be negative on 3+ bonus items) · mana regen (small) · max mana |
+| **Helmet** | HP · armor · vision (can be negative — the price of the other bonuses) · mana regen (small) · max mana |
 | **Armor** | HP · armor · HP regen (small) · thorns · move speed (**only negative** — the price of the other bonuses) · block |
-| **Gloves** | HP · armor · dmg mult · crit · knockback · atk spd mult (can be negative on 3+ bonus items) |
+| **Gloves** | HP · armor · dmg mult · crit · knockback · atk spd mult (can be negative — the price of the other bonuses) |
 | **Boots** | HP · armor · move speed · dash cd · block · evasion |
 | **Ring** | crit · crit mult · atk spd mult · lifesteal · HP regen (small) · block · evasion · armor pierce|
 | **Amulet** | max mana · mana regen (small) · HP regen (small) · lifesteal · thorns · dash cd · skill cd · vision |
-| **Weapon** | dmg mult · crit · crit mult · lifesteal · armor pierce · atk spd mult · knockback — plus the weapon's base DMG range and ATK SPD |
+| **Weapon** | dmg mult · crit · crit mult · lifesteal · armor pierce · atk spd mult · knockback · aoe — plus the weapon's base DMG range and ATK SPD |
 | **Shield** | armor · block · thorns · atk spd mult (**only negative** — the price of the other bonuses) · move speed (**only negative** — the price of the other bonuses) |
 
 **Armor vs block:** armor is flat points — every point multiplies damage taken by 0.95 (removes 5% of the *remaining* damage, diminishing, never fully immune). Block is a flat number subtracted *after* armor (min damage 1). Total: `max(1, dmg × 0.95^armor − block)`.
@@ -39,13 +39,13 @@ Each item type rolls bonuses only from its own pool (reworked at load time, dete
 | <img src="assets/cleaver.png" width="24"> | **Worn Cleaver** | `cleaver` | common | 22–48 dmg @ 1.1 spd, DPS ≈38.5 | 150 g | A butcher's blade, chipped but still honest about its work. |
 | <img src="assets/ironblade.png" width="24"> | **Iron Blade** | `ironblade` | uncommon | 26–34 dmg @ 1.5 spd, DPS ≈45.0, 5% dmg | 210 g | Standard steel. Dependable as a locked door. |
 | <img src="assets/woodaxe.png" width="24"> | **Woodcutter's Axe** | `woodaxe` | uncommon | 26–49 dmg @ 1.2 spd, DPS ≈45.0, 5% crit dmg | 210 g | Fells trees. Fells other things, too. |
-| <img src="assets/claymore.png" width="24"> | **Moss-eaten Claymore** | `claymore` | magic | 32–57 dmg @ 1.1 spd, DPS ≈49.0, x1.2 knockback, 10% crit dmg | 280 g | The moss claims what the maintenance refused. |
+| <img src="assets/claymore.png" width="24"> | **Moss-eaten Claymore** | `claymore` | magic | 32–57 dmg @ 1.1 spd, DPS ≈49.0, 15% aoe, 10% crit dmg | 280 g | The moss claims what the maintenance refused. |
 | <img src="assets/silversaber.png" width="24"> | **Silver Saber** | `silversaber` | magic | 26–40 dmg @ 1.5 spd, DPS ≈49.3, 7% crit, 7% attack speed | 280 g | Silvered and curved, honed for moonlit duels. |
 | <img src="assets/gloomfang.png" width="24"> | **Gloomfang** | `gloomfang` | rare | 32–50 dmg @ 1.6 spd, DPS ≈65.6, 7% crit dmg, 10% attack speed, 5% lifesteal | 360 g | A void-forged fang that hums when the lights go out. |
 | <img src="assets/echosaber.png" width="24"> | **Saber of Echoes** | `echosaber` | rare | 32–46 dmg @ 1.7 spd, DPS ≈66.3, 10% crit, +15% crit damage, 3 armor pierce | 360 g | Strikes twice: once for you, once for the echo. |
-| <img src="assets/skyfall.png" width="24"> | **Skyfall** | `skyfall` | epic | 38–58 dmg @ 1.35 spd, DPS ≈64.8, 4 armor pierce, ×1.35 knockback, +30% crit damage | 450 g | A shard of frozen sky, light as a promise. |
+| <img src="assets/skyfall.png" width="24"> | **Skyfall** | `skyfall` | epic | 38–58 dmg @ 1.35 spd, DPS ≈64.8, 25% aoe, ×1.35 knockback, +30% crit damage | 450 g | A shard of frozen sky, light as a promise. |
 | <img src="assets/nightreaver.png" width="24"> | **Nightreaver** | `nightreaver` | epic | 36–54 dmg @ 1.45 spd, DPS ≈65.2, 5% crit, 10% attack speed, +25% crit damage | 450 g | Stars wheel along its edge; the night leans in to watch. |
-| <img src="assets/dawnbreaker.png" width="24"> | **Dawnbreaker** | `dawnbreaker` | legendary | 48–76 dmg @ 1.4 spd, DPS ≈86.8, 10% lifesteal, 20% attack speed, 10% damage, 10% crit | 600 g | The first light of morning, folded into a blade. |
+| <img src="assets/dawnbreaker.png" width="24"> | **Dawnbreaker** | `dawnbreaker` | legendary | 48–76 dmg @ 1.4 spd, DPS ≈86.8, 10% lifesteal, 20% attack speed, 40% aoe, 20% dmg | 600 g | The first light of morning, folded into a blade. |
 | <img src="assets/sunsever.png" width="24"> | **Sunsever** | `sunsever` | legendary | 46–70 dmg @ 1.5 spd, DPS ≈87.0, 10% crit, 15% attack speed, 40% crit dmg, 6 armor pierce | 600 g | Cuts so clean the shadow follows a beat late. |
 
 ## Shield (left hand) (`lhand`) — 12 items
@@ -75,7 +75,7 @@ Two-handed weapons are rhand items flagged `twoh` in `rogue.html`. Equipping one
 | <img src="assets/bandedaxe.png" width="24"> | **Banded Greataxe** | `bandedaxe` | uncommon | 40–74 dmg @ 0.95 spd, DPS ≈54.1, 5% crit dmg, ×1.25 knockback | 210 g | Gold bands, iron argument. |
 | <img src="assets/runegreatblade.png" width="24"> | **Runed Greatblade** | `runegreatblade` | magic | 48–82 dmg @ 1.1 spd, DPS ≈71.5, 7% crit, 3 armor pierce | 280 g | The runes drink a little mana with every swing. |
 | <img src="assets/duskrender.png" width="24"> | **Duskrender** | `duskrender` | rare | 64–106 dmg @ 0.95 spd, DPS ≈80.8, 10% crit, 15% crit dmg, 5% lifesteal | 360 g | It finishes whatever the daylight started. |
-| <img src="assets/eclipsereaver.png" width="24"> | **Eclipse Reaver** | `eclipsereaver` | epic | 70–114 dmg @ 1 spd, DPS ≈92.0, 15% dmg, ×1.35 knockback, 12% attack speed | 450 g | A ring of fire around a swallowed sun. |
+| <img src="assets/eclipsereaver.png" width="24"> | **Eclipse Reaver** | `eclipsereaver` | epic | 70–114 dmg @ 1 spd, DPS ≈92.0, 15% dmg, 35% aoe, 12% attack speed | 450 g | A ring of fire around a swallowed sun. |
 | <img src="assets/worldbreaker.png" width="24"> | **Worldbreaker** | `worldbreaker` | legendary | 84–132 dmg @ 1.1 spd, DPS ≈118.8, 15% crit, 15% dmg, 25% crit dmg, 8 armor pierce | 600 g | Built to open graves. Opens everything else, too. |
 
 ## Helmet (`helmet`) — 12 items
@@ -180,18 +180,3 @@ Two-handed weapons are rhand items flagged `twoh` in `rogue.html`. Equipping one
 | <img src="assets/firststar.png" width="24"> | **Star of the First Age** | `firststar` | legendary | 10% lifesteal, 30% thorns, +2 vision, +1 HP/s regen | 600 g | The first star ever named, still burning. |
 | <img src="assets/ruinpendant.png" width="24"> | **Pendant of Ruin** | `ruinpendant` | legendary | x0.75 skill cd, +1.5 HP/s regen, +0.7 mana/s regen, +50 max mana | 600 g | Ruin, postponed one heartbeat at a time. |
 
----
-
-## Coverage check
-
-| Slot | common | uncommon | magic | rare | epic | 210 g |
-|---|---|---|---|---|---|---|
-| Weapon (right hand) | 2 | 2 | 2 | 2 | 2 | 2 |
-| Two-handed weapon | 1 | 1 | 1 | 1 | 1 | 1 |
-| Shield (left hand) | 2 | 2 | 2 | 2 | 2 | 2 |
-| Helmet | 2 | 2 | 2 | 2 | 2 | 2 |
-| Armor | 2 | 2 | 2 | 2 | 2 | 2 |
-| Gloves | 2 | 2 | 2 | 2 | 2 | 2 |
-| Boots | 2 | 2 | 2 | 2 | 2 | 2 |
-| Ring | 2 | 2 | 2 | 2 | 2 | 2 |
-| Amulet | 2 | 2 | 2 | 2 | 2 | 2 |

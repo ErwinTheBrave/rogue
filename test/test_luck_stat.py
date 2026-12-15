@@ -44,6 +44,17 @@ with sync_playwright() as pw:
       out.legNoLuck = countLeg(1,0,400);   // weight 0 at fl<5 -> must be exactly 0
       out.legWithLuck = countLeg(1,4,400); // effective fl 5 -> must happen sometimes
 
+      // --- gold: enemy drops scale ×(1+5%/luck pt) ---
+      const goldRoll=(luck)=>{ player.luck=luck; player.level=1; player.xp=0; rng=mulberry32(999); // identical state+seed per roll
+        pickups.length=0;
+        const e={type:'mimic',hp:500,x:0,z:0,h:0.85,state:'chase',kx:0,kz:0,flash:0,xp:500};
+        damageEnemy(e,1e9,false,0,0); // armor 10 mitigates ~40% — 1e9 still kills
+        const g=pickups.filter(p=>p.kind==='gold');
+        player.luck=0; return g.length?g[0].amt:-1; };
+      out.goldL0 = goldRoll(0);
+      out.goldL4 = goldRoll(4);
+      out.goldLuckMul = out.goldL0>0 && out.goldL4===Math.round(out.goldL0*1.2);
+
       // --- pause card shows LUCK row only while > 0 ---
       player.luck=5; renderPlayerCard();
       out.cardShown = document.getElementById('pcWrap').textContent.includes('LUCK');
@@ -67,6 +78,7 @@ print(json.dumps(results, indent=1))
 ok = (results['baseLuck']==0 and results['afterReset']==0 and results['inPlayerLiteral']
       and results['luckEqualsFloorShift']
       and results['legNoLuck']==0 and results['legWithLuck']>0
+      and results['goldLuckMul']
       and results['cardShown'] and results['cardVal'] and results['cardHiddenAtZero']
       and results['hudShown'] and results['hudVal'] and results['hudHiddenAtZero']
       and not results['pageerrors'])

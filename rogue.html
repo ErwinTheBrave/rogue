@@ -3196,7 +3196,7 @@ function openChest(c){
   body.appendChild(gl);
   const row=document.createElement('div');row.className='btnrow';
   const ok=document.createElement('button');
-  ok.className='obtn gold';ok.textContent=(skId||upId)?'TAKE THE LOOT':'TAKE THE GOLD';
+  ok.className='obtn gold';ok.textContent='TAKE ALL';
   ok.addEventListener('click',()=>{
     chestOpen=false;paused=false;
     $('lootOv').classList.add('hidden');

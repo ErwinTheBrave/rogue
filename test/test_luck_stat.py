@@ -55,6 +55,24 @@ with sync_playwright() as pw:
       out.goldL4 = goldRoll(4);
       out.goldLuckMul = out.goldL0>0 && out.goldL4===Math.round(out.goldL0*1.2);
 
+      // --- containers: chest gold ×(1+5%/luck pt) ---
+      const chestGold=(luck)=>{ player.luck=luck; player.gold=0; rng=mulberry32(555);
+        openChest({x:0,z:0,opened:false}); player.luck=0; return player.gold; };
+      out.chestG0 = chestGold(0);
+      out.chestG4 = chestGold(4);
+      out.chestLuckMul = out.chestG0>0 && out.chestG4===Math.round(out.chestG0*1.2);
+
+      // --- containers: crate/urn burst gold ×(1+5%/luck pt) ---
+      const crateGold=(luck,seed)=>{ player.luck=luck; rng=mulberry32(seed); pickups.length=0;
+        const c={kind:'crate',x:0,z:0}; containers.push(c);
+        breakContainer(c); player.luck=0;
+        const g=pickups.filter(p=>p.kind==='gold'); return g.length?g[0].amt:-1; };
+      let cs=0; for(const s of [777,555,321,111,222,333]){ if(crateGold(0,s)>0){cs=s;break;} }
+      out.crateSeed = cs;
+      out.crateG0 = crateGold(0,cs);
+      out.crateG4 = crateGold(4,cs);
+      out.crateLuckMul = out.crateG0>0 && out.crateG4===Math.round(out.crateG0*1.2);
+
       // --- pause card shows LUCK row only while > 0 ---
       player.luck=5; renderPlayerCard();
       out.cardShown = document.getElementById('pcWrap').textContent.includes('LUCK');
@@ -79,6 +97,7 @@ ok = (results['baseLuck']==0 and results['afterReset']==0 and results['inPlayerL
       and results['luckEqualsFloorShift']
       and results['legNoLuck']==0 and results['legWithLuck']>0
       and results['goldLuckMul']
+      and results['chestLuckMul'] and results['crateLuckMul']
       and results['cardShown'] and results['cardVal'] and results['cardHiddenAtZero']
       and results['hudShown'] and results['hudVal'] and results['hudHiddenAtZero']
       and not results['pageerrors'])

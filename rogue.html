@@ -1511,7 +1511,7 @@ function breakContainer(c){
     pickups.push({kind:'gem',x:c.x,z:c.z,ph:rng()*6});
     toast('The '+what+' bursts — an ancient gem!','cyan');
   }else if(roll===2){
-    const amt=15+Math.floor(rng()*6)+3*floorNum; // 15–20 + 3 per floor
+    const amt=Math.round((15+Math.floor(rng()*6)+3*floorNum)*luckGoldMul()); // 15–20 + 3 per floor, ×luck
     pickups.push({kind:'gold',amt,x:c.x,z:c.z,ph:rng()*6});
     toast('The '+what+' bursts — gold inside!','gold');
   }else{
@@ -2658,6 +2658,8 @@ function rollRarity(fl,bias){
   for(const r of RARITIES){roll-=wt(r);if(roll<0)return r;}
   return RARITIES[0];
 }
+/* luck: +5% gold per point — shared by enemy coin drops, chests and crates/urns */
+function luckGoldMul(){return 1+0.05*Math.max(0,player.luck|0);}
 /* ---- power-up icons: procedural 64px pixel art, cached as data URLs ---- */
 const PU_ICON={};
 function puIcon(id){
@@ -2881,7 +2883,7 @@ function openChest(c){
   runStats.chests++;
   $('chestPrompt').style.display='none';
   sfx('chest');
-  const goldAmt=Math.round((18+floorNum*9)*(0.7+rng()*0.6));
+  const goldAmt=Math.round((18+floorNum*9)*(0.7+rng()*0.6)*luckGoldMul()); /* ×luck */
   player.gold+=goldAmt;runStats.gold+=goldAmt;
   const drop=rollChestDrop();
   const it=drop.type==='item'?ITEMS[drop.id]:null;
@@ -3975,7 +3977,7 @@ function damageEnemy(e,dmg,crit,nx,nz){
     shake=Math.min(shake+0.3,1.2);
     // gold drops: mimics ALWAYS drop 60–80% of their xp reward as coins;
     // every other enemy has a 50% chance to drop 10–20% of its xp reward
-    const luckGold=1+0.05*Math.max(0,player.luck|0); /* luck: +5% enemy gold per point */
+    const luckGold=luckGoldMul(); /* luck: +5% enemy gold per point */
     if(e.type==='mimic')pickups.push({kind:'gold',amt:Math.max(1,Math.round(xpGain*(0.6+rng()*0.2)*luckGold)),x:e.x+0.15,z:e.z-0.25,ph:0});
     else if(rng()<0.5)pickups.push({kind:'gold',amt:Math.max(1,Math.round(xpGain*(0.10+rng()*0.10)*luckGold)),x:e.x+0.2,z:e.z+0.2,ph:0});
     if(rng()<0.22||e.type==='golem')pickups.push({kind:'potion',x:e.x,z:e.z,ph:0});

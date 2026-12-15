@@ -3707,7 +3707,7 @@ function renderPlayerCard(){
   if(player.evasion>0)rows.push([SI.spd+tip('eva','EVASION'),'<b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>']); /* hidden at the 0 baseline */
   if(player.armorPiercing>0)rows.push([SI.dmg+tip('apierce','ARMOR PIERCING'),'<b style="color:#ffb066">'+player.armorPiercing+' pts (enemy armor −'+player.armorPiercing+')</b>']); /* hidden at the 0 baseline */
   if(player.aoe>0)rows.push([SI.thorns+tip('aoe','AOE'),'<b>'+Math.round(player.aoe*100)+'% splash</b>']);
-  if(player.luck>0)rows.push([SI.crit+tip('luck','LUCK'),'<b style="color:#ffd75e">+'+player.luck+' (rarity floor +'+player.luck+', enemy gold +'+(player.luck*5)+'%)</b>']); /* hidden at the 0 baseline */
+  if(player.luck>0)rows.push([SI.crit+tip('luck','LUCK'),'<b style="color:#ffd75e">+'+player.luck+'</b>']); /* hidden at the 0 baseline; details live in the hover tip */
   if(player.lifesteal>0)rows.push([SI.ls+tip('ls','LIFESTEAL'),'<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.hpRegen>0)rows.push([SI.hregen+tip('hregen','HP REGEN'),'<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push([SI.mregen+tip('mregen','MANA REGEN'),'<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);

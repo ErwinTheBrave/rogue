@@ -1240,38 +1240,67 @@ function carveTo(x,y,tx,ty,horiz){
   let a=horiz?y:x; // current perpendicular coordinate
   const dir=Math.sign(t-p);
   let jog=1,stuck=0;
-  while(p!==t){
+  // carve EVERY cell from start to target (inclusive), running the cap check
+  // before each one — the final cell included, since an unchecked final cell
+  // is exactly what pushed runs to 13
+  for(;;){
     // check BOTH axes: a cell carved by a horizontal path can still be the
     // last cell of a too-long vertical run (and vice versa)
-    if(stuck<10&&(corrRunTooLong(horiz?p:a,horiz?a:p,horiz)||corrRunTooLong(horiz?p:a,horiz?a:p,!horiz))){
-      // too straight to continue: turn from the LAST carved cell one row/col
-      // over (stays 4-connected), then resume along the new line. Pick the
-      // side whose perpendicular run through the jog cell stays shortest,
-      // clamped inside the bedrock margin.
-      const lo=2,lim=(horiz?GH:GW)-3;
-      let cands=[a+jog,a-jog].filter(c=>c>=lo&&c<=lim);
-      if(!cands.length)cands=[a+jog,a-jog];
-      let j2=cands[0],bl=1e9;
-      for(const c of cands){
-        const L=Math.max(corrRunLen(horiz?p-dir:c,horiz?c:p-dir,!horiz),
-                         corrRunLen(horiz?p-dir:c,horiz?c:p-dir,horiz));
-        if(L<bl){bl=L;j2=c;}
-      }
-      const oldA=a;
-      a=j2;if(horiz)y=j2;else x=j2;
-      if(horiz)carveCell(p-dir,j2);else carveCell(j2,p-dir);
-      jog=(j2===oldA+jog)?-1:1;stuck++;
-    }else{
-      if(horiz){carveCell(p,a);p+=dir;}else{carveCell(a,p);p+=dir;}
-      stuck=0;
+    const over=corrRunTooLong(horiz?p:a,horiz?a:p,horiz)||corrRunTooLong(horiz?p:a,horiz?a:p,!horiz);
+    if(stuck>=10&&over){
+      // oscillation guard fired on a too-long cell: skip it (leave bedrock)
+      // and keep going — a skipped cell can never lengthen a run
+      p+=dir;
+      continue;
     }
+    if(over){
+      // too straight to continue: turn from the LAST carved cell one row/col
+      // over (stays 4-connected), then resume along the new line. Try offsets
+      // ±1 then ±2 (a ±2 jog bridges through the intermediate column); every
+      // bridge cell must itself stay within the cap — pick the side with the
+      // smallest total bridge-run length. Clamped inside the bedrock margin.
+      const lo=2,lim=(horiz?GH:GW)-3;
+      let best=null;
+      for(const off of [jog,-jog,2*jog,-2*jog]){
+        const c=a+off;
+        if(c<lo||c>lim)continue;
+        // the landing cell on the new line must not already sit on a too-long
+        // run — otherwise the jog just oscillates between two bad columns
+        // until the stuck guard force-carves
+        const ci=horiz?p:c,cj=horiz?c:p;
+        if(corrRunTooLong(ci,cj,horiz)||corrRunTooLong(ci,cj,!horiz))continue;
+        const step=Math.sign(off);
+        const cells=[];let bad=false,score=0;
+        for(let cc=a+step;;cc+=step){
+          const bi=horiz?p-dir:cc,bj=horiz?cc:p-dir;
+          if(bi<1||bj<1||bi>=GW-1||bj>=GH-1){bad=true;break;}
+          cells.push([bi,bj]);
+          const L=Math.max(corrRunLen(bi,bj,true),corrRunLen(bi,bj,false));
+          score+=L;if(L>MAXCORR){bad=true;break;}
+          if(cc===c)break;
+        }
+        if(!bad&&(!best||score<best.score))best={off,cells,score};
+      }
+      if(best){
+        for(const[bi,bj]of best.cells)carveCell(bi,bj);
+        a+=best.off;if(horiz)y=a;else x=a;
+        jog=(best.off===jog)?-1:1;stuck++;
+        continue;
+      }
+      // no valid jog side (map edge / all sides over cap): skip the cell —
+      // carving it straight would exceed the cap; a gap here is rarer and
+      // harmless (the next leg / room carve reconnects)
+      if(over){p+=dir;continue;}
+    }
+    if(horiz)carveCell(p,a);else carveCell(a,p);
+    stuck=0;
+    if(p===t)break;
+    p+=dir;
   }
+  // no realign: the perpendicular coordinate may sit off the target line by
+  // the jog amount — the next leg starts from the returned [x,y], so the path
+  // stays 4-connected either way
   if(horiz)x=p;else y=p;
-  // realign: if jogs shifted the perpendicular coordinate off the target
-  // line, step back onto it so the endpoint stays 4-connected
-  const tp=horiz?ty:tx;
-  if(horiz)carveCell(p,a);else carveCell(a,p); // corner cell on the joggled line
-  while(a!==tp){a+=Math.sign(tp-a);if(horiz)carveCell(p,a);else carveCell(a,p);}
   return [x,y];
 }
 function genLevel(fl,seedOverride){

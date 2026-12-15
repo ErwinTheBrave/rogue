@@ -68,21 +68,28 @@ straight run of more than `MAXCORR=12` corridor tiles:
 - `corrRunLen(i,j,horiz)` measures the straight run of open, **non-room** cells
   through `(i,j)` along an axis — rooms break the line, so a corridor never
   counts across a room it passes through.
-- Before each step it checks **both axes** (a cell carved by the horizontal leg
-  can still be the tail of a too-long vertical run). When continuing straight
-  would exceed 12 on either axis, the path **jogs**: it turns one cell
-  perpendicular from the *last carved cell* (stays 4-connected), then resumes.
-  Jog side candidates are +/-1 (alternating sign on repeated jogs), clamped
-  inside the bedrock margin, and the side whose perpendicular run stays
-  shortest is picked.
-- A `stuck` counter (limit 10, reset on every straight step) prevents
-  oscillation against map edges — in the rare fully-blocked case the step
-  proceeds anyway, which can leave an over-long run (seen at a low rate in
-  headless scans).
-- **Realign:** after reaching the target coordinate, `carveTo` carves the
-  corner cell and steps the perpendicular coordinate back onto the target
-  line, so a jogged endpoint can never end up diagonally (and thus
-  disconnected) from the room center.
+- Before **every** cell — the target cell included, since an unchecked final
+  cell is exactly what used to push runs to 13 — it checks **both axes** (a
+  cell carved by the horizontal leg can still be the tail of a too-long
+  vertical run).
+- When continuing straight would exceed 12 on either axis, the path **jogs**:
+  it bridges one/two cells perpendicular from the *last carved cell* (stays
+  4-connected), then resumes along the new line. Candidates are +/-1 then +/-2
+  (a +/-2 jog bridges through the intermediate column), clamped inside the
+  bedrock margin; every bridge cell must itself stay within the cap, and the
+  landing cell on the new line must not already sit on a too-long run (else
+  the jog just oscillates); the side with the smallest total bridge-run length
+  wins.
+- **No valid jog side** (map edge, or every neighbour column over the cap):
+  the cell is **skipped** (left as bedrock) and the leg continues — a skipped
+  cell can never lengthen a run, and scans confirm room connectivity holds.
+- A `stuck` counter (limit 10, reset on every straight step) bounds repeated
+  jogs; when it fires on a too-long cell that cell is skipped too.
+- **No realign step:** the perpendicular coordinate may sit off the target
+  line by the jog amount — the next leg starts from the returned `[x,y]`, so
+  the path stays 4-connected either way. (An earlier realign that stepped back
+  onto the target line carved the *whole remaining leg span* unchecked and was
+  the source of the 119k-violation scan — removed.)
 
 ## Start & exit
 
@@ -153,3 +160,5 @@ containers, 30 tries. Loot table lives in `breakContainer`.
   non-room run >12 (rooms and secret chambers excluded from the rule).
 - Unit-style checks for the corridor code: chained-room carve trials asserting
   connectivity and the run cap.
+- Last full run (2026-12-15, 3000 floors): **0 run-cap violations, 0
+  disconnected floors, maxRun 12**.

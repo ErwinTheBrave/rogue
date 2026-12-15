@@ -9,6 +9,10 @@ via `items.md`, power-ups via `powers.md`).
 There is **no sync script yet** — stats are hand-edited in `rogue.html`
 (`player` literal, `resetPlayerStats()`, `recalcEquipment()`). When you change a
 stat's behavior or baseline, update this doc first, then the code.
+Icons are rendered from the live `SI` SVG registry in `rogue.html` via
+`python export_stat_icons.py` → `assets/si_<key>.png` (same convention as
+`items.md`, which uses `export_icons.py`). Re-run the export after editing an
+icon in the code.
 
 Type legend: **int** = flat whole number · **ratio** = 0–1 fraction added to a
 chance/effect · **mul** = multiplicative modifier · **bool** = on/off flag.
@@ -17,20 +21,20 @@ chance/effect · **mul** = multiplicative modifier · **bool** = on/off flag.
 
 | key | icon | short name | type | baseline | mechanic | sources |
 |---|---|---|---|---|---|
-| `baseDmg` | 🗡 `#ff8a5c` | DMG  | int | weapon | weapon damage floor; shown as `baseDmg–(baseDmg+dmgAdd)`, ×`dmgMul`, ×`critDmg` on crit | weapon (`ITEMS` dmg range) |
-| `dmgAdd` | 🗡 `#ff8a5c` | DMG  | int | weapon | weapon damage spread on top of `baseDmg` | weapon |
-| `dmgMul` | 🗡 `#ff8a5c` | DMG MULT  | ratio-add | 1.0 | additive multiplier on all outgoing weapon damage | powers: Whetted Edge +0.10, Heavy Blade +0.10, Berserker God (conditional), Dragonfang +0.70, Reaper Pact +0.40 |
-| `baseAtkSpd` | ⚡ `#8fff9e` | ATK SPD  | — | weapon | weapon attacks-per-second, divided by `atkSpdMul` | weapon |
-| `atkSpdMul` | ⚡ `#8fff9e` | ATK SPD MULT  | mul (lower = faster) | 1.0 | effective ATK SPD = `baseAtkSpd ÷ atkSpdMul`; gear: `×(1+old)/(1+new)` | item token `aspd`; powers: Bladed Haste ÷1.15, Adrenaline ÷1.20 |
-| `critBonus` | ✦ `#ffd75e` | CRIT  | ratio | 0 (base crit 0.10) | added to the 10% base crit chance | item token `crit`; power: Killer Instinct +0.05 |
-| `critDmg` | ✦ `#ffd75e` | CRIT DMG  | mul | 1.5 (min 1.5) | crit multiplier on outgoing damage | item token `critDmg` |
-| `speedMul` | » `#7ce8ff` | SPD  | ratio-add | 1.0 (base 3.0, min 0.2) | move speed = `3.0 × speedMul` | item token `spd`; powers: Traveler Boots +0.10, Fleet Foot +0.15 |
-| `vision` | ◉ `#57c7ff` | VISION  | int | `BASE_VISION` = 5 (min 4) | sight range in cells: 90° cone (±45°) + fog ramp `vision → vision+5`; minimap cone/LOS gating | item token `vis`; powers: Hawkeye +1.5, Farsight +2.5, Eagle Eye gear |
-| `lifesteal` | 💧 `#ff4f8b` | LIFESTEAL  | ratio | 0 | heal = dmg dealt × lifesteal | item token `ls`; powers: Leech Ring +0.05, Vampire Lord +0.14, Reaper Pact |
-| `hp`/`maxhp` | ♥ `#ff5c6e` | HP  | int | 100/100 | equipping HP gear heals the gained amount | item token `hp`; power: Boiled Leather +25 |
-| `mana`/`maxmana` | 💧 `#54a8ff` | MANA  | int | 50/50 | skills cost mana; gear raises the cap, clamps current | item token `mmax` |
-| `hpRegen` | ✚ `#ff6a5c` | HP REGEN  | int/s | 0 | passive HP per second (pause row > 0 only) | item token `hregen` |
-| `manaRegen` | ✚ `#54a8ff` | MANA REGEN  | int/s | 0 | passive mana per second | item token `mregen` |
+| `baseDmg` | <img src="assets/si_dmg.png" width="16"> | DMG  | int | weapon | weapon damage floor; shown as `baseDmg–(baseDmg+dmgAdd)`, ×`dmgMul`, ×`critDmg` on crit | weapon (`ITEMS` dmg range) |
+| `dmgAdd` | <img src="assets/si_dmg.png" width="16"> | DMG  | int | weapon | weapon damage spread on top of `baseDmg` | weapon |
+| `dmgMul` | <img src="assets/si_dmg.png" width="16"> | DMG MULT  | ratio-add | 1.0 | additive multiplier on all outgoing weapon damage | powers: Whetted Edge +0.10, Heavy Blade +0.10, Berserker God (conditional), Dragonfang +0.70, Reaper Pact +0.40 |
+| `baseAtkSpd` | <img src="assets/si_as.png" width="16"> | ATK SPD  | — | weapon | weapon attacks-per-second, divided by `atkSpdMul` | weapon |
+| `atkSpdMul` | <img src="assets/si_as.png" width="16"> | ATK SPD MULT  | mul (lower = faster) | 1.0 | effective ATK SPD = `baseAtkSpd ÷ atkSpdMul`; gear: `×(1+old)/(1+new)` | item token `aspd`; powers: Bladed Haste ÷1.15, Adrenaline ÷1.20 |
+| `critBonus` | <img src="assets/si_crit.png" width="16"> | CRIT  | ratio | 0 (base crit 0.10) | added to the 10% base crit chance | item token `crit`; power: Killer Instinct +0.05 |
+| `critDmg` | <img src="assets/si_crit.png" width="16"> | CRIT DMG  | mul | 1.5 (min 1.5) | crit multiplier on outgoing damage | item token `critDmg` |
+| `speedMul` | <img src="assets/si_spd.png" width="16"> | SPD  | ratio-add | 1.0 (base 3.0, min 0.2) | move speed = `3.0 × speedMul` | item token `spd`; powers: Traveler Boots +0.10, Fleet Foot +0.15 |
+| `vision` | <img src="assets/si_vis.png" width="16"> | VISION  | int | `BASE_VISION` = 5 (min 4) | sight range in cells: 90° cone (±45°) + fog ramp `vision → vision+5`; minimap cone/LOS gating | item token `vis`; powers: Hawkeye +1.5, Farsight +2.5, Eagle Eye gear |
+| `lifesteal` | <img src="assets/si_ls.png" width="16"> | LIFESTEAL  | ratio | 0 | heal = dmg dealt × lifesteal | item token `ls`; powers: Leech Ring +0.05, Vampire Lord +0.14, Reaper Pact |
+| `hp`/`maxhp` | <img src="assets/si_hp.png" width="16"> | HP  | int | 100/100 | equipping HP gear heals the gained amount | item token `hp`; power: Boiled Leather +25 |
+| `mana`/`maxmana` | <img src="assets/si_mana.png" width="16"> | MANA  | int | 50/50 | skills cost mana; gear raises the cap, clamps current | item token `mmax` |
+| `hpRegen` | <img src="assets/si_hregen.png" width="16"> | HP REGEN  | int/s | 0 | passive HP per second (pause row > 0 only) | item token `hregen` |
+| `manaRegen` | <img src="assets/si_mregen.png" width="16"> | MANA REGEN  | int/s | 0 | passive mana per second | item token `mregen` |
 
 ## Defensive stats
 
@@ -38,26 +42,26 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 
 | key | icon | short name | type | baseline | mechanic | sources |
 |---|---|---|---|---|---|
-| `evasion` | » `#7ce8ff` | EVASION  | ratio | 0 | dodge chance, rolled first, capped 0.9; a dodge takes no damage, no thorns, no i-frames | item token `eva` (`items.md` boots/rings) |
-| `armor` | 🛡 `#7dd08f` | ARMOR  | int | 0 | `dmg × 0.95^armor` — each point removes 5% of remaining damage | item token `armor` |
-| `dr` | 🛡 `#9fc5e8` | BLOCK  | int | 0 | flat subtraction **after** armor: `max(1, round(dmg×0.95^armor − dr))` | item token `dr`; power: Juggernaut +8 |
-| `thorns` | ✳ `#8fb84a` | THORNS  | ratio | 0 | reflects % of damage taken back to the attacker | item token `thorns`; power: Retaliation Spines 0.40 |
-| `invulnBonus` | ⊙ `#ffe08a` | MERCY  | int s | 0 | i-frames after a hit = `0.55 + invulnBonus` | item token `invuln`; power: Iron Will +0.2 |
+| `evasion` | <img src="assets/si_spd.png" width="16"> | EVASION  | ratio | 0 | dodge chance, rolled first, capped 0.9; a dodge takes no damage, no thorns, no i-frames | item token `eva` (`items.md` boots/rings) |
+| `armor` | <img src="assets/si_armor.png" width="16"> | ARMOR  | int | 0 | `dmg × 0.95^armor` — each point removes 5% of remaining damage | item token `armor` |
+| `dr` | <img src="assets/si_dr.png" width="16"> | BLOCK  | int | 0 | flat subtraction **after** armor: `max(1, round(dmg×0.95^armor − dr))` | item token `dr`; power: Juggernaut +8 |
+| `thorns` | <img src="assets/si_thorns.png" width="16"> | THORNS  | ratio | 0 | reflects % of damage taken back to the attacker | item token `thorns`; power: Retaliation Spines 0.40 |
+| `invulnBonus` | <img src="assets/si_mercy.png" width="16"> | MERCY  | int s | 0 | i-frames after a hit = `0.55 + invulnBonus` | item token `invuln`; power: Iron Will +0.2 |
 
 ## Offensive modifiers
 
 | key | icon | short name | type | baseline | mechanic | sources |
 |---|---|---|---|---|---|
-| `armorPiercing` | 🗡 `#ff8a5c` | ARMOR PIERCING  | int | 0 | deducted from enemy armor before the ×0.95 curve: `eAr = max(0, t.armor − max(0, piercing))`; never raises armor; every `damageEnemy` caller incl. thorns procs | item token `apierce` (weapons/rings, `items.md`) |
-| `kbMul` | ➜ `#ffb45c` | KB  | mul | 1.0 | knockback dealt multiplier | item token `kb`; power: Heavy Blade ×1.35 |
-| `luck` | ✦ `#ffd75e` | LUCK  | int | 0 | **+rarity floor**: `rollRarity` uses `max(1, fl + luck)` (weights and tier gates shift); **+5% gold/pt** via `luckGoldMul()` — enemy coin drops, chest gold, crate/urn bursts | **none yet** (future `items.md` token) |
+| `armorPiercing` | <img src="assets/si_dmg.png" width="16"> | ARMOR PIERCING  | int | 0 | deducted from enemy armor before the ×0.95 curve: `eAr = max(0, t.armor − max(0, piercing))`; never raises armor; every `damageEnemy` caller incl. thorns procs | item token `apierce` (weapons/rings, `items.md`) |
+| `kbMul` | <img src="assets/si_kb.png" width="16"> | KB  | mul | 1.0 | knockback dealt multiplier | item token `kb`; power: Heavy Blade ×1.35 |
+| `luck` | <img src="assets/si_crit.png" width="16"> | LUCK  | int | 0 | **+rarity floor**: `rollRarity` uses `max(1, fl + luck)` (weights and tier gates shift); **+5% gold/pt** via `luckGoldMul()` — enemy coin drops, chest gold, crate/urn bursts | **none yet** (future `items.md` token) |
 
 ## Utility multipliers
 
 | key | icon | short name | type | baseline | mechanic | sources |
 |---|---|---|---|---|---|
-| `dashCdMul` | ≡ `#cfa9ff` | DASH CD  | mul | 1.0 (base 4.0 s) | dash cooldown = `4.0 × dashCdMul` | item token `dashCd`; power: Wind Dancer ×0.65 |
-| `skillCdMul` | ◷ `#cfa9ff` | SKILL CD  | mul | 1.0 | every skill cooldown × this | item token `skillCd`; power: Chrono Sigil ×0.80 |
+| `dashCdMul` | <img src="assets/si_dash.png" width="16"> | DASH CD  | mul | 1.0 (base 4.0 s) | dash cooldown = `4.0 × dashCdMul` | item token `dashCd`; power: Wind Dancer ×0.65 |
+| `skillCdMul` | <img src="assets/si_skcd.png" width="16"> | SKILL CD  | mul | 1.0 | every skill cooldown × this | item token `skillCd`; power: Chrono Sigil ×0.80 |
 
 ## Boolean flags (pause-card tags)
 
@@ -73,33 +77,34 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 
 ## Icon / short-name registry (`SI`)
 
-HUD and pause-card icons (`IC = SI`). Glyph + fill color — note some shapes are
-shared between keys, the color disambiguates (🛡 dr blue vs armor green,
-💧 ls pink vs mana blue, ✚ hregen red vs mregen blue):
+HUD and pause-card icons (`IC = SI`). Each row shows the exported PNG from the
+live SVG in `rogue.html` — note some shapes are shared between keys, the color
+disambiguates (dr blue vs armor green, ls pink vs mana blue, hregen red vs
+mregen blue):
 
-| key | glyph | color | shape |
+| key | icon | color | shape |
 |---|---|---|---|
-| `dmg` | 🗡 | `#ff8a5c` | single blade |
-| `crit` | ✦ | `#ffd75e` | 4-point star |
-| `spd` | » | `#7ce8ff` | chevrons |
-| `as` | ⚡ | `#8fff9e` | lightning bolt |
-| `hp` | ♥ | `#ff5c6e` | heart |
-| `ls` | 💧 | `#ff4f8b` | droplet |
-| `dr` | 🛡 | `#9fc5e8` | shield |
-| `kb` | ➜ | `#ffb45c` | arrow |
-| `dash` | ≡ | `#cfa9ff` | speed lines |
-| `vis` | ◉ | `#57c7ff` | eye |
-| `mana` | 💧 | `#54a8ff` | droplet |
-| `armor` | 🛡 | `#7dd08f` | shield |
-| `thorns` | ✳ | `#8fb84a` | spiky circle |
-| `hregen` | ✚ | `#ff6a5c` | plus |
-| `mregen` | ✚ | `#54a8ff` | plus |
-| `mercy` | ⊙ | `#ffe08a` | ring + dot |
-| `skcd` | ◷ | `#cfa9ff` | clock ring |
-| `twoh` | ⚔ | `#c9d4e8` | crossed swords |
+| `dmg` | <img src="assets/si_dmg.png" width="16"> | `#ff8a5c` | single blade |
+| `crit` | <img src="assets/si_crit.png" width="16"> | `#ffd75e` | 4-point star |
+| `spd` | <img src="assets/si_spd.png" width="16"> | `#7ce8ff` | chevrons |
+| `as` | <img src="assets/si_as.png" width="16"> | `#8fff9e` | lightning bolt |
+| `hp` | <img src="assets/si_hp.png" width="16"> | `#ff5c6e` | heart |
+| `ls` | <img src="assets/si_ls.png" width="16"> | `#ff4f8b` | droplet |
+| `dr` | <img src="assets/si_dr.png" width="16"> | `#9fc5e8` | shield |
+| `kb` | <img src="assets/si_kb.png" width="16"> | `#ffb45c` | arrow |
+| `dash` | <img src="assets/si_dash.png" width="16"> | `#cfa9ff` | speed lines |
+| `vis` | <img src="assets/si_vis.png" width="16"> | `#57c7ff` | eye |
+| `mana` | <img src="assets/si_mana.png" width="16"> | `#54a8ff` | droplet |
+| `armor` | <img src="assets/si_armor.png" width="16"> | `#7dd08f` | shield |
+| `thorns` | <img src="assets/si_thorns.png" width="16"> | `#8fb84a` | spiky circle |
+| `hregen` | <img src="assets/si_hregen.png" width="16"> | `#ff6a5c` | plus |
+| `mregen` | <img src="assets/si_mregen.png" width="16"> | `#54a8ff` | plus |
+| `mercy` | <img src="assets/si_mercy.png" width="16"> | `#ffe08a` | ring + dot |
+| `skcd` | <img src="assets/si_skcd.png" width="16"> | `#cfa9ff` | clock ring |
+| `twoh` | <img src="assets/si_twoh.png" width="16"> | `#c9d4e8` | crossed swords |
 
-Borrowed icons to replace when convenient: evasion borrows `spd` (»), luck
-borrows `crit` (✦).
+Borrowed icons to replace when convenient: evasion borrows `si_spd`, luck
+borrows `si_crit`.
 
 ## Item bonus pipeline
 

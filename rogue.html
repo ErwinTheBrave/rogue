@@ -3428,7 +3428,7 @@ function renderPlayerCard(){
   if(player.lifesteal>0)rows.push([SI.ls+tip('ls','LIFESTEAL'),'<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.hpRegen>0)rows.push([SI.hregen+tip('hregen','HP REGEN'),'<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push([SI.mregen+tip('mregen','MANA REGEN'),'<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
-  if(player.armor>0)rows.push([SI.armor+tip('armor','ARMOR'),'<b>'+player.armor+' pts (\u00d7'+Math.pow(0.95,player.armor).toFixed(2)+' dmg)</b>']);
+  if(player.armor>0)rows.push([SI.armor+tip('armor','ARMOR'),'<b>'+player.armor+' (\u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'% dmg)</b>']); /* armor (-dmg%): reduction = 1 − 0.95^armor */
   if(player.dr>0)rows.push([SI.dr+tip('dr','BLOCK'),'<b>-'+Math.round(player.dr)+' dmg/hit</b>']);
   if(player.thorns>0)rows.push([SI.thorns+tip('thorns','THORNS'),'<b>'+Math.round(player.thorns*100)+'% reflect</b>']);
   if(player.invulnBonus>0)rows.push([SI.mercy+tip('mercy','MERCY'),'<b>+'+player.invulnBonus.toFixed(1)+'s</b>']);
@@ -4993,7 +4993,7 @@ function updateStats(){
     (player.luck>0?'<br>'+IC.crit+tip('luck','LUCK')+' <b style="color:#ffd75e">+'+player.luck+'</b>':''); /* HUD line only while the stat is non-zero */
   const tags=[];
   if(player.lifesteal>0)tags.push(tip('ls','LS +'+Math.round(player.lifesteal*100)+'%'));
-  if(player.armor>0)tags.push(tip('armor','ARM '+player.armor));
+  if(player.armor>0)tags.push(tip('armor','ARM '+player.armor+' (\u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'%)'));
   if(player.dr>0)tags.push(tip('dr','BLK -'+Math.round(player.dr)));
   if(player.thorns>0)tags.push(tip('thorns','THORN '+Math.round(player.thorns*100)+'%'));
   if(player.omni)tags.push(tip('omni','360\u00b0'));

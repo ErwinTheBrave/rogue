@@ -2898,10 +2898,11 @@ const SI={
   mercy:"<svg class='si' viewBox='0 0 12 12'><circle cx='6' cy='6' r='4.3' fill='none' stroke='#ffe08a' stroke-width='1.5'/><circle cx='6' cy='6' r='1.5' fill='#ffe08a'/></svg>",
   skcd:"<svg class='si' viewBox='0 0 12 12'><circle cx='6' cy='6' r='4.7' fill='none' stroke='#cfa9ff' stroke-width='1.4'/><path d='M6 3.2 V6 L8.1 7.3' stroke='#cfa9ff' stroke-width='1.4' fill='none'/></svg>",
   twoh:"<svg class='si' viewBox='0 0 12 12'><path d='M1.6 1 L9.8 9.2 M10.4 1 L2.2 9.2' stroke='#c9d4e8' stroke-width='1.4'/><path d='M8.4 11.4 L11.4 8.4 M0.6 8.4 L3.6 11.4' stroke='#c9762e' stroke-width='1.5'/></svg>",
-  luck:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z' fill='#ffd75e'/></svg>" /* borrowed si_crit, same as the pause-card LUCK row */
+  luck:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z' fill='#ffd75e'/></svg>", /* borrowed si_crit, same as the pause-card LUCK row */
+  critDmg:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z' fill='#ffd75e'/></svg>" /* borrowed si_crit, per stats.md */
 };
 /* Stat hover descriptions — kept in sync with the description column in stats.md */
-const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:'Each point reduces damage taken by 5%',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',shock:'Hits unleash a shock burst',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +60% damage, +25% speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
+const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:'Each point reduces damage taken by 5%',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',shock:'Hits unleash a shock burst',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
 function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
 /* global hover handler for .stt — positions #stTip above the label, flips below near the top edge */
 (function(){
@@ -2925,33 +2926,33 @@ function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
 })()
 function dico(d){return d.replace(/\{(\w+)\}/g,(m,k)=>SI[k]||m);}
 const POWERUPS=[
-  {id:'edge', r:'common', name:'Whetted Edge', desc:'+10% {dmg}damage', f:()=>{player.dmgMul+=0.10;}},
-  {id:'boots', r:'common', name:'Traveler Boots', desc:'+10% {spd}move speed', f:()=>{player.speedMul+=0.10;}},
-  {id:'hide', r:'common', name:'Boiled Leather', desc:'+25 {hp}max HP and heal 25', f:()=>{player.maxhp+=25;player.hp=Math.min(player.maxhp,player.hp+25);}},
+  {id:'edge', r:'common', name:'Whetted Edge', desc:'+5% {dmg}damage', f:()=>{player.dmgMul+=0.05;}},
+  {id:'boots', r:'common', name:'Traveler Boots', desc:'+5% {spd}move speed', f:()=>{player.speedMul+=0.05;}},
+  {id:'hide', r:'common', name:'Boiled Leather', desc:'+10 {hp}max HP and heal 20', f:()=>{player.maxhp+=10;player.hp=Math.min(player.maxhp,player.hp+20);}},
   {id:'ring', r:'common', name:'Leech Ring', desc:'+5% {ls}lifesteal', f:()=>{player.lifesteal+=0.05;}},
   {id:'sham', r:'common', name:'Lucky Shamrock', desc:'+1 {luck}luck', f:()=>{player.luck+=1;}},
   {id:'inst', r:'uncommon', name:'Killer Instinct', desc:'+5% {crit}critical chance', f:()=>{player.critBonus+=0.05;}},
-  {id:'fleet', r:'uncommon', name:'Fleet Foot', desc:'+15% {spd}move speed', f:()=>{player.speedMul+=0.15;}},
-  {id:'grit', r:'uncommon', name:'Iron Will', desc:'+0.2s mercy after taking hits', f:()=>{player.invulnBonus+=0.2;}},
-  {id:'hawk', r:'uncommon', name:'Hawkeye', desc:'+1.5 {vis}vision distance', f:()=>{player.vision+=1.5;}},
-  {id:'haste', r:'uncommon', name:'Bladed Haste', desc:'+15% {as}attack speed', f:()=>{player.atkSpdMul*=1/1.15;}},
+  {id:'fleet', r:'uncommon', name:'Fleet Foot', desc:'+10% {spd}move speed', f:()=>{player.speedMul+=0.10;}},
+  {id:'grit', r:'uncommon', name:'Iron Will', desc:'+0.1s mercy after taking hits', f:()=>{player.invulnBonus+=0.1;}},
+  {id:'hawk', r:'uncommon', name:'Hawkeye', desc:'+1 {vis}vision distance', f:()=>{player.vision+=1;}},
+  {id:'haste', r:'uncommon', name:'Bladed Haste', desc:'+10% {as}attack speed', f:()=>{player.atkSpdMul*=1/1.10;}},
   {id:'frost', r:'magic', name:'Frost Brand', desc:'Hits chill enemies: -45% {spd}speed for 2s', f:()=>{player.slowOnHit=true;}},
-  {id:'adr', r:'magic', name:'Adrenaline', desc:'+20% {as}attack speed', f:()=>{player.atkSpdMul*=1/1.20;}},
-  {id:'jug', r:'magic', name:'Juggernaut', desc:'Block 8 {dr}damage from every hit', f:()=>{player.dr+=8;}},
+  {id:'adr', r:'magic', name:'Adrenaline', desc:'+15% {as}attack speed', f:()=>{player.atkSpdMul*=1/1.15;}},
+  {id:'jug', r:'magic', name:'Juggernaut', desc:'Block 3 {dr}damage from every hit', f:()=>{player.dr+=3;}},
   {id:'heavy', r:'magic', name:'Heavy Blade', desc:'+35% {kb}knockback and +10% {dmg}damage', f:()=>{player.kbMul*=1.35;player.dmgMul+=0.10;}},
-  {id:'farsee', r:'magic', name:'Farsight', desc:'+2.5 {vis}vision distance', f:()=>{player.vision+=2.5;}},
-  {id:'vamp', r:'rare', name:'Vampire Lord', desc:'+14% {ls}lifesteal', f:()=>{player.lifesteal+=0.14;}},
-  {id:'wind', r:'rare', name:'Wind Dancer', desc:'{dash}Dash cooldown -35%', f:()=>{player.dashCdMul*=0.65;}},
-  {id:'chrono', r:'rare', name:'Chrono Sigil', desc:'Skill cooldowns -20%', f:()=>{player.skillCdMul*=0.80;}},
-  {id:'spine', r:'rare', name:'Retaliation Spines', desc:'Reflect 40% of {dr}damage taken', f:()=>{player.thorns+=0.4;}},
+  {id:'farsee', r:'magic', name:'Farsight', desc:'+1.5 {vis}vision distance', f:()=>{player.vision+=1.5;}},
+  {id:'vamp', r:'rare', name:'Vampire Lord', desc:'+13% {ls}lifesteal', f:()=>{player.lifesteal+=0.13;}},
+  {id:'wind', r:'rare', name:'Wind Dancer', desc:'{dash}Dash cooldown -25%', f:()=>{player.dashCdMul*=0.75;}},
+  {id:'chrono', r:'rare', name:'Chrono Sigil', desc:'Skill cooldowns -15%', f:()=>{player.skillCdMul*=0.85;}},
+  {id:'spine', r:'rare', name:'Retaliation Spines', desc:'Reflect 30% of {dr}damage taken', f:()=>{player.thorns+=0.3;}},
   {id:'storm', r:'rare', name:'Storm Brand', desc:'Hits unleash a shock burst (14 AoE)', f:()=>{player.shockOnHit=true;}},
   {id:'fort', r:'rare', name:'Fortune Coin', desc:'+3 {luck}luck', f:()=>{player.luck+=3;}},
   {id:'whirl', r:'epic', name:'Whirlwind Style', desc:'Attacks strike everything around you', f:()=>{player.omni=true;}},
-  {id:'rage', r:'epic', name:'Berserker God', desc:'Below 35% {hp}HP: +60% {dmg}damage, +25% {spd}speed', f:()=>{player.berserk=true;}},
+  {id:'rage', r:'epic', name:'Berserker God', desc:'Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed', f:()=>{player.berserk=true;}},
   {id:'soul', r:'epic', name:'Soulfeast', desc:'Every kill grants +2% {dmg}damage for the run', f:()=>{player.killStack=true;}},
-  {id:'drac', r:'legendary', name:'Dragonfang', desc:'+70% {dmg}damage and hits ignite enemies', f:()=>{player.dmgMul+=0.7;player.burnOnHit=true;}},
+  {id:'drac', r:'legendary', name:'Dragonfang', desc:'+50% {dmg}damage and hits ignite enemies', f:()=>{player.dmgMul+=0.6;player.burnOnHit=true;}},
   {id:'phx', r:'legendary', name:'Phoenix Plume', desc:'Cheat death once per floor: revive at full {hp}HP', f:()=>{player.revive=true;}},
-  {id:'reap', r:'legendary', name:'Reaper Pact', desc:'+40% {dmg}damage, +12% {ls}lifesteal, +20% {crit}crit', f:()=>{player.dmgMul+=0.4;player.lifesteal+=0.12;player.critBonus+=0.20;}},
+  {id:'reap', r:'legendary', name:'Reaper Pact', desc:'+50% {critDmg}critical damage, +12% {ls}lifesteal, +20% {crit}crit', f:()=>{player.critDmg+=0.4;player.lifesteal+=0.12;player.critBonus+=0.20;}},
 ];
 /* ---- power-up draft (now granted on level up) ---- */
 function openDraft(){
@@ -3855,9 +3856,9 @@ function tryDash(){
 }
 function playerAttack(){
   if(player.atkCd>0)return;
-  player.atkCd=(1/player.baseAtkSpd)*player.atkSpdMul;player.swingT=0;player.swingKind=(Math.random()*4)|0;sfx('swing');
-  const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
+  player.atkCd=(1/player.baseAtkSpd)*player.atkSpdMul*(rage?1/1.25:1); /* rage: +25% attack speed */player.swingT=0;player.swingKind=(Math.random()*4)|0;sfx('swing');
+  const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   let hitAny=false;
   for(const e of enemies){
     if(e.state==='dead')continue;
@@ -3868,7 +3869,7 @@ function playerAttack(){
     if(!player.omni&&dot<0.42&&d>0.7)continue;
     hitAny=true;
     const crit=rng()<0.10+player.critBonus;
-    let dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*player.dmgMul*(rage?1.6:1);
+    let dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*player.dmgMul*(rage?1.5:1);
     if(crit)dmg*=player.critDmg;
     damageEnemy(e,dmg,crit,dx/Math.max(d,0.001),dz/Math.max(d,0.001));
     if(player.slowOnHit&&e.state!=='dead')e.slowT=2;
@@ -5089,13 +5090,13 @@ function toast(text,cls){
 let lastStatsKey='';
 function updateStats(){
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
-  const dm=player.dmgMul*(rage?1.6:1);
+  const dm=player.dmgMul*(rage?1.5:1);
   const IC=SI;
   const l1=IC.dmg+tip('dmg','DMG')+' <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span><br>'+
     IC.dmg+tip('dmgMul','DMG MULT')+' <b>\u00d7'+dm.toFixed(2)+'</b><br>'+
     IC.crit+tip('crit','CRIT')+' <b>'+Math.round((0.10+player.critBonus)*100)+'%</b> \u00d7<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b><br>'+
     IC.spd+tip('spd','SPD')+' <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
-    IC.as+tip('as','ATK SPD')+' <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
+    IC.as+tip('as','ATK SPD')+' <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul*(rage?1.25:1)).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
     IC.as+tip('aspd','ATK SPD MULT')+' <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'+ /* HUD line only when the stat is modified */
     (player.skillCdMul!==1?'<br>'+IC.dash+tip('skcd','SKILL CD')+' <b>'+(player.skillCdMul<1?'\u2212':'+')+Math.round((1-player.skillCdMul)*100)+'%</b>':'')+
     (player.evasion>0?'<br>'+IC.spd+tip('eva','EVASION')+' <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+

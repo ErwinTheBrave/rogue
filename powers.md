@@ -5,7 +5,7 @@ After editing the table, run `python sync_powers.py` — it regenerates the
 `POWERUPS` array in `rogue.html` (id order and the set of ids are checked;
 unknown ids abort without writing). The **effect** column is plain player-stat
 JS, executed on pick; `{tok}` in the description is a colored inline tag rendered
-in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash luck eva).
+in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash luck eva aoe).
 Rarity determines draft weight via `rollRarity` (common → legendary).
 **Epic and legendary powers are one-copy**: once owned, they are excluded from
 level-up drafts (`openDraft` filters on the `owned` map); all other rarities stack freely.
@@ -35,7 +35,7 @@ level-up drafts (`openDraft` filters on the `owned` map); all other rarities sta
 | `wind` | rare | Wind Dancer | {dash}Dash cooldown -25% | `player.dashCdMul*=0.75;` |
 | `chrono` | rare | Chrono Sigil | Skill cooldowns -15% | `player.skillCdMul*=0.85;` |
 | `spine` | rare | Retaliation Spines | Reflect 30% of {dr}damage taken | `player.thorns+=0.3;` |
-| `storm` | rare | Storm Brand | Hits unleash a shock burst (14 AoE) | `player.shockOnHit=true;` |
+| `storm` | rare | Storm Brand | Hits unleash a shock burst (14 AoE) and +20% {aoe}splash | `player.shockOnHit=true;player.aoe+=0.2;` |
 | `fort` | rare | Fortune Coin | +3 {luck}luck | `player.luck+=3;` |
 | `whirl` | epic | Whirlwind Style | Attacks strike everything around you | `player.omni=true;` |
 | `rage` | epic | Berserker God | Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed | `player.berserk=true;` |

@@ -67,12 +67,13 @@ with sync_playwright() as pw:
       player.evasion=0; renderPlayerCard();
       out.cardHiddenAtZero = !document.getElementById('pcWrap').textContent.includes('EVASION');
 
-      // --- HUD bottom-left line appears only while > 0 ---
+      // --- HUD bottom-left line is ALWAYS displayed (user request 2026-12-17), even at 0% ---
       lastStatsKey=null; player.evasion=0.15; updateStats();
       out.hudShown = document.getElementById('stLine1').textContent.includes('EVASION');
       out.hudPct = document.getElementById('stLine1').textContent.includes('15%');
       lastStatsKey=null; player.evasion=0; updateStats();
-      out.hudHiddenAtZero = !document.getElementById('stLine1').textContent.includes('EVASION');
+      out.hudShownAtZero = document.getElementById('stLine1').textContent.includes('EVASION');
+      out.hudZeroPct = document.getElementById('stLine1').textContent.includes('EVASION 0%');
       return out;
     }""")
     results.update(res)
@@ -85,6 +86,6 @@ ok = (results['baseEvasion']==0 and results['afterReset']==0 and results['inPlay
       and results['baselineTakesDamage'] and results['missShown'] and results['hurtShown']
       and results['missNoShake'] and results['hurtShakes']
       and results['cardShown'] and results['cardPct'] and results['cardHiddenAtZero']
-      and results['hudShown'] and results['hudPct'] and results['hudHiddenAtZero']
+      and results['hudShown'] and results['hudPct'] and results['hudShownAtZero'] and results['hudZeroPct']
       and not results['pageerrors'])
 print('PASS' if ok else 'FAIL')

@@ -5725,22 +5725,21 @@ function updateStats(){
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
   const dm=player.dmgMul*(rage?1.5:1);
   const IC=SI;
-  const l1=IC.dmg+tip('dmg','DMG')+' <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span><br>'+
-    IC.dmg+tip('dmgMul','DMG MULT')+' <b>\u00d7'+dm.toFixed(2)+'</b><br>'+
+  /* always-visible core rows: DMG (green physical range incl. ×mult, purple magic range = base range × magicPower) · ATK SPD A.AA · CRIT chance% × mult% · SPD · ARMOR n(−x%) · MAGIC ARMOR n(−x%) · EVASION n% */
+  const l1=IC.dmg+tip('dmg','DMG')+' <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b> <span style="color:#cfa9ff">+'+Math.round(player.baseDmg*player.magicPower)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*player.magicPower)+'</span><br>'+
+    IC.as+tip('as','ATK SPD')+' <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul*(rage?1.25:1)).toFixed(2)+'</b><br>'+
     IC.crit+tip('crit','CRIT')+' <b>'+Math.round((0.10+player.critBonus)*100)+'%</b> \u00d7<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b><br>'+
     IC.spd+tip('spd','SPD')+' <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+
-    IC.as+tip('as','ATK SPD')+' <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul*(rage?1.25:1)).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
-    IC.as+tip('aspd','ATK SPD MULT')+' <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'+ /* HUD line only when the stat is modified */
+    IC.armor+tip('armor','ARMOR')+' <b>'+player.armor+'</b><span style="margin-left:2px">(\u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'%)</span><br>'+
+    IC.marmor+tip('marmor','MAGIC ARMOR')+' <b style="color:#cfa9ff">'+player.marmor+'</b><span style="margin-left:2px">(\u2212'+Math.round((1-Math.pow(0.95,player.marmor))*100)+'%)</span><br>'+
+    IC.spd+tip('eva','EVASION')+' <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>'+ /* evasion is now always displayed, even at 0% */
     (player.skillCdMul!==1?'<br>'+IC.dash+tip('skcd','SKILL CD')+' <b>'+(player.skillCdMul<1?'\u2212':'+')+Math.round((1-player.skillCdMul)*100)+'%</b>':'')+
     (player.magicPower!==1?'<br>'+IC.book+tip('mpwr','MAGIC PWR')+' <b>'+(player.magicPower<1?'\u2212':'+')+Math.round(Math.abs(player.magicPower-1)*100)+'%</b>':'')+
-    (player.evasion>0?'<br>'+IC.spd+tip('eva','EVASION')+' <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+
     (player.armorPiercing>0?'<br>'+IC.dmg+tip('apierce','ARMOR PIERCING')+' <b style="color:#ffb066">'+player.armorPiercing+'</b>':'')+
-    (player.marmor>0?'<br>'+IC.marmor+tip('marmor','MAGIC ARMOR')+' <b style="color:#cfa9ff">'+player.marmor+'</b>':'')+
     (player.aoe>0?'<br>'+IC.thorns+tip('aoe','AOE')+' <b style="color:#ffb066">'+Math.round(player.aoe*100)+'%</b>':'')+
-    (player.luck>0?'<br>'+IC.crit+tip('luck','LUCK')+' <b style="color:#ffd75e">+'+player.luck+'</b>':''); /* HUD line only while the stat is non-zero */
+    (player.luck>0?'<br>'+IC.crit+tip('luck','LUCK')+' <b style="color:#ffd75e">+'+player.luck+'</b>':''); /* extra lines only while the stat is modified/non-zero */
   const tags=[];
-  if(player.lifesteal>0)tags.push(tip('ls','LS +'+Math.round(player.lifesteal*100)+'%'));
-  if(player.armor>0)tags.push(tip('armor','ARM '+player.armor+' (\u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'%)'));
+  if(player.lifesteal>0)tags.push(tip('ls','LS +'+Math.round(player.lifesteal*100)+'%')); /* armor moved out of the tag row — it is an always-visible line now */
   if(player.dr>0)tags.push(tip('dr','BLK -'+Math.round(player.dr)));
   if(player.thorns>0)tags.push(tip('thorns','THORN '+Math.round(player.thorns*100)+'%'));
   if(player.omni)tags.push(tip('omni','360\u00b0'));

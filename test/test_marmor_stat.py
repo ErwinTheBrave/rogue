@@ -60,12 +60,13 @@ with sync_playwright() as pw:
       player.marmor=0; renderPlayerCard();
       out.cardHiddenAtZero = !document.getElementById('pcWrap').textContent.includes('MAGIC ARMOR');
 
-      // --- HUD line appears only while > 0 ---
+      // --- HUD line is ALWAYS displayed (user request 2026-12-17), with the −% mitigation inline ---
       lastStatsKey=null; player.marmor=9; updateStats();
       out.hudShown = document.getElementById('stLine1').textContent.includes('MAGIC ARMOR');
       out.hudVal = document.getElementById('stLine1').textContent.includes('MAGIC ARMOR 9');
+      out.hudPct = document.getElementById('stLine1').textContent.includes('(\u221237%)');
       lastStatsKey=null; player.marmor=0; updateStats();
-      out.hudHiddenAtZero = !document.getElementById('stLine1').textContent.includes('MAGIC ARMOR');
+      out.hudShownAtZero = document.getElementById('stLine1').textContent.includes('MAGIC ARMOR 0');
       return out;
     }""")
     results.update(res)
@@ -79,6 +80,6 @@ ok = (results['baseMarmor']==0 and results['afterReset']==0 and results['inPlaye
       and results['golemMag']==46 and results['brutePhys']==66 and results['wraithMag']==90
       and results['marmorMap']=={'grunt':2,'imp':4,'brute':3,'wraith':2,'golem':15,'mimic':10}
       and results['cardShown'] and results['cardVal'] and results['cardHiddenAtZero']
-      and results['hudShown'] and results['hudVal'] and results['hudHiddenAtZero']
+      and results['hudShown'] and results['hudVal'] and results['hudPct'] and results['hudShownAtZero']
       and not results['pageerrors'])
 print('PASS' if ok else 'FAIL')

@@ -916,6 +916,24 @@ function moveEnt(e,dx,dz,r){
   if(free(e.x,e.z+dz,r)){e.z+=dz;moved=true;}
   return moved;
 }
+/* Break an exact-overlap (d≈0) standoff: step the entity out in one of 8
+   directions, taking the first that is ACTUALLY free. Never a raw +=teleport —
+   those could bury an entity in rock, and anything standing in a solid cell can
+   never move again (every free() check fails), so it is stuck forever. */
+const NUDGE_DIRS=[[1,0],[-1,0],[0,1],[0,-1],[0.707,0.707],[-0.707,0.707],[0.707,-0.707],[-0.707,-0.707]];
+function nudgeFree(e,r,step){
+  for(const[dx,dz]of NUDGE_DIRS)if(free(e.x+dx*step,e.z+dz*step,r)){e.x+=dx*step;e.z+=dz*step;return true;}
+  return false; /* nowhere to go — stay put rather than clip into a wall */
+}
+/* centre of the nearest walkable cell — the rescue used when something ends up
+   inside rock (see the buried-entity checks in updatePlayer/updateEnemies) */
+function nearestOpenCell(x,z){
+  let best=-1,bd=1e9;
+  for(let c=0;c<GW*GH;c++){if(grid[c]===1)continue;
+    const d=(c%GW+0.5-x)**2+(Math.floor(c/GW)+0.5-z)**2;if(d<bd){bd=d;best=c;}}
+  return best<0?null:{x:best%GW+0.5,z:Math.floor(best/GW)+0.5};
+}
+function inRock(e){return grid[Math.floor(e.z)*GW+Math.floor(e.x)]===1;}
 /* contact distance between the player (r=0.32) and an enemy body:
    bigger enemies block from farther away. Used by BOTH collision passes
    so they can never drift out of sync. */
@@ -1456,9 +1474,19 @@ function genLevel(fl,seedOverride){
       const r=rooms[1+Math.floor(rng()*(rooms.length-1))];
       x=r.x+0.5+rng()*(r.w-1);z=r.y+0.5+rng()*(r.h-1);tries++;
     }while(tries<40&&(Math.hypot(x-startPos.x,z-startPos.z)<9||!free(x,z,0.35)));
-    if(!free(x,z,0.35))continue;
     let roll=rng()*mixTot,type='grunt';
     for(const[name,wgt]of mix){if(roll<wgt){type=name;break;}roll-=wgt;}
+    /* wide bodies must not spawn half-buried in rock: resample until the spot clears
+       the enemy's OWN half-width (golem w=1.5 needs 0.75, not the generic 0.35).
+       Extra rng is only consumed on a resample, so untouched floors stay identical. */
+    const rad0=(ETYPES[type].w||0.6)/2; /* the enemy's real half-width: golem 0.75, grunt 0.425 */
+    for(let k=0;k<60&&!free(x,z,rad0);k++){
+      const need=k<40?rad0:(k<52?0.5:0.35); /* relax slowly, then fall back to the old rule */
+      const rr=rooms[1+Math.floor(rng()*(rooms.length-1))];
+      const nx=rr.x+0.5+rng()*(rr.w-1),nz=rr.y+0.5+rng()*(rr.h-1);
+      if(Math.hypot(nx-startPos.x,nz-startPos.z)>=9&&free(nx,nz,need)){x=nx;z=nz;}
+    }
+    if(!free(x,z,0.35))continue;
     spawnEnemy(type,x,z,hpM,dmgM);
   }
   // treasure chests — two per floor, in non-start rooms
@@ -1693,8 +1721,14 @@ function homeFlowField(hx,hz){
 }
 function computeField(){
   field.fill(-1);
-  const pc=Math.floor(player.z)*GW+Math.floor(player.x);
-  if(pc<0||pc>=GW*GH||grid[pc]===1)return;
+  let ci=Math.floor(player.x),cj=Math.floor(player.z);
+  if(inRock(player)){ /* buried (shouldn't happen) — seed from the nearest open cell instead of
+                        returning an all -1 field, which would send every enemy beelining into walls */
+    const o=nearestOpenCell(player.x,player.z);if(!o)return;
+    ci=Math.floor(o.x);cj=Math.floor(o.z);
+  }
+  const pc=cj*GW+ci;
+  if(pc<0||pc>=GW*GH)return;
   let head=0,tail=0;
   field[pc]=0;bfsQ[tail++]=pc;
   while(head<tail){
@@ -4521,6 +4555,9 @@ function updatePlayer(dt){
   if(player.mana<player.maxmana)player.mana=Math.min(player.maxmana,player.mana+(MANA_REGEN+player.manaRegen)*dt);
   if(player.hpRegen>0&&player.hp>0&&player.hp<player.maxhp)player.hp=Math.min(player.maxhp,player.hp+player.hpRegen*dt); /* HP regen gear */
   player.invuln=Math.max(0,player.invuln-dt);
+  if(inRock(player)){ /* safety net: never let the player stay inside geometry */
+    const o=nearestOpenCell(player.x,player.z);if(o){player.x=o.x;player.z=o.z;}
+  }
   // move
   let mx=0,mz=0;
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
@@ -4560,8 +4597,7 @@ function updatePlayer(dt){
           // direct push blocked by a wall — slide around the enemy instead
           moveEnt(player,-dz/d*push,dx/d*push,0.32)||moveEnt(player,dz/d*push,-dx/d*push,0.32);
         }
-      }else{player.x+=0.05;player.z+=0.05;} // exactly on top — nudge out (the
-        // enemy-side pass then pushes it the rest of the way to contact)
+      }else{nudgeFree(player,0.32,0.05);} // exactly on top — step out (wall-checked)
     }
   }
   // the trader is a solid, unkillable NPC — the player can't walk through them
@@ -4572,7 +4608,7 @@ function updatePlayer(dt){
         const push=0.85-d;
         if(!moveEnt(player,dx/d*push,dz/d*push,0.32))
           moveEnt(player,-dz/d*push,dx/d*push,0.32);
-      }else{player.x+=0.05;player.z+=0.05;}
+      }else{nudgeFree(player,0.32,0.05);}
     }
   }
   if(player.moving)player.bobT+=dt*9.5;
@@ -4600,7 +4636,7 @@ function updatePlayer(dt){
         const wpush=0.85-wd;
         if(!moveEnt(player,wx/wd*wpush,wz/wd*wpush,0.32))
           moveEnt(player,-wz/wd*wpush,wx/wd*wpush,0.32);
-      }else{player.x+=0.05;player.z+=0.05;}
+      }else{nudgeFree(player,0.32,0.05);}
     }
   }
   // trader proximity prompt (same interaction key as chests)
@@ -4671,6 +4707,9 @@ function updateEnemies(dt){
   for(let i=enemies.length-1;i>=0;i--){
     const e=enemies[i],t=ETYPES[e.type];
     e.flash=Math.max(0,e.flash-dt*5);
+    if(inRock(e)){ /* safety net: an enemy standing in a solid cell can never move again
+                      (every moveEnt candidate fails), so snap it out to open ground */
+      const o=nearestOpenCell(e.x,e.z);if(o){e.x=o.x;e.z=o.z;}}
     // knockback
     if(Math.abs(e.kx)>0.01||Math.abs(e.kz)>0.01){
       moveEnt(e,e.kx*dt,e.kz*dt,0.3);
@@ -4784,7 +4823,7 @@ function updateEnemies(dt){
           // direct push blocked by a wall — slide around the player instead
           moveEnt(e,-dz/d*push,dx/d*push,0.3)||moveEnt(e,dz/d*push,-dx/d*push,0.3);
         }
-      }else{e.x+=0.05;e.z+=0.05;} // exactly on top of the player — nudge out
+      }else{nudgeFree(e,0.3,0.05);} // exactly on top of the player — step out (wall-checked)
     }
   }
   // separation

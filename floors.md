@@ -128,8 +128,12 @@ position tilted by `TORCH_ANG`.
 - Count: `min(4 + fl*2, 18)`. Scaling: `hpMul = 1+0.07(fl-1)`, `dmgMul = 1+0.05(fl-1)`.
 - Weighted mix by floor: grunt (always w10), imp (fl>=4, w5), brute (fl>=3, w5),
   wraith (fl>=4, w6), golem (fl>=6, w 3+min(fl-6,5)).
-- Spawned in rooms **1..n** (never the start room), >=9 tiles from start,
-  `free(x,z,0.35)` collision check, <=40 tries.
+- Spawned in rooms **1..n** (never the start room), >=9 tiles from start.
+  Placement clears the enemy's **own half-width** (`free(x,z,w/2)` — golem 0.75,
+  brute 0.5, grunt 0.425), resampling up to 60 times and relaxing to 0.5 then
+  0.35 only if nothing fits, so wide bodies never spawn half-buried in rock.
+  The resample consumes extra rng, so a pinned `?seed=` reproduces only from the
+  fix onward; floors that need no resample are bit-identical to before.
 
 ## Treasure chests
 

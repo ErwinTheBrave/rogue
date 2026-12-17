@@ -41,7 +41,7 @@ this doc explains it. Single-file game — no build step, one inline `<script>`.
 5. Secret chamber.
 6. Torches.
 7. Enemies.
-8. Treasure chests (+ mimic).
+8. Treasure chests (+ mimic, fl≥3).
 9. Trader (every 3rd floor).
 10. Breakable containers.
 11. `buildWorld()` (renders geometry/VBOs) + `computeField()` (pathfinding /
@@ -113,7 +113,8 @@ Chamber cells get `secretCells=1` (masked off the minimap until opened, and
 adjacent bedrock is hidden too so border passes can't leak). The door cell is
 rendered as dense dark moss. **Reward roll:** 40% treasure chest (`secret:true`),
 30% hidden rift (`secretPortals`, a secret exit), 30% golem nest (spawns a golem
-at floor scaling). `runStats.secretsMade++`.
+at floor scaling). **Floors 1–2 never roll a nest** — the golem branch falls
+through to a hidden rift instead (early-floor protection). `runStats.secretsMade++`.
 
 ## Torches
 
@@ -141,7 +142,8 @@ position tilted by `TORCH_ANG`.
   >1 room): random open tile, not the exit tile, >=2.5 tiles from other
   non-secret chests, 30 tries; fallback = room center.
 - **20% chance** of one extra **mimic** chest (disguised, `mimic:true`), >=1.2
-  tiles from existing chests.
+  tiles from existing chests — **floor 3+ only** (the roll is still consumed on
+  floors 1–2 to keep seed determinism intact, it just never places).
 
 ## Trader
 

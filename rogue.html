@@ -1438,7 +1438,9 @@ function genLevel(fl,seedOverride){
       if(roll<0.4){
         door.reward='chest';
         chests.push({x:cx,z:cz,opened:false,ph:rng()*6,secret:true});
-      }else if(roll<0.7){
+      }else if(roll<0.7||fl<3){
+        // no golem nests on floors 1-2 (early-floor protection): the nest
+        // branch falls through to a hidden rift instead
         door.reward='portal';
         secretPortals.push({x:cx,z:cz,door});
       }else{
@@ -1522,7 +1524,9 @@ function genLevel(fl,seedOverride){
     for(let n=0;n<2;n++)if(placeChest())placed++;
     while(placed<2){const r2=pool[(placed+1)%pool.length];chests.push({x:r2.cx,z:r2.cy,opened:false,ph:0});placed++;}
     // 20% chance: one extra chest per floor — a mimic in disguise
-    if(rng()<0.2){
+    // (floors 1-2 are mimic-free; the roll is still consumed to keep
+    // seed determinism unchanged)
+    if(rng()<0.2&&fl>=3){
       for(let a=0;a<30;a++){
         const rr=pool[Math.floor(rng()*pool.length)];
         const mi=rr.x+Math.floor(rng()*rr.w),mj=rr.y+Math.floor(rng()*rr.h);

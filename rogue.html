@@ -1215,16 +1215,16 @@ function buildWeaponVM(id){
     pushBox(v,0,-0.02,0,0.075,0.055,0.055,C('#3c2817'));
   }else if(a.kind==='axe'){
     // greataxe: long haft, steel head with bright cutting edge, gold band.
-    // Head extends along local -z (NOT +x): after the viewmodel's ~76° yaw
-    // local -z lands screen-right, so the blade points away from the player
-    // and the flat of the head faces the camera — matching the icon profile.
+    // Head extends along local -x: after the viewmodel's ~76° yaw local -x
+    // lands on world -z (straight ahead), so the cutting edge faces the
+    // enemies the player is looking at, and the head reads side-on.
     pushBox(v,0,0.17,0,0.04,0.62,0.04,gr);
     if(a.band)pushBox(v,0,0.02,0,0.05,0.055,0.05,C(a.band));
-    pushBox(v,0,0.52,0,0.03,0.15,0.11,b);
-    pushBox(v,0,0.52,-0.11,0.022,0.21,0.13,b,[Math.min(1,e[0]+0.1),Math.min(1,e[1]+0.1),Math.min(1,e[2]+0.1)]);
-    pushBox(v,0,0.52,-0.185,0.018,0.21,0.022,e);
-    pushBox(v,0,0.52,0.09,0.02,0.07,0.08,b);
-    pushBox(v,0,0.64,0,0.024,0.06,0.05,e);
+    pushBox(v,0,0.52,0,0.11,0.15,0.03,b);
+    pushBox(v,-0.11,0.52,0,0.13,0.21,0.022,b,[Math.min(1,e[0]+0.1),Math.min(1,e[1]+0.1),Math.min(1,e[2]+0.1)]);
+    pushBox(v,-0.185,0.52,0,0.022,0.21,0.018,e);
+    pushBox(v,0.09,0.52,0,0.08,0.07,0.02,b);
+    pushBox(v,0,0.64,0,0.05,0.06,0.024,e);
   }else if(a.kind==='hammer'){
     // worldbreaker: heavy haft, big steel head, bright striking faces
     pushBox(v,0,0.19,0,0.045,0.66,0.045,gr);
@@ -5574,11 +5574,7 @@ function render(){
     }
     const bx=Math.cos(player.bobT)*0.010*player.moving;
     const by=Math.abs(Math.sin(player.bobT))*0.013*player.moving+Math.sin(t*1.7)*0.003;
-    // axes carry their head out to screen-right (blade points away like the icon),
-    // so nudge the whole viewmodel left to keep the head inside the frame
-    const vmA=VM_ART[inventory.rhand];
-    const vmx=vmA&&vmA.kind==='axe'?-0.07:0;
-    let M=M4.trans(0.30+vmx+bx+ox,-0.28+by+oy,-0.50+thrust);
+    let M=M4.trans(0.30+bx+ox,-0.28+by+oy,-0.50+thrust);
     // yaw the whole sword 50° clockwise seen from above: rotate around the view's
     // vertical (Y) axis — right-handed +Y is CCW from above, so use -50°. Applied
     // outermost (right after translation) so it rigidly swings every pose around

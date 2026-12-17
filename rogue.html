@@ -228,6 +228,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .sktip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:calc(6px*var(--us)) solid transparent;border-top-color:#3a5678}
 .sktip .tk-name{font-size:calc(11.5px*var(--us));font-weight:bold;letter-spacing:1.5px;margin-bottom:calc(3px*var(--us))}
 .sktip .tk-desc{font-size:calc(10.5px*var(--us));line-height:1.45;color:#aeb6c8;letter-spacing:.3px;margin-bottom:calc(5px*var(--us))}
+.sktip .tk-nums{font-size:calc(9.5px*var(--us));line-height:1.5;color:#8b93a8;letter-spacing:.6px;margin-bottom:calc(5px*var(--us))}
 .sktip .tk-meta{display:flex;justify-content:space-between;gap:calc(8px*var(--us));font-size:calc(9.5px*var(--us));letter-spacing:1px;color:#767e94}
 .sktip .tk-meta b{color:#e8c66a;font-weight:normal}
 .sktip .tk-meta b.cd{color:#7cd4ff}
@@ -3332,7 +3333,7 @@ function openChest(c){
     sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
       '<div class="pn">'+P.name+' \u2192 LV '+lv+'</div>'+
       '<div class="rn" style="color:'+sk.col+'">'+SKPARAMS[upId].rar.toUpperCase()+' \u00b7 LEVEL UP \u00b7 SLOT '+uSlot+' \u00b7 +20% EFFECT</div>'+
-      '<div class="pd">'+dico(P.desc)+'<br>KEY '+uSlot+' \u00b7 CD '+P.cd+'s \u00b7 EFFECT \u00d7'+skLvl(upId).toFixed(2)+'</div>';
+      '<div class="pd">'+dico(P.desc)+'<br>KEY '+uSlot+' \u00b7 CD '+P.cd+'s \u00b7 '+P.mp+' MP \u00b7 EFFECT \u00d7'+skLvl(upId).toFixed(2)+(skStatNums(upId)?'<br>'+skStatNums(upId):'')+'</div>';
     body.appendChild(sc);
   }
   if(skId){
@@ -3347,7 +3348,7 @@ function openChest(c){
     sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
       '<div class="pn">'+P.name+'</div>'+
       '<div class="rn" style="color:'+sk.col+'">'+SKPARAMS[skId].rar.toUpperCase()+' \u00b7 NEW SKILL \u00b7 SLOT '+nSlot+' \u00b7 LV '+skLvl(skId)+'</div>'+
-      '<div class="pd">'+dico(P.desc)+'<br>KEY '+nSlot+' \u00b7 CD '+P.cd+'s</div>';
+      '<div class="pd">'+dico(P.desc)+'<br>KEY '+nSlot+' \u00b7 CD '+P.cd+'s \u00b7 '+P.mp+' MP'+(skStatNums(skId)?'<br>'+skStatNums(skId):'')+'</div>';
     body.appendChild(sc);
   }
   const gl=document.createElement('div');
@@ -3532,7 +3533,7 @@ function renderTrade(){
       '<img class="pi" src="'+itemIcon(s.id)+'">';
     const sub=isSkill?SKPARAMS[s.id].rar.toUpperCase()+' · SPELL':
       it.rarity.toUpperCase()+' · '+(SLOT_LABEL[it.slot]||it.slot).toUpperCase();
-    const det=isSkill?(SKPARAMS[s.id].desc+'<br>CD '+SKPARAMS[s.id].cd+'s · '+SKPARAMS[s.id].mp+' MP'):
+    const det=isSkill?(SKPARAMS[s.id].desc+'<br>CD '+SKPARAMS[s.id].cd+'s · '+SKPARAMS[s.id].mp+' MP'+(skStatNums(s.id)?'<br>'+skStatNums(s.id):'')):
       itemStatLines(it).join('<br>');
     card.innerHTML=head+
       '<div class="pn">'+(isSkill?SKPARAMS[s.id].name:it.name)+'</div>'+
@@ -3915,6 +3916,7 @@ function renderPlayerCard(){
       '<span class="skname">'+p.name+'</span>'+
       '<div class="sktip"><div class="tk-name" style="color:'+s.col+'">'+p.name+(lv>1?' \u00b7 LV '+lv:'')+'</div>'+
         '<div class="tk-desc">'+dico(p.desc)+'</div>'+
+        '<div class="tk-nums">MP '+p.mp+(skStatNums(player.skillOrder[i])?' \u00b7 '+skStatNums(player.skillOrder[i]):'')+'</div>'+
         '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>RARITY <b style="color:'+rc+'">'+p.rar.toUpperCase()+'</b></span><span>CD <b class="cd">'+((p.cd*player.skillCdMul).toFixed(1))+'s</b></span>'+
         '<span>EFFECT \u00b7 <b>\u00d7'+skLvl(player.skillOrder[i]).toFixed(2)+'</b></span></div></div></div>';
   }
@@ -4493,6 +4495,23 @@ const SKPARAMS={
   omnislash:{rar:'legendary',name:'OMNISLASH',cd:22,mp:55,desc:'Whirl of blades — 3× melee damage to everything around you',r:3.5,mult:3.0},
 };
 /*SKPARAMS-END*/
+/* numeric effect stats per skill — the single source for the numbers shown on
+   chest loot cards, wizard shop cards and the pause-menu skill tooltip.
+   healPct is a share of max HP: mend heals once, soulharvest per soul reaped. */
+function skStatNums(id){
+  const P=SKPARAMS[id];if(!P)return'';
+  const a=[];
+  if(P.dmg!=null)a.push('DMG '+P.dmg+(P.dmgPerLv?' <span style="opacity:.55">+'+P.dmgPerLv+'/LV</span>':''));
+  if(P.mult!=null)a.push('DMG \u00d7'+P.mult.toFixed(1));
+  if(P.healPct!=null)a.push('HEAL '+Math.round(P.healPct*100)+'%'+(P.dmg!=null?'/SOUL':''));
+  if(P.burn!=null)a.push('BURN '+P.burn+'s');
+  if(P.slow!=null)a.push('SLOW '+P.slow+'s');
+  if(P.len!=null)a.push('LEN '+P.len+' \u00d7 W '+P.width);
+  if(P.r!=null)a.push('RADIUS '+P.r);
+  if(P.maxTargets!=null)a.push('TARGETS '+P.maxTargets);
+  if(P.range!=null)a.push('RANGE '+P.range);
+  return a.join(' \u00b7 ');
+}
 function useSkill(slot){
   if(mode!=='play'||paused||wantPause||chestOpen||transition)return;
   const id=player.skillOrder[slot];if(!id)return;

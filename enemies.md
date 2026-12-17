@@ -8,14 +8,14 @@ as-is; prose sections are documentation, not synced).
 
 ## Base stats (`ETYPES`)
 
-| key | display | HP | DMG | magic DMG | armor | evasion | speed | attack range | windup (s) | cooldown (s) | minFloor | XP formula | size (w×h) | kb resist | notes |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `grunt` | Goblin | **70** | **30** | 0 | 4 | 0 | 2.5 | 1.25 | 0.3 | 0.7 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
-| `imp` | Imp | **50** | **25** | 0 | 2 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
-| `brute` | Brute | **140** | **60** | 0 | 8 | 0 | 2 | 1.55 | 0.35 | 1.0 | 3 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
-| `wraith` | Wraith | **100** | **50** | 0 | 0 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 4 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magical (dtype) |
-| `golem` | Golem | **280** | **120** | 0 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 6 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
-| `mimic` | Mimic | **240** | **60** | **40** | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 3 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 60 physical + 40 magical hit |
+| key | display | HP | DMG | magic DMG | armor | magic armor | evasion | speed | attack range | windup (s) | cooldown (s) | minFloor | XP formula | size (w×h) | kb resist | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `grunt` | Goblin | **70** | **30** | 0 | 4 | 2 | 0 | 2.5 | 1.25 | 0.3 | 0.7 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
+| `imp` | Imp | **50** | **25** | 0 | 2 | 4 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
+| `brute` | Brute | **140** | **60** | 0 | 8 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 3 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
+| `wraith` | Wraith | **100** | **50** | 0 | 0 | 4 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 4 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magical (dtype) |
+| `golem` | Golem | **280** | **120** | 0 | 15 | 5 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 6 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
+| `mimic` | Mimic | **240** | **60** | **40** | 10 | 4 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 3 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 60 physical + 40 magical hit |
 
 ### Armor
 
@@ -26,8 +26,9 @@ depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 as a
 the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%` · Brute `−34%` ·
 Mimic `−40%` · Golem `−54%`; Imp and Wraith show none — the wraith is incorporeal).
 
-Every type also has **`marmor` (magic armor) mirroring its armor value** (Goblin 4 · Imp 2 · Brute 8 ·
-Wraith 0 · Golem 15 · Mimic 10): same ×0.95/pt curve but it mitigates **magical** damage only — the
+Every type also has its **own `marmor` (magic armor), independent of armor** (Goblin 2 · Imp 4 ·
+Brute 3 · Wraith 4 · Golem 5 · Mimic 4 — armored brutes stay soft to magic, the magical imp/wraith
+resist it): same ×0.95/pt curve but it mitigates **magical** damage only — the
 two curves are mutually exclusive per hit's `dtype` in `damageEnemy` (armor piercing and `DIFF.arm`
 shift physical armor only, marmor is untouched by both). The bestiary shows a `MAGIC ARMOR` row
 under ARMOR whenever `marmor > 0`, bare number + whole-row hover tip with the enemy's magic reduction.
@@ -35,7 +36,7 @@ under ARMOR whenever `marmor > 0`, bare number + whole-row hover tip with the en
 ### Damage types (mixed hits)
 
 Attacks carry a `dtype` — the **Wraith's** whole bolt is `magical` (`dtype:'magical'` in `ETYPES`), so armor/dr and
-thorns never touch it; **marmor** does (player side `player.marmor`, enemy side the type's `marmor = armor`).
+thorns never touch it; **marmor** does (player side `player.marmor`, enemy side the type's own `marmor`).
 The **Mimic** is different: `dmg2:40` adds a second magical part to every bite, so one hit is
 **60 physical + 40 magical** (`dmg2` scales with floor like `dmg`). On the player side `hurtPlayer(parts)` resolves each
 part separately — armor/`dr` reduce only the physical part, **marmor only the magical part**, thorns reflect only the physical part — while evasion rolls

@@ -4232,9 +4232,10 @@ function playerAttack(){
     if(crit)dmg*=player.critDmg;
     damageEnemy(e,dmg,crit,tgtux,tgtuz);
     /* weapon bonus magic damage: separate 'magical' hit — no crit, enemy marmor mitigates,
-       magic power amplifies, always lands (magical rule); never splashes (noSplash) */
+       magic power amplifies (scales ONLY with magic power — dmgMul does NOT touch it),
+       always lands (magical rule); never splashes (noSplash) */
     if(player.wMd&&e.state!=='dead'){
-      const md=(player.wMd[0]+Math.floor(rng()*(player.wMd[1]-player.wMd[0]+1)))*player.dmgMul*player.magicPower;
+      const md=(player.wMd[0]+Math.floor(rng()*(player.wMd[1]-player.wMd[0]+1)))*player.magicPower;
       damageEnemy(e,md,false,tgtux,tgtuz,true,'magical',true);
     }
     if(player.slowOnHit&&e.state!=='dead')e.slowT=2;

@@ -5568,20 +5568,25 @@ function render(){
     const st=player.swingT,DUR=0.3;
     // Base pose (idle): raised upright (tip ~63° above horizon), tip leans right
     const B0=[-0.25,-0.35,-0.40];
-    // 4 attack animations, one picked at random per swing:
+    // 4 attack animations, cycled in order (left, right, top, thrust):
     // [rx,ry,rz,thrust] = windup pose A, strike pose B; d = lateral/vertical offset at full strike
     // NOTE on conventions (view space, camera looks down -Z): rx sweeps the blade
     // up(0) -> forward/away(-PI/2) -> down(-PI); rz>0 tips it screen-left, rz<0 screen-right
     // oA/oB = ORBIT angles [rx,ry,rz]: extra rotation about the PLAYER origin
     // (the whole weapon sweeps a body-anchored arc on top of the hilt-pivoted
     // pose angles); zero at idle so the resting pose is unchanged
+    // rA/rB = blade roll about its own long axis, degrees (-26 = idle flat orientation).
+    // Each swing is built to read distinct: slashes are high lateral sweeps with the
+    // blade tilted across the body and rolled edge-leading; the chop drops from
+    // overhead; the thrust cocks the blade back over the shoulder then snaps it
+    // horizontal (roll -90) into a deep forward lunge.
     const SWINGS=[
-      {A:[-0.90,-0.60, 0.90, 0.06],B:[-0.70, 0.50,-1.05,-0.18],d:[ 0.08,-0.02],oA:[ 0.05,-0.30, 0.35],oB:[ 0.00, 0.35,-0.45]}, // 0: left → right slash
-      {A:[-0.90,-0.60,-0.90, 0.06],B:[-0.70, 0.50, 1.05,-0.18],d:[-0.08,-0.02],oA:[ 0.05,-0.30,-0.35],oB:[ 0.00, 0.35, 0.45]}, // 1: right → left slash
-      {A:[ 0.55,-0.15, 0.20, 0.12],B:[-1.95,-0.15,-0.20,-0.30],d:[ 0.00,-0.10],oA:[ 0.30, 0.00, 0.05],oB:[-0.18, 0.00,-0.05]}, // 2: overhead top → bottom chop
-      {A:[-1.35,-0.40, 0.45, 0.18],B:[-1.55,-0.10,-0.05,-0.45],d:[-0.18,-0.12],oA:[-0.06, 0.00, 0.10],oB:[-0.05, 0.00,-0.10]}  // 3: low → front piercing thrust
+      {A:[-0.25,-0.20, 0.95, 0.02],B:[-0.35, 0.25,-0.95,-0.10],d:[ 0.10,-0.02],oA:[ 0.00,-0.25, 0.25],oB:[ 0.00, 0.30,-0.30],rA:-10,rB:-60}, // 0: left → right slash (lateral tilt sweep at chest height)
+      {A:[-0.25, 0.20,-0.95, 0.02],B:[-0.35,-0.25, 0.95,-0.10],d:[-0.10,-0.02],oA:[ 0.00, 0.25,-0.25],oB:[ 0.00,-0.30, 0.30],rA:-10,rB:-60}, // 1: right → left slash
+      {A:[ 0.55,-0.15, 0.20, 0.12],B:[-1.95,-0.15,-0.20,-0.30],d:[ 0.00,-0.10],oA:[ 0.30, 0.00, 0.05],oB:[-0.18, 0.00,-0.05],rA:-26,rB:-26}, // 2: overhead top → bottom chop
+      {A:[-0.55,-0.30, 0.30, 0.16],B:[-1.50, 0.00, 0.00,-0.55],d:[ 0.00,-0.06],oA:[ 0.00, 0.00, 0.15],oB:[-0.08, 0.00, 0.00],rA:-20,rB:-90}  // 3: shoulder-cocked horizontal thrust
     ][player.swingKind|0];
-    let rx0=B0[0],ry0=B0[1],rz0=B0[2],thrust=0,ox=0,oy=0,orx=0,ory=0,orz=0;
+    let rx0=B0[0],ry0=B0[1],rz0=B0[2],thrust=0,ox=0,oy=0,orx=0,ory=0,orz=0,rl0=-26;
     if(st<DUR){
       if(st<0.13){
         const e=1-Math.pow(1-st/0.13,3); // fast strike
@@ -5589,11 +5594,13 @@ function render(){
         thrust=lerp(SWINGS.A[3],SWINGS.B[3],e);
         ox=SWINGS.d[0]*e;oy=SWINGS.d[1]*e;
         orx=lerp(SWINGS.oA[0],SWINGS.oB[0],e);ory=lerp(SWINGS.oA[1],SWINGS.oB[1],e);orz=lerp(SWINGS.oA[2],SWINGS.oB[2],e);
+        rl0=lerp(SWINGS.rA,SWINGS.rB,e);
       }else{
         const e=(st-0.13)/(DUR-0.13),k=e*e*(3-2*e); // smooth recover to base
         rx0=lerp(SWINGS.B[0],B0[0],k);ry0=lerp(SWINGS.B[1],B0[1],k);rz0=lerp(SWINGS.B[2],B0[2],k);
         thrust=lerp(SWINGS.B[3],0,k);ox=SWINGS.d[0]*(1-k);oy=SWINGS.d[1]*(1-k);
         orx=lerp(SWINGS.oB[0],0,k);ory=lerp(SWINGS.oB[1],0,k);orz=lerp(SWINGS.oB[2],0,k);
+        rl0=lerp(SWINGS.rB,-26,k);
       }
     }
     const bx=Math.cos(player.bobT)*0.010*player.moving;
@@ -5609,9 +5616,9 @@ function render(){
     M=M4.mul(M,M4.trans(0.30,-0.28,-0.50)); // grip position relative to the player
     M=M4.mul(M,M4.rotY(-50*Math.PI/180));
     M=M4.mul(M,M4.rotY(ry0));M=M4.mul(M,M4.rotZ(rz0));M=M4.mul(M,M4.rotX(rx0));
-    // roll the blade -26° about its own long axis (innermost, holds in every pose):
-    // lands the flats perpendicular to the view so the player sees the thin EDGE
-    M=M4.mul(M,M4.rotY(-26*Math.PI/180));
+    // roll the blade about its own long axis (innermost): per-swing rl0, -26°
+    // at idle so the flats sit perpendicular to the view (thin EDGE shows)
+    M=M4.mul(M,M4.rotY(rl0*Math.PI/180));
     M=M4.mul(M,M4.scale(0.66*(VM_ART[inventory.rhand]&&VM_ART[inventory.rhand].s||1))); // per-weapon scale (greatswords loom bigger)
     const MVP=M4.mul(proj,M);
     gl.useProgram(worldProg.p);

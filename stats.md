@@ -69,7 +69,7 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 |---|---|---|---|---|---|---|---|
 | `dashCdMul` | <img title="Dash cooldown multiplier" src="assets/si_dash.png" width="16"> | DASH CD  | mul | 1.0 (base 4.0 s) | dash cooldown = `4.0 × dashCdMul` | item token `dashCd`; power: Wind Dancer ×0.75 | Dash cooldown — lower is shorter |
 | `skillCdMul` | <img title="Skill cooldown multiplier" src="assets/si_skcd.png" width="16"> | SKILL CD  | mul | 1.0 | every skill cooldown × this; **displayed as %** — `−15%` at ×0.85 (`+25%` if ever >1) | item token `skillCd`; power: Chrono Sigil ×0.85 | Skill cooldowns — lower is shorter |
-| `magicPower` | <img title="Magic power — multiplies magic skill effects" src="assets/si_mana.png" width="16"> | MAGIC PWR | mul | 1.0 | multiplies damage **and healing** of magic skills (`skPow(id)` in casts — all skills except the physical `whirl`/`omnislash`; includes mend's heal and soulharvest's per-soul heal); burn/slow **durations** unaffected; **displayed as %** — `+25%` at ×1.25 (`−10%` if ever <1); card/HUD row hidden at the ×1.0 baseline | no source yet | Magic skills hit X% harder |
+| `magicPower` | <img title="Magic power — multiplies magic skill effects" src="assets/si_book.png" width="16"> | MAGIC PWR | mul | 1.0 | multiplies damage **and healing** of magic skills (`skPow(id)` in casts — all skills except the physical `whirl`/`omnislash`; includes mend's heal and soulharvest's per-soul heal); burn/slow **durations** unaffected; **displayed as %** — `+25%` at ×1.25 (`−10%` if ever <1); card/HUD row hidden at the ×1.0 baseline | no source yet | Magic skills hit X% harder |
 
 ## Boolean flags (pause-card tags)
 

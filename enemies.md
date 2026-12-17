@@ -11,7 +11,7 @@ as-is; prose sections are documentation, not synced).
 | key | display | HP | DMG | armor | evasion | speed | attack range | windup (s) | cooldown (s) | minFloor | XP formula | size (w×h) | kb resist | notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `grunt` | Goblin | **70** | **30** | 4 | 0 | 2.5 | 1.25 | 0.3 | 0.7 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
-| `imp` | Imp | **50** | **25** | 2 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 4 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
+| `imp` | Imp | **50** | **25** | 2 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
 | `brute` | Brute | **140** | **60** | 8 | 0 | 2 | 1.55 | 0.35 | 1.0 | 3 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
 | `wraith` | Wraith | **100** | **50** | 0 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 4 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion |
 | `golem` | Golem | **280** | **120** | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 6 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
@@ -69,7 +69,7 @@ Other timing values:
 ## Per-floor scaling (`genLevel`)
 
 - Enemy count per floor: `min(4 + floor*2, 18)`.
-- Mix weights (floor-gated): `grunt` 10 · `imp` 5 (f≥4) · `brute` 5 (f≥3) · `wraith` 6 (f≥4) · `golem` `3+min(f−6,5)` (f≥6).
+- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `brute` 5 (f≥3) · `wraith` 6 (f≥4) · `golem` `3+min(f−6,5)` (f≥6).
 - HP multiplier: `1 + 0.07×(floor−minFloor)` · DMG multiplier: `1 + 0.05×(floor−minFloor)` —
 each type scales from the floor it can first appear on (`scaleFor()` in `genLevel`), clamped at
 base stats (a secret-nest golem on floors 3–5 spawns unbuffed). The bestiary and mimic ambush use the same helper.

@@ -1483,7 +1483,7 @@ function genLevel(fl,seedOverride){
   // enemies — deeper floors get nastier mixes; each type scales from its own minFloor
   const count=Math.min(4+fl*2,18);
   const mix=[['grunt',10],
-    ['imp',fl>=4?5:0],
+    ['imp',fl>=ETYPES.imp.minFloor?5:0],
     ['brute',fl>=3?5:0],
     ['wraith',fl>=4?6:0],
     ['golem',fl>=6?3+Math.min(fl-6,5):0]];
@@ -1591,7 +1591,7 @@ function genLevel(fl,seedOverride){
 /* ========================= ENTITIES ============================== */
 const ETYPES={
   grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:70,  speed:2.5, dmg:30,armor:4, eva:0, range:1.25,xp:10,name:'Goblin',col:[0.45,0.85,0.30],wd:0.3,atkCd:0.7,kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
-  imp:   {tex:()=>texImp,    w:0.65, h:0.76, hp:50,  speed:3.5, dmg:25,armor:2, eva:0, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.2,atkCd:0.5,kb:1.35,minFloor:4,tip:'Tiny, fragile, painfully fast'},
+  imp:   {tex:()=>texImp,    w:0.65, h:0.76, hp:50,  speed:3.5, dmg:25,armor:2, eva:0, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.2,atkCd:0.5,kb:1.35,minFloor:1,tip:'Tiny, fragile, painfully fast'},
   brute: {tex:()=>texBrute,  w:1, h:1.35, hp:140, speed:2, dmg:60,armor:8, eva:0, range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
   wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:50,armor:0,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
   golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:120,armor:15,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
@@ -1675,7 +1675,8 @@ function breakContainer(c){
     pickups.push({kind:'gold',amt,x:c.x,z:c.z,ph:rng()*6});
     toast('The '+what+' bursts — gold inside!','gold');
   }else{
-    spawnEnemy('imp',c.x,c.z,1,1);
+    const[ih,idm]=scaleFor('imp',floorNum); // ambush imps scale like normal spawns
+    spawnEnemy('imp',c.x,c.z,ih,idm);
     sfx('growl');
     sparkBurst(c.x,0.6,c.z,16,[0.75,0.5,1.0],3,1);
     toast('An imp bursts out of the '+what+'!','');

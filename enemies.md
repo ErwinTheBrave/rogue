@@ -118,3 +118,4 @@ ambush bonus was removed), instantly in `chase` state with no windup grace (`atk
 - Mimic card hidden until a mimic is revealed on the current floor (`mimicSeenFloor`).
 - Golem card hidden below minFloor 6 until the floor's secret golem nest is found (`golemNestSeenFloor`); from floor 6 always shown.
 - Both flags reset per floor in `genLevel`.
+- Each card shows a dedicated 128px portrait from `enemyIcon(key)` (cached in `ENEMY_ICONS`), not the 64px world sprite — the mimic gets its own chest-with-teeth art instead of borrowing the goblin's. Exported as `assets/enemy_<key>.png` by `export_icons.py`.

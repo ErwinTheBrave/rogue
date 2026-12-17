@@ -1,6 +1,6 @@
 # ROGUE — project info
 
-Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** (no build step, ~130 KB, one inline `<script>`). The only files on disk are the data documents below plus `assets/` — 102 exported 64px transparent PNGs of the in-game item icons (`assets/<id>.png`), referenced by the item tables in `items.md` for display only; the game itself draws icons in-canvas and never loads these. Regenerate after any sprite change: `python export_icons.py`.
+Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** (no build step, ~130 KB, one inline `<script>`). The only files on disk are the data documents below plus `assets/` — 102 exported 64px transparent PNGs of the in-game item icons (`assets/<id>.png`) plus six 128px bestiary portraits (`assets/enemy_<key>.png`, drawn by `enemyIcon`), referenced by the item/enemy tables for display only; the game itself draws icons in-canvas and never loads these. Regenerate after any sprite change: `python export_icons.py`.
 
 **Data documents — source of truth, never duplicate their contents here:**
 - `items.md` → item catalog, per-item-type bonus pools, damage/block formula (`python sync_items.py`)

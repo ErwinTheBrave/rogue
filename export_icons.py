@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""export_icons.py - renders every item icon from rogue.html into ./assets/<id>.png.
+"""export_icons.py - renders every item icon AND bestiary portrait from rogue.html.
 
-The game draws each icon on a 64px canvas (itemIcon(id)); we save each as a
-64px transparent PNG. Run after changing sprites:  python export_icons.py
+Items: itemIcon(id) on a 64px canvas -> assets/<id>.png. Bestiary portraits:
+enemyIcon(key) on a 128px canvas -> assets/enemy_<key>.png. Run after changing
+sprites:  python export_icons.py
 """
 import base64, pathlib
 from playwright.sync_api import sync_playwright
@@ -20,11 +21,18 @@ with sync_playwright() as pw:
         const src = itemIcon(id);
         return [id, src];
     }))""")
+    eicons = pg.evaluate("""() => Object.fromEntries(Object.keys(ETYPES).map(k => {
+        return [k, enemyIcon(k)];
+    }))""")
     b.close()
 
 n = 0
 for iid, dataurl in data.items():
     raw = base64.b64decode(dataurl.split(",", 1)[1])
     (ASSETS / f"{iid}.png").write_bytes(raw)
+    n += 1
+for key, dataurl in eicons.items():
+    raw = base64.b64decode(dataurl.split(",", 1)[1])
+    (ASSETS / f"enemy_{key}.png").write_bytes(raw)
     n += 1
 print(f"wrote {n} icons to {ASSETS}/")

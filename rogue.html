@@ -150,7 +150,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .sw-cards{display:flex;flex-wrap:wrap;gap:calc(12px*var(--us));justify-content:center}
 .bcard{width:calc(192px*var(--us));background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(10px*var(--us)) calc(9px*var(--us))}
 .bc-name{font-size:calc(13px*var(--us));letter-spacing:1px;margin-bottom:calc(8px*var(--us));text-align:center;white-space:nowrap;overflow:hidden}
-.bc-img{display:block;width:calc(44px*var(--us));height:calc(44px*var(--us));margin:0 auto calc(8px*var(--us)) auto;image-rendering:pixelated}
+.bc-img{display:block;width:calc(64px*var(--us));height:calc(64px*var(--us));margin:0 auto calc(8px*var(--us)) auto;image-rendering:pixelated}
 .bc-row{display:flex;justify-content:space-between;font-size:calc(11px*var(--us));color:#8b93a8;letter-spacing:1px;padding:calc(3px*var(--us)) 0;border-top:1px solid rgba(255,255,255,.07)}
 .bc-row b{color:#e8c66a;font-weight:normal}
 .bc-row.zero b{color:#565d70}
@@ -720,6 +720,92 @@ const texGolem=texCanvas(64,(c,s)=>{
   c.beginPath();c.moveTo(30,52);c.lineTo(34,58);c.stroke();
 });
 const texWhite=texCanvas(8,(c,s)=>{c.fillStyle='#ffffff';c.fillRect(0,0,8,8);});
+
+/* ======================= BESTIARY PORTRAITS ======================= */
+/* Dedicated 128px icons for the bestiary cards — richer than the 64px world
+   sprites they replace there, and the mimic finally gets its own face instead
+   of borrowing the goblin's. Drawn once per type, cached as data URLs. */
+const ENEMY_ICONS={};
+function enemyIcon(key){
+  if(ENEMY_ICONS[key])return ENEMY_ICONS[key];
+  const cv=document.createElement('canvas');cv.width=cv.height=128;
+  const c=cv.getContext('2d');
+  const B=(x,y,rx,ry,f)=>blob(c,x,y,rx,ry,f);
+  const tri=(x1,y1,x2,y2,x3,y3,f)=>{c.fillStyle=f;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineTo(x3,y3);c.closePath();c.fill();};
+  if(key==='grunt'){ /* goblin: big ears, red eyes, fanged grin */
+    tri(30,60,8,26,46,44,'#3f7a2e');tri(98,60,120,26,82,44,'#3f7a2e');
+    let g=c.createRadialGradient(64,70,8,64,80,52);g.addColorStop(0,'#79c04a');g.addColorStop(1,'#38641f');
+    B(64,80,36,40,g);B(64,96,20,20,'#a8cf7a');
+    B(50,66,10,10,'#fff');B(78,66,10,10,'#fff');B(52,68,5,5,'#c0231a');B(80,68,5,5,'#c0231a');
+    c.strokeStyle='#20400f';c.lineWidth=6;c.lineCap='round';
+    c.beginPath();c.moveTo(38,52);c.lineTo(58,58);c.stroke();c.beginPath();c.moveTo(90,52);c.lineTo(70,58);c.stroke();
+    c.strokeStyle='#1c340c';c.lineWidth=5;c.beginPath();c.arc(64,86,14,0.25,Math.PI-0.25);c.stroke();
+    tri(54,92,58,102,62,92,'#fff');tri(66,92,70,102,74,92,'#fff');
+    B(48,120,12,8,'#2c521a');B(80,120,12,8,'#2c521a');
+  }else if(key==='imp'){ /* imp: horns, wings, wide grin */
+    c.fillStyle='rgba(150,90,220,0.85)';
+    c.beginPath();c.moveTo(32,60);c.lineTo(0,36);c.lineTo(12,76);c.closePath();c.fill();
+    c.beginPath();c.moveTo(96,60);c.lineTo(128,36);c.lineTo(116,76);c.closePath();c.fill();
+    let g=c.createRadialGradient(64,64,6,64,76,44);g.addColorStop(0,'#c08aff');g.addColorStop(1,'#5a2a9a');
+    B(64,76,28,32,g);B(64,90,16,14,'#e0c8ff');
+    B(52,64,12,12,'#fff');B(76,64,12,12,'#fff');B(54,66,6,7,'#1a0a30');B(78,66,6,7,'#1a0a30');
+    c.strokeStyle='#2a1050';c.lineWidth=4.5;c.beginPath();c.arc(64,88,9,0.3,Math.PI-0.3);c.stroke();
+    tri(48,48,42,30,56,44,'#e8dcc8');tri(80,48,86,30,72,44,'#e8dcc8');
+  }else if(key==='brute'){ /* brute: heavy horns, tusks, brow */
+    tri(36,44,18,14,52,32,'#e8dcc8');tri(92,44,110,14,76,32,'#e8dcc8');
+    let g=c.createRadialGradient(64,64,8,64,80,56);g.addColorStop(0,'#e0603a');g.addColorStop(1,'#7a1e10');
+    B(64,80,40,44,g);B(64,98,24,22,'#f0a070');
+    B(50,64,11,11,'#ffe9b0');B(78,64,11,11,'#ffe9b0');B(52,66,5.5,5.5,'#301008');B(80,66,5.5,5.5,'#301008');
+    c.strokeStyle='#4a120a';c.lineWidth=7;c.lineCap='round';
+    c.beginPath();c.moveTo(36,48);c.lineTo(58,56);c.stroke();c.beginPath();c.moveTo(92,48);c.lineTo(70,56);c.stroke();
+    c.strokeStyle='#3a0e06';c.lineWidth=6;c.beginPath();c.moveTo(48,92);c.lineTo(80,92);c.stroke();
+    tri(52,92,56,106,60,92,'#fff');tri(68,92,72,106,76,92,'#fff');
+    B(46,122,14,8,'#5e160c');B(82,122,14,8,'#5e160c');
+  }else if(key==='wraith'){ /* wraith: hooded shroud, glowing eyes, tattered hem */
+    let g=c.createLinearGradient(0,8,0,124);
+    g.addColorStop(0,'rgba(195,255,250,0.95)');g.addColorStop(0.55,'rgba(90,200,210,0.72)');g.addColorStop(1,'rgba(20,80,110,0)');
+    c.fillStyle=g;c.beginPath();c.moveTo(64,8);
+    c.bezierCurveTo(104,16,112,60,108,92);c.lineTo(100,112);c.lineTo(88,94);c.lineTo(76,120);c.lineTo(64,98);
+    c.lineTo(52,120);c.lineTo(40,94);c.lineTo(28,112);c.bezierCurveTo(16,60,24,16,64,8);c.closePath();c.fill();
+    let h2=c.createRadialGradient(64,48,4,64,52,32);h2.addColorStop(0,'rgba(6,30,40,0.95)');h2.addColorStop(1,'rgba(6,30,40,0)');
+    c.fillStyle=h2;c.beginPath();c.ellipse(64,50,28,30,0,0,6.29);c.fill();
+    B(52,48,7,9,'#aefcff');B(76,48,7,9,'#aefcff');B(52,50,3,4,'#fff');B(76,50,3,4,'#fff');
+    c.strokeStyle='rgba(160,240,240,0.7)';c.lineWidth=6;c.lineCap='round';
+    c.beginPath();c.moveTo(28,68);c.quadraticCurveTo(8,76,16,96);c.stroke();
+    c.beginPath();c.moveTo(100,68);c.quadraticCurveTo(120,76,112,96);c.stroke();
+  }else if(key==='golem'){ /* golem: stone slab, ember eyes, lava cracks */
+    let g=c.createLinearGradient(0,12,0,124);g.addColorStop(0,'#6a6a74');g.addColorStop(1,'#33333c');
+    c.fillStyle=g;c.beginPath();c.moveTo(36,40);c.lineTo(92,40);c.lineTo(104,76);c.lineTo(92,120);
+    c.lineTo(36,120);c.lineTo(24,76);c.closePath();c.fill();
+    B(24,52,18,16,'#5a5a64');B(104,52,18,16,'#5a5a64');B(20,90,14,20,'#4a4a54');B(108,90,14,20,'#4a4a54');
+    B(64,32,20,16,'#62626c');
+    B(56,30,5,5,'#ffb020');B(72,30,5,5,'#ffb020');B(56,30,2.2,2.2,'#fff2c0');B(72,30,2.2,2.2,'#fff2c0');
+    c.lineCap='round';
+    c.strokeStyle='rgba(255,140,40,0.45)';c.lineWidth=9;
+    c.beginPath();c.moveTo(84,52);c.lineTo(76,68);c.lineTo(88,84);c.lineTo(80,104);c.stroke();
+    c.beginPath();c.moveTo(48,56);c.lineTo(60,72);c.lineTo(52,92);c.stroke();
+    c.strokeStyle='#ff7a20';c.lineWidth=4;
+    c.beginPath();c.moveTo(84,52);c.lineTo(76,68);c.lineTo(88,84);c.lineTo(80,104);c.stroke();
+    c.beginPath();c.moveTo(48,56);c.lineTo(60,72);c.lineTo(52,92);c.stroke();
+    c.beginPath();c.moveTo(60,104);c.lineTo(68,116);c.stroke();
+  }else if(key==='mimic'){ /* mimic: chest sprung open — teeth, gold glow, tongue */
+    let gl=c.createLinearGradient(0,14,0,46);gl.addColorStop(0,'#a06c34');gl.addColorStop(1,'#66421c');
+    c.fillStyle=gl;c.beginPath();c.moveTo(24,46);c.lineTo(104,46);c.lineTo(96,14);c.lineTo(32,14);c.closePath();c.fill();
+    c.fillStyle='#1a0e04';c.fillRect(24,46,80,16);
+    let gw=c.createRadialGradient(64,54,2,64,54,30);gw.addColorStop(0,'rgba(255,220,120,0.95)');gw.addColorStop(1,'rgba(255,180,60,0)');
+    c.fillStyle=gw;c.beginPath();c.ellipse(64,54,30,8,0,0,6.29);c.fill();
+    for(let x=30;x<=90;x+=15)tri(x,46,x+6,58,x+12,46,'#fff');
+    B(64,58,9,4,'#d06070');
+    let gb=c.createLinearGradient(0,62,0,118);gb.addColorStop(0,'#8a5a28');gb.addColorStop(1,'#4a2e10');
+    c.fillStyle=gb;c.fillRect(20,62,88,56);
+    c.fillStyle='#2e2418';c.fillRect(20,60,88,5);c.fillRect(30,62,8,56);c.fillRect(90,62,8,56);
+    for(let x=38;x<=82;x+=16)tri(x,62,x+6,52,x+12,62,'#fff');
+    c.fillStyle='#e8b83a';c.fillRect(58,66,12,14);
+    c.fillStyle='#5a3c10';c.beginPath();c.arc(64,71,3,0,6.29);c.fill();c.fillRect(63,71,2,5);
+    c.fillStyle='rgba(255,240,180,0.9)';c.beginPath();c.arc(36,24,2.6,0,6.29);c.fill();c.beginPath();c.arc(96,18,2.2,0,6.29);c.fill();
+  }
+  return ENEMY_ICONS[key]=cv.toDataURL();
+}
 const texChest=texCanvas(64,(c,s)=>{
   // wooden base
   const g=c.createLinearGradient(0,24,0,60);
@@ -3946,7 +4032,7 @@ function showEnemyStats(){
     const n=alive[key]||0;
     const col='rgb('+t.col.map(c=>Math.round(c*255)).join(',')+')';
     html+='<div class="bcard"><div class="bc-name" style="color:'+col+'">'+t.name+'</div>'+
-      '<img class="bc-img" src="'+t.tex()._cv.toDataURL()+'">'+
+      '<img class="bc-img" src="'+enemyIcon(key)+'">'+
       '<div class="bc-row"><span>'+SI.hp+'HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
       '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b style="color:#4ade80">'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
       (t.armor>0?'<div class="bc-row stt" data-title="ARMOR" data-tip="Each point cuts PHYSICAL damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% physical damage"><span>'+SI.armor+'ARMOR</span><b>'+t.armor+'</b></div>':'')+ /* whole row hovers; bare number, this enemy's % lives in the tip */

@@ -111,10 +111,11 @@ the check sees the final level shape:
 
 Chamber cells get `secretCells=1` (masked off the minimap until opened, and
 adjacent bedrock is hidden too so border passes can't leak). The door cell is
-rendered as dense dark moss. **Reward roll:** 40% treasure chest (`secret:true`),
-30% hidden rift (`secretPortals`, a secret exit), 30% golem nest (spawns a golem
-at floor scaling). **Floors 1–2 never roll a nest** — the golem branch falls
-through to a hidden rift instead (early-floor protection). `runStats.secretsMade++`.
+rendered as dense dark moss. **Reward roll:** 50% treasure chest (`secret:true`),
+25% hidden rift (`secretPortals`, a secret exit), 25% golem nest (spawns a golem
+at floor scaling). **Floors 1–2 never get a nest** — a rolled nest becomes a
+treasure chest instead (early-floor protection; so 1–2 roll chest 75% / rift
+25%). `runStats.secretsMade++`.
 
 ## Torches
 

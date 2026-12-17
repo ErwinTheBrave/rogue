@@ -92,6 +92,11 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .pbtn.on{border-color:#e8c66a;color:#e8c66a}
 #swPanel,#settingsPanel{display:flex;justify-content:center;width:100%}
 #titleOpts{display:flex;gap:calc(8px*var(--us));justify-content:center;margin-bottom:calc(20px*var(--us))}
+/* difficulty picker (title screen) + hover tooltip */
+#titleDiff{display:flex;gap:calc(8px*var(--us));justify-content:center;margin-bottom:calc(14px*var(--us))}
+.diffb{position:relative;padding:calc(8px*var(--us)) calc(14px*var(--us));font-size:calc(11.5px*var(--us))}
+.diffb .dtip{position:absolute;bottom:calc(100% + calc(7px*var(--us)));left:50%;transform:translateX(-50%);background:rgba(8,8,14,.95);border:1px solid rgba(232,198,106,.35);border-radius:4px;color:#e8d9a8;font-size:calc(11px*var(--us));letter-spacing:1px;padding:calc(5px*var(--us)) calc(9px*var(--us));white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:20}
+.diffb:hover .dtip{opacity:1}
 /* big, loud DESCEND button (replaces the old blink hint) */
 #descendBtn{margin-top:calc(6px*var(--us));padding:calc(18px*var(--us)) calc(64px*var(--us));font-size:calc(20px*var(--us));font-weight:bold;letter-spacing:8px;text-indent:8px;color:#171225;background:linear-gradient(180deg,#f4d97e,#d9a93f);border:2px solid #f0d27a;box-shadow:0 0 26px rgba(232,198,106,.4),0 4px 0 #7a5c1e;animation:descendPulse 1.6s ease-in-out infinite}
 #descendBtn:hover{color:#171225;background:linear-gradient(180deg,#ffe89a,#e8b84a);border-color:#fff0c0;box-shadow:0 0 40px rgba(232,198,106,.65),0 4px 0 #7a5c1e}
@@ -302,6 +307,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
     <span>RIFT</span><span>step into the cyan light to descend</span>
   </div>
   <div id="titleRecords" class="hidden"></div>
+  <div id="titleDiff"></div>
   <div class="pbtn" id="descendBtn">DESCEND</div>
 </div>
 <div id="pauseOv" class="overlay hidden">
@@ -326,7 +332,6 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
       <div class="sw-title">SETTINGS</div>
       <div class="set-row"><span>FPS COUNTER</span><label class="switch"><input type="checkbox" id="optFps"><span class="knob"></span></label></div>
       <div class="set-row"><span>FULLSCREEN</span><label class="switch"><input type="checkbox" id="optFull"><span class="knob"></span></label></div>
-      <div class="set-row"><span title="Enemies deal 40% less damage">EASY MODE</span><label class="switch"><input type="checkbox" id="optEasy"><span class="knob"></span></label></div>
       <div class="set-row"><span>MAP SIZE</span><div class="set-ctl"><input type="range" id="optMapSize" min="50" max="200" step="5"><b id="optMapSizeVal">100%</b></div></div>
       <div class="set-row"><span>MAP OPACITY</span><div class="set-ctl"><input type="range" id="optMapOpacity" min="20" max="100" step="5"><b id="optMapOpacityVal">100%</b></div></div>
       <div class="set-row"><span>CAMERA SENSITIVITY</span><div class="set-ctl"><input type="range" id="optSens" min="25" max="200" step="5"><b id="optSensVal">100%</b></div></div>
@@ -369,9 +374,18 @@ const GAME_VERSION='0.8';
 const $=id=>document.getElementById(id);
 const canvas=$('gl'), mapCv=$('map'), mapCtx=mapCv.getContext('2d');
 /* persisted user options (pause menu → SETTINGS); declared early because fitMap reads OPTS.mapSize */
-let OPTS={fps:false,easy:false};
-let hadSavedOpts=false;  // used below: easy mode defaults ON for touch devices only on a first visit
-try{const o=JSON.parse(localStorage.getItem('rogueOpts')||'null');if(o&&typeof o==='object'){OPTS=Object.assign(OPTS,o);hadSavedOpts=true;}}catch(err){}
+let OPTS={fps:false,diff:'normal'};
+let hadSavedOpts=false;  // used below: EASY difficulty defaults on touch devices only on a first visit
+try{const o=JSON.parse(localStorage.getItem('rogueOpts')||'null');if(o&&typeof o==='object'){OPTS=Object.assign(OPTS,o);hadSavedOpts=true;
+  if('easy' in OPTS){if(!OPTS.diff||OPTS.diff==='normal')OPTS.diff=OPTS.easy?'easy':'normal';delete OPTS.easy;}  // migrate the old easy-mode flag
+}}catch(err){}
+/* difficulty: per-run enemy modifiers picked on the title screen; DIFF is the live multiplier set */
+const DIFFS={
+  easy:   {n:'EASY',   dm:0.6,sm:0.9, arm:-2,tip:'Enemies: −40% damage · −10% speed · −2 armor'},
+  normal: {n:'NORMAL', dm:1,  sm:1,   arm:0, tip:'Standard stats'},
+  hard:   {n:'HARD',   dm:1.2,sm:1.05,arm:2, tip:'Enemies: +20% damage · +5% speed · +2 armor'},
+  extreme:{n:'EXTREME',dm:1.5,sm:1.15,arm:5, tip:'Enemies: +50% damage · +15% speed · +5 armor'}};
+let DIFF=DIFFS.normal;
 function saveOpts(){try{localStorage.setItem('rogueOpts',JSON.stringify(OPTS));}catch(err){}}
 (function(){for(const id of['titleVer','pauseVer']){const el=$(id);if(el){el.textContent='v'+GAME_VERSION;el.title='Game version '+GAME_VERSION;}}
 const pv=$('pauseVer');if(pv)pv.style.cssText='font-size:calc(11px*var(--us));letter-spacing:3px;color:#4a5168;margin-top:calc(4px*var(--us))';})()
@@ -3566,7 +3580,6 @@ function applyOpts(){
   $('optFps').checked=!!OPTS.fps;
   $('fpsEl').style.display=OPTS.fps?'block':'none';
   $('optFull').checked=!!OPTS.fullscreen;  // checkbox mirrors the saved state; fullscreenchange syncs it back
-  $('optEasy').checked=!!OPTS.easy;
   // map size (×multiplier on the auto-fit) + opacity, persisted with OPTS
   const ms=Math.round(100*(OPTS.mapSize||1)),mo=Math.round(100*(OPTS.mapOpacity==null?1:OPTS.mapOpacity));
   $('optMapSize').value=ms;$('optMapSizeVal').textContent=ms+'%';
@@ -3601,6 +3614,15 @@ function titleTab(which){
 $('titleTabControls').addEventListener('click',e=>{e.stopPropagation();titleTab('controls');});
 $('titleSettingsBtn').addEventListener('click',e=>{e.stopPropagation();titleTab('settings');});
 $('titleRecordsBtn').addEventListener('click',e=>{e.stopPropagation();titleTab('records');});
+/* difficulty picker: one button per difficulty, hover tooltip with the modifiers, persisted choice */
+(function(){const host=$('titleDiff');
+  for(const k of Object.keys(DIFFS)){const d=DIFFS[k];
+    const b=document.createElement('div');b.className='pbtn ptab diffb'+(OPTS.diff===k?' on':'');b.dataset.d=k;b.textContent=d.n;
+    const tip=document.createElement('span');tip.className='dtip';tip.textContent=d.tip;b.appendChild(tip);
+    b.addEventListener('click',e=>{e.stopPropagation();OPTS.diff=k;saveOpts(); /* stopPropagation: the title overlay starts the game on click */
+      document.querySelectorAll('#titleDiff .diffb').forEach(x=>x.classList.toggle('on',x.dataset.d===k));});
+    host.appendChild(b);}
+})();
 
 /* ---- run records: final stats of every finished run (localStorage.rogueRecords, newest first, max 50) ---- */
 const REC_MAX=50;
@@ -3945,7 +3967,6 @@ function showRunStats(){
   $('swBody').innerHTML=html;
 }
 $('optFps').addEventListener('change',e=>{e.stopPropagation();OPTS.fps=e.target.checked;saveOpts();applyOpts();});
-$('optEasy').addEventListener('change',e=>{e.stopPropagation();OPTS.easy=e.target.checked;saveOpts();});
 $('optFull').addEventListener('change',e=>{e.stopPropagation();const on=e.target.checked;OPTS.fullscreen=on;saveOpts();
   try{if(on&&!document.fullscreenElement){document.documentElement.requestFullscreen().catch(()=>{});}
     else if(!on&&document.fullscreenElement){document.exitFullscreen().catch(()=>{});}}catch(err){}});
@@ -3977,7 +3998,7 @@ function enableTouchUI(){
   document.body.classList.add('touch');
 }
 if(isTouch)document.body.classList.add('touch');
-if(!hadSavedOpts&&isTouch){OPTS.easy=true;saveOpts();}  /* easy mode is the default on touch devices */
+if(!hadSavedOpts&&isTouch){OPTS.diff='easy';saveOpts();}  /* EASY is the default difficulty on touch devices */
 if(hasTouch)document.addEventListener('touchstart',enableTouchUI,{passive:true,once:true});
 const touchMove={active:false,nx:0,ny:0,id:-1,ox:0,oy:0};
 let lookId=-1,lookX=0,lookY=0;
@@ -4452,7 +4473,7 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash){
   }
   /* enemy armor: same curve as the player's — each point shaves 5% of incoming damage;
      flat armor piercing (int) is deducted from the enemy's armor first, floor 0 */
-  const eAr=Math.max(0,(t.armor||0)-Math.max(0,player.armorPiercing));
+  const eAr=Math.max(0,(t.armor||0)+DIFF.arm-Math.max(0,player.armorPiercing));  /* DIFF.arm shifts enemy armor by difficulty */
   const rawDmg=dmg; /* hit dmg before this enemy's armor — aoe splash is a % of THIS */
   if(eAr>0)dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,eAr)));
   e.hp-=dmg;e.flash=1;
@@ -4506,8 +4527,8 @@ function damagePlayer(dmg,src){
     sfx('dodge');
     return;
   }
-  /* easy mode: enemies deal 40% less damage (applied before armor/block) */
-  if(OPTS.easy)dmg*=0.6;
+  /* difficulty: enemy damage modifier (applied before armor/block) */
+  dmg*=DIFF.dm;
   /* armor first: damage × 0.95^armor (each point removes 5% of remaining damage), then flat block subtracted */
   dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,player.armor)-player.dr));
   player.hp-=dmg;player.invuln=0.55+player.invulnBonus;
@@ -4748,7 +4769,7 @@ function updateEnemies(dt){
         e.state='windup';e.wt=0;e.wd=t.wd||0.38;sfx(e.type==='golem'?'growl':'windup');
       }else if(t.ranged&&dist<t.minRange&&dist>0.05){
         // ranged units back away when crowded
-        const sp=t.speed*(OPTS.easy?0.9:1)*0.75*(e.slowT>0?0.55:1)*dt; /* OPTS.easy: enemies move 10% slower */
+        const sp=t.speed*DIFF.sm*0.75*(e.slowT>0?0.55:1)*dt; /* DIFF.sm: difficulty speed modifier */
         moveEnt(e,-dx/dist*sp,-dz/dist*sp,0.3);
       }else if(dist>0.05){
         // follow BFS gradient
@@ -4767,7 +4788,7 @@ function updateEnemies(dt){
         if(bi>=0&&bd>0){tx=(bi%GW)+0.5;tz=Math.floor(bi/GW)+0.5;}
         else{tx=pcx;tz=pcz;}
         const ddx=tx-e.x,ddz=tz-e.z,dl=Math.hypot(ddx,ddz);
-        if(dl>0.05){const sp=t.speed*(OPTS.easy?0.9:1)*(e.slowT>0?0.55:1)*dt;moveEnt(e,ddx/dl*sp,ddz/dl*sp,0.3);}
+        if(dl>0.05){const sp=t.speed*DIFF.sm*(e.slowT>0?0.55:1)*dt;moveEnt(e,ddx/dl*sp,ddz/dl*sp,0.3);}
       }
     }else if(e.state==='return'){
       // close-range poke mid-retreat? turn around and defend instead of fleeing forever
@@ -4793,7 +4814,7 @@ function updateEnemies(dt){
         }
         if(tx===undefined){tx=e.hx;tz=e.hz;} // no path — beeline and slide along walls
         const ddx=tx-e.x,ddz=tz-e.z,dl=Math.hypot(ddx,ddz);
-        if(dl>0.05){const sp=t.speed*(OPTS.easy?0.9:1)*(e.slowT>0?0.55:1)*dt;moveEnt(e,ddx/dl*sp,ddz/dl*sp,0.3);}
+        if(dl>0.05){const sp=t.speed*DIFF.sm*(e.slowT>0?0.55:1)*dt;moveEnt(e,ddx/dl*sp,ddz/dl*sp,0.3);}
       }
     }else if(e.state==='windup'){
       e.wt+=dt;
@@ -5692,6 +5713,7 @@ function backToTitle(){
   renderRecords(); /* show the just-finished run among the cards */
 }
 function startGame(){
+  DIFF=DIFFS[OPTS.diff]||DIFFS.normal;  /* freeze this run's difficulty at start */
   initAudio();
   floorNum=1;kills=0;runTime=0;
   if(urlSeed===null)runSeed=(Math.random()*2147483647)|0;

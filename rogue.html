@@ -1596,7 +1596,7 @@ const ETYPES={
   grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:70,  speed:2.5, dmg:30,armor:4, eva:0, range:1.25,xp:10,name:'Goblin',col:[0.45,0.85,0.30],wd:0.3,atkCd:0.7,kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
   imp:   {tex:()=>texImp,    w:0.65, h:0.76, hp:50,  speed:3.5, dmg:25,armor:2, eva:0, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.2,atkCd:0.5,kb:1.35,minFloor:1,tip:'Tiny, fragile, painfully fast'},
   brute: {tex:()=>texBrute,  w:1, h:1.35, hp:140, speed:2, dmg:60,armor:8, eva:0, range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
-  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:50,armor:0,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
+  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:50,armor:0,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,dtype:'magical',tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
   golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:120,armor:15,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
   mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:240, speed:3.2,dmg:100,armor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:3,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
@@ -4165,7 +4165,7 @@ const SKILLS={
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
-        damageEnemy(e,d*(1-P.falloff*dd/R),false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        damageEnemy(e,d*(1-P.falloff*dd/R),false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),'magical');
         if(e.state!=='dead')e.burnT=P.burn;
       }
       breakContainersAt(player.x,player.z,R);
@@ -4181,7 +4181,7 @@ const SKILLS={
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
-        damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),'magical');
         if(e.state!=='dead')e.slowT=P.slow;
       }
       breakContainersAt(player.x,player.z,R);
@@ -4231,7 +4231,7 @@ const SKILLS={
       const hit=new Set();let dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('chain');
       for(let k=0;k<P.maxTargets&&cur;k++){
         hit.add(cur);
-        damageEnemy(cur,dmg,false,0,0);
+        damageEnemy(cur,dmg,false,0,0,'magical');
         sparkBurst(cur.x,cur.h*0.6,cur.z,10,[0.7,0.45,1],3,0.4);
         let nx=null,nd=P.arcRange;
         for(const e of enemies){
@@ -4254,7 +4254,7 @@ const SKILLS={
       }
       if(!cur)return false; // no target — don't burn cd/mana
       const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('magicbolt');
-      damageEnemy(cur,dmg,false,(cur.x-player.x)/Math.max(best,0.001),(cur.z-player.z)/Math.max(best,0.001));
+      damageEnemy(cur,dmg,false,(cur.x-player.x)/Math.max(best,0.001),(cur.z-player.z)/Math.max(best,0.001),'magical');
       for(let k=0;k<8;k++){ // tracer sparks along the bolt path
         const t=k/8;
         addP(player.x+(cur.x-player.x)*t,0.7+(cur.h*0.6-0.7)*t,player.z+(cur.z-player.z)*t,
@@ -4270,7 +4270,7 @@ const SKILLS={
       if(!live.length)return false; // no target — don't burn cd/mana
       const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('twinfang');
       for(const o of live){
-        damageEnemy(o.e,dmg,false,(o.e.x-player.x)/o.d,(o.e.z-player.z)/o.d);
+        damageEnemy(o.e,dmg,false,(o.e.x-player.x)/o.d,(o.e.z-player.z)/o.d,'magical');
         sparkBurst(o.e.x,o.e.h*0.6,o.e.z,8,[0.6,0.9,0.4],3,0.4);
       }
       sfx('cast');
@@ -4287,7 +4287,7 @@ const SKILLS={
         if(t<0||t>P.len)continue;
         if(Math.abs(dx*fz-dz*fx)>P.width)continue; // perpendicular distance
         any=true;
-        damageEnemy(e,dmg,false,fx,fz);
+        damageEnemy(e,dmg,false,fx,fz,'magical');
       }
       if(!any)return false; // nothing impaled — don't burn cd/mana
       for(let k=0;k<14;k++){
@@ -4305,7 +4305,7 @@ const SKILLS={
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>P.r)continue;n++;
-        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),'magical');
         addP(e.x,e.h*0.6,e.z,0,1.2,0,0.5,0.06,1,0.45,0.4,0.7,true); // soul wisp rises
       }
       if(!n)return false; // no souls to reap
@@ -4323,7 +4323,7 @@ const SKILLS={
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
-        damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),'magical');
         if(e.state!=='dead')e.slowT=P.slow;
       }
       if(any){hitstop=0.05;shake=Math.min(shake+0.35,1);}
@@ -4337,7 +4337,7 @@ const SKILLS={
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
-        damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        damageEnemy(e,d,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),'magical');
         if(e.state!=='dead')e.slowT=P.slow;
       }
       for(let i=0;i<24;i++){ // time shimmer over the whole warped area
@@ -4356,7 +4356,7 @@ const SKILLS={
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
-        damageEnemy(e,d*(1-P.falloff*dd/R),false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001));
+        damageEnemy(e,d*(1-P.falloff*dd/R),false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),'magical');
         if(e.state!=='dead')e.burnT=P.burn;
       }
       breakContainersAt(player.x,player.z,R);
@@ -4479,8 +4479,12 @@ function gainXp(n){
   lastStatsKey=''; // force stats-line refresh
   updateHUD();     // reflect the new xp bar/level immediately
 }
-function damageEnemy(e,dmg,crit,nx,nz,noSplash){
+/* damage types: 'physical' (weapons, non-wraith enemies, weapon-scaling skills whirl/omnislash),
+   'magical' (spells + wraith bolts), 'chaos' (reserved — no sources yet).
+   ARMOR (both directions) only mitigates physical; magical/chaos ignore it entirely. */
+function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype){
   const t=ETYPES[e.type];
+  const dt=dtype||'physical';
   /* evasion: chance the attack misses entirely — no damage, no knockback, no wake-up,
      just a MISS float and the dodge sfx (burn DoT subtracts hp directly, unaffected) */
   if(t.eva>0&&rng()<t.eva){
@@ -4489,8 +4493,9 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash){
     return;
   }
   /* enemy armor: same curve as the player's — each point shaves 5% of incoming damage;
-     flat armor piercing (int) is deducted from the enemy's armor first, floor 0 */
-  const eAr=Math.max(0,(t.armor||0)+DIFF.arm-Math.max(0,player.armorPiercing));  /* DIFF.arm shifts enemy armor by difficulty */
+     flat armor piercing (int) is deducted from the enemy's armor first, floor 0.
+     Armor is PHYSICAL-ONLY: magical/chaos damage skips the curve entirely */
+  const eAr=dt==='physical'?Math.max(0,(t.armor||0)+DIFF.arm-Math.max(0,player.armorPiercing)):0;  /* DIFF.arm shifts enemy armor by difficulty */
   const rawDmg=dmg; /* hit dmg before this enemy's armor — aoe splash is a % of THIS */
   if(eAr>0)dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,eAr)));
   e.hp-=dmg;e.flash=1;
@@ -4509,7 +4514,7 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash){
       if(o===e||o.state==='dead')continue;
       const dx=o.x-e.x,dz=o.z-e.z;
       if(dx*dx+dz*dz>4)continue;
-      damageEnemy(o,sd,false,dx||0.001,dz||0.001,1);
+      damageEnemy(o,sd,false,dx||0.001,dz||0.001,1,dt); /* splash copies the hit's damage type */
     }
   }
   if(e.hp<=0){
@@ -4536,8 +4541,9 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash){
     }
   }
 }
-function damagePlayer(dmg,src){
+function damagePlayer(dmg,src,dtype){
   if(player.invuln>0||mode!=='play')return;
+  const dt=dtype||'physical'; /* wraith bolts pass 'magical' — armor won't reduce them */
   /* evasion stat: chance to dodge the hit entirely — no damage, no thorns, no i-frames */
   if(player.evasion>0&&rng()<Math.min(player.evasion,0.9)){
     spawnDmgScreen('MISS','miss');
@@ -4546,8 +4552,10 @@ function damagePlayer(dmg,src){
   }
   /* difficulty: enemy damage modifier (applied before armor/block) */
   dmg*=DIFF.dm;
-  /* armor first: damage × 0.95^armor (each point removes 5% of remaining damage), then flat block subtracted */
-  dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,player.armor)-player.dr));
+  /* armor first: damage × 0.95^armor (each point removes 5% of remaining damage), then flat
+     block subtracted — ARMOR is physical-only; magical/chaos hits skip the 0.95^armor curve
+     but still get flat block (dr is a separate stat, type-agnostic) */
+  dmg=Math.max(1,Math.round((dt==='physical'?dmg*Math.pow(0.95,player.armor):dmg)-player.dr));
   player.hp-=dmg;player.invuln=0.55+player.invulnBonus;
   shake=Math.min(shake+0.25+dmg*0.012,1.5);
   hitstop=0.04;
@@ -4555,7 +4563,7 @@ function damagePlayer(dmg,src){
   vigEl.style.opacity=1;
   setTimeout(()=>{vigEl.style.opacity=0;},120);
   spawnDmgScreen(dmg,'hurt');
-  if(src&&player.thorns>0&&src.state!=='dead')damageEnemy(src,dmg*player.thorns,false,0,0);
+  if(src&&player.thorns>0&&src.state!=='dead')damageEnemy(src,dmg*player.thorns,false,0,0); /* thorns reflect as physical */
   if(player.hp<=0){
     if(player.revive&&!player.reviveUsed){
       player.reviveUsed=true;player.hp=player.maxhp;player.invuln=2;
@@ -4839,11 +4847,11 @@ function updateEnemies(dt){
         e.state='chase';e.atkCd=t.atkCd||1.15; // per-type attack cooldown from ETYPES
         if(t.ranged){
           const d=Math.hypot(pcx-e.x,pcz-e.z)||1;
-          projectiles.push({x:e.x,z:e.z,y:(e.hover||0)+e.h*0.72,vx:(pcx-e.x)/d*t.projSpeed,vz:(pcz-e.z)/d*t.projSpeed,dmg:e.dmg,src:e,life:4,ph:rng()*6});
+          projectiles.push({x:e.x,z:e.z,y:(e.hover||0)+e.h*0.72,vx:(pcx-e.x)/d*t.projSpeed,vz:(pcz-e.z)/d*t.projSpeed,dmg:e.dmg,src:e,dtype:t.dtype,life:4,ph:rng()*6});
           sfx('cast');
           for(let k=0;k<8;k++){const a=rng()*6.28;
             addP(e.x,e.y!==undefined?e.y:(e.hover||0)+e.h*0.72,e.z,Math.cos(a)*0.8,rng()*0.8,Math.sin(a)*0.8,0.25+rng()*0.15,0.05,0.4,1.0,1.3,0.9,1,true);}
-        }else if(Math.hypot(pcx-e.x,pcz-e.z)<t.range+0.55)damagePlayer(e.dmg,e);
+        }else if(Math.hypot(pcx-e.x,pcz-e.z)<t.range+0.55)damagePlayer(e.dmg,e,t.dtype);
       }
     }
   }
@@ -4889,7 +4897,7 @@ function updateProjectiles(dt){
     const dx=p.x-player.x,dz=p.z-player.z;
     const hitPlayer=dx*dx+dz*dz<0.25;
     if(hitWall||hitPlayer||p.life<=0){
-      if(hitPlayer)damagePlayer(p.dmg,p.src);
+      if(hitPlayer)damagePlayer(p.dmg,p.src,p.dtype);
       for(let k=0;k<14;k++){const a=rng()*6.28,s=0.5+rng()*2;
         addP(p.x,p.y,p.z,Math.cos(a)*s,rng()*1.5,Math.sin(a)*s,0.3+rng()*0.3,0.05+rng()*0.05,0.4,1.0,1.3,0.9,1,true);}
       projectiles.splice(i,1);

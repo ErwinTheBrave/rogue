@@ -71,6 +71,12 @@ with sync_playwright() as pw:
       out.hudShown = document.getElementById('stLine1').textContent.includes('MAGIC PWR');
       player.magicPower=1; lastStatsKey=''; updateStats();
       out.hudHiddenAtBase = !document.getElementById('stLine1').textContent.includes('MAGIC PWR');
+
+      // --- HUD purple magic range: only when the weapon has magic dmg (wMd × magicPower) ---
+      player.wMd=[5,9]; player.magicPower=1.5; lastStatsKey=''; updateStats();
+      out.hudMagicRange = document.getElementById('stLine1').textContent.includes('+8–14');
+      player.wMd=null; player.magicPower=1; lastStatsKey=''; updateStats();
+      out.hudNoMagicAtStart = !document.getElementById('stLine1').textContent.includes('+');
       resetPlayerStats();
       return out;
     }""")
@@ -84,5 +90,6 @@ ok = (results['baseMul']==1 and results['inPlayerLiteral'] and results['afterRes
       and results['dmgScaled']
       and results['cardHiddenAtBase'] and results['cardHasRow'] and results['cardShowsPct']
       and results['hudShown'] and results['hudHiddenAtBase']
+      and results['hudMagicRange'] and results['hudNoMagicAtStart']
       and not results['pageerrors'])
 print('PASS' if ok else 'FAIL')

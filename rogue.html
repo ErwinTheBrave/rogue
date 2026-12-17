@@ -5725,8 +5725,8 @@ function updateStats(){
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
   const dm=player.dmgMul*(rage?1.5:1);
   const IC=SI;
-  /* always-visible core rows: DMG (green physical range incl. ×mult, purple magic range = base range × magicPower) · ATK SPD A.AA · CRIT chance% × mult% · SPD · ARMOR n(−x%) · MAGIC ARMOR n(−x%) · EVASION n% */
-  const l1=IC.dmg+tip('dmg','DMG')+' <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b> <span style="color:#cfa9ff">+'+Math.round(player.baseDmg*player.magicPower)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*player.magicPower)+'</span><br>'+
+  /* always-visible core rows: DMG (green physical range incl. ×mult, purple +magic range = weapon magic dmg wMd × magicPower, only when the weapon has one) · ATK SPD A.AA · CRIT chance% × mult% · SPD · ARMOR n(−x%) · MAGIC ARMOR n(−x%) · EVASION n% */
+  const l1=IC.dmg+tip('dmg','DMG')+' <b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b>'+(player.wMd?' <span style="color:#cfa9ff">+'+Math.round(player.wMd[0]*player.magicPower)+'\u2013'+Math.round(player.wMd[1]*player.magicPower)+'</span>':'')+'<br>'+
     IC.as+tip('as','ATK SPD')+' <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul*(rage?1.25:1)).toFixed(2)+'</b><br>'+
     IC.crit+tip('crit','CRIT')+' <b>'+Math.round((0.10+player.critBonus)*100)+'%</b> \u00d7<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b><br>'+
     IC.spd+tip('spd','SPD')+' <b>'+(3.0*player.speedMul*(rage?1.25:1)).toFixed(1)+'</b><br>'+

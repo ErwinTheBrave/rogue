@@ -1894,7 +1894,7 @@ let fieldTimer=0;
 const BASE_MAXHP=100,BASE_MAXMANA=50; /* run-start pools: level-ups, power-ups and gear all add on top */
 function makePlayer(){return {x:0,z:0,yaw:0,pitch:0,hp:BASE_MAXHP,maxhp:BASE_MAXHP,
   level:1,xp:0,gold:0,
-  atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
+  atkCd:0,swingT:9,swingKind:3,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,marmor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,aoe:0,
   mana:BASE_MAXMANA,maxmana:BASE_MAXMANA,hpRegen:0,manaRegen:0,
@@ -4200,7 +4200,7 @@ function tryDash(){
 function playerAttack(){
   if(player.atkCd>0)return;
   const rage=player.berserk&&player.hp<player.maxhp*0.35;
-  player.atkCd=(1/player.baseAtkSpd)*player.atkSpdMul*(rage?1/1.25:1); /* rage: +25% attack speed */player.swingT=0;player.swingKind=(Math.random()*4)|0;sfx('swing');
+  player.atkCd=(1/player.baseAtkSpd)*player.atkSpdMul*(rage?1/1.25:1); /* rage: +25% attack speed */player.swingT=0;player.swingKind=(player.swingKind+1)&3;sfx('swing'); /* fixed cycle: left→right slash, right→left slash, overhead chop, thrust */
   const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);
   let hitAny=false;
   // single-target swing: pick the closest enemy in the arc, hit only it

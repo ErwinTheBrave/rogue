@@ -2,7 +2,7 @@
 """sync_enemies.py - enemies.md is the SOURCE OF TRUTH for enemy stats.
 
 Parses the base-stats table in enemies.md and patches rogue.html in place:
-  * ETYPES[key]: name, hp, dmg, armor, evasion, speed, range (+ wraith's minRange),
+  * ETYPES[key]: name, hp, dmg, dmg2 (extra magical damage, e.g. mimic), armor, evasion, speed, range (+ wraith's minRange),
     w, h, kb, minFloor, wd (windup), atkCd (cooldown)
   * enemyXp(): the per-type formula from the base table's 'XP formula' column
     (the static xp: field inside ETYPES is a code-only fallback, left untouched)
@@ -35,6 +35,7 @@ def parse_base(lines):
         d = dict(zip(header[2:], cells))
         num = lambda s: float(s.replace("**", ""))
         st = {"name": disp, "hp": int(num(d["HP"])), "dmg": int(num(d["DMG"])),
+              "dmg2": int(num(d["magic DMG"])),
               "armor": int(num(d["armor"])), "eva": num(d["evasion"]),
               "speed": num(d["speed"]), "minFloor": int(num(d["minFloor"])),
               "wd": num(d["windup (s)"]), "atkCd": num(d["cooldown (s)"]),
@@ -67,6 +68,7 @@ FIELD_RE = {  # field -> regex applied inside the one ETYPES line for the key
     "name":     re.compile(r"(name:')[^']*(')"),
     "hp":       re.compile(r"(hp:\s*)" + NUM),
     "dmg":      re.compile(r"(?<![A-Za-z])(dmg:\s*)" + NUM),
+    "dmg2":     re.compile(r"(?<![A-Za-z0-9])(dmg2:\s*)" + NUM),
     "armor":    re.compile(r"(?<![A-Za-z])(armor:\s*)" + NUM),
     "eva":      re.compile(r"(?<![A-Za-z])(eva:\s*)" + NUM),
     "speed":    re.compile(r"(speed:\s*)" + NUM),

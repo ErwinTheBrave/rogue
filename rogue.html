@@ -1593,12 +1593,12 @@ function genLevel(fl,seedOverride){
 
 /* ========================= ENTITIES ============================== */
 const ETYPES={
-  grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:70,  speed:2.5, dmg:30,armor:4, eva:0, range:1.25,xp:10,name:'Goblin',col:[0.45,0.85,0.30],wd:0.3,atkCd:0.7,kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
-  imp:   {tex:()=>texImp,    w:0.65, h:0.76, hp:50,  speed:3.5, dmg:25,armor:2, eva:0, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.2,atkCd:0.5,kb:1.35,minFloor:1,tip:'Tiny, fragile, painfully fast'},
-  brute: {tex:()=>texBrute,  w:1, h:1.35, hp:140, speed:2, dmg:60,armor:8, eva:0, range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
-  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:50,armor:0,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,dtype:'magical',tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
-  golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:120,armor:15,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
-  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:240, speed:3.2,dmg:100,armor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:3,tip:'A chest that bites — fast, brutal, guards real loot'}
+  grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:70,  speed:2.5, dmg:30,dmg2:0,armor:4, eva:0, range:1.25,xp:10,name:'Goblin',col:[0.45,0.85,0.30],wd:0.3,atkCd:0.7,kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
+  imp:   {tex:()=>texImp,    w:0.65, h:0.76, hp:50,  speed:3.5, dmg:25,dmg2:0,armor:2, eva:0, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.2,atkCd:0.5,kb:1.35,minFloor:1,tip:'Tiny, fragile, painfully fast'},
+  brute: {tex:()=>texBrute,  w:1, h:1.35, hp:140, speed:2, dmg:60,dmg2:0,armor:8, eva:0, range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
+  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:50,dmg2:0,armor:0,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,dtype:'magical',tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
+  golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:120,dmg2:0,armor:15,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
+  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:240, speed:3.2,dmg:60,dmg2:40,armor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:3,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[],containers=[];
 let trader=null; // the hooded merchant — present only on floors divisible by 3
@@ -1633,7 +1633,7 @@ function spawnEnemy(type,x,z,hpMul,dmgMul){
   const hp=Math.max(1,Math.round(t.hp*(hpMul||1)));
   // hx/hz = home position (spawn spot / guarded chest / nest); room = its home room.
   // Enemies leash back here when the player runs too far.
-  enemies.push({type,x,z,hx:x,hz:z,room:roomAt(x,z),hp,maxhp:hp,dmg:t.dmg*(dmgMul||1),state:'idle',flash:0,wt:0,atkCd:0.5+rng(),
+  enemies.push({type,x,z,hx:x,hz:z,room:roomAt(x,z),hp,maxhp:hp,dmg:t.dmg*(dmgMul||1),dmg2:(t.dmg2||0)*(dmgMul||1),state:'idle',flash:0,wt:0,atkCd:0.5+rng(),
     kx:0,kz:0,deadT:0,ph:rng()*6.28,w:t.w,h:t.h,hover:t.hover||0,alpha:t.alpha||1,tx:t.tex(),xp:enemyXp(type)});
 }
 
@@ -3945,7 +3945,7 @@ function showEnemyStats(){
     html+='<div class="bcard"><div class="bc-name" style="color:'+col+'">'+t.name+'</div>'+
       '<img class="bc-img" src="'+t.tex()._cv.toDataURL()+'">'+
       '<div class="bc-row"><span>HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
-      '<div class="bc-row"><span>DMG</span><b>'+Math.round(t.dmg*dmgM)+'</b></div>'+
+      '<div class="bc-row"><span>DMG</span><b>'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
       (t.armor>0?'<div class="bc-row"><span>ARMOR</span><b>'+t.armor+' (\u00d7'+Math.pow(0.95,t.armor).toFixed(2)+' dmg taken)</b></div>':'')+
       (t.eva>0?'<div class="bc-row"><span>EVASION</span><b>'+Math.round(t.eva*100)+'%</b></div>':'')+
       '<div class="bc-row"><span>SPD</span><b>'+t.speed.toFixed(2)+'</b></div>'+
@@ -4543,21 +4543,27 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
     }
   }
 }
-function damagePlayer(dmg,src,dtype){
+function damagePlayer(dmg,src,dtype){ hurtPlayer([[dmg,dtype||'physical']],src); }
+function hurtPlayer(parts,src){
   if(player.invuln>0||mode!=='play')return;
-  const dt=dtype||'physical'; /* wraith bolts pass 'magical' — armor won't reduce them */
-  /* evasion stat: chance to dodge the hit entirely — no damage, no thorns, no i-frames */
+  /* evasion stat: chance to dodge the hit entirely — no damage, no thorns, no i-frames.
+     Mixed attacks (mimic: physical bite + magical burst) roll ONCE for the whole attack */
   if(player.evasion>0&&rng()<Math.min(player.evasion,0.9)){
     spawnDmgScreen('MISS','miss');
     sfx('dodge');
     return;
   }
-  /* difficulty: enemy damage modifier (applied before armor/block) */
-  dmg*=DIFF.dm;
-  /* armor first: damage × 0.95^armor (each point removes 5% of remaining damage), then flat
-     block subtracted — BOTH armor and block are PHYSICAL-ONLY: magical/chaos hits skip the
-     0.95^armor curve and the flat dr subtraction entirely */
-  dmg=Math.max(1,Math.round(dt==='physical'?dmg*Math.pow(0.95,player.armor)-player.dr:dmg));
+  /* per part: difficulty mod → armor/block (BOTH physical-only: magical hits skip the
+     0.95^armor curve and the flat dr subtraction entirely) → thorns reflect physical parts only.
+     One i-frame window and one HP float for the summed total */
+  let dmg=0;
+  for(const[raw,dt]of parts){
+    let d=raw*DIFF.dm;
+    d=Math.max(1,Math.round(dt==='physical'?d*Math.pow(0.95,player.armor)-player.dr:d));
+    dmg+=d;
+    /* thorns only reflect PHYSICAL damage — a wraith's magical bolt burns you without spiking back */
+    if(dt==='physical'&&src&&player.thorns>0&&src.state!=='dead')damageEnemy(src,d*player.thorns,false,0,0);
+  }
   player.hp-=dmg;player.invuln=0.55+player.invulnBonus;
   shake=Math.min(shake+0.25+dmg*0.012,1.5);
   hitstop=0.04;
@@ -4565,8 +4571,6 @@ function damagePlayer(dmg,src,dtype){
   vigEl.style.opacity=1;
   setTimeout(()=>{vigEl.style.opacity=0;},120);
   spawnDmgScreen(dmg,'hurt');
-  /* thorns only reflect PHYSICAL damage — a wraith's magical bolt burns you without spiking back */
-  if(dt==='physical'&&src&&player.thorns>0&&src.state!=='dead')damageEnemy(src,dmg*player.thorns,false,0,0);
   if(player.hp<=0){
     if(player.revive&&!player.reviveUsed){
       player.reviveUsed=true;player.hp=player.maxhp;player.invuln=2;
@@ -4854,7 +4858,10 @@ function updateEnemies(dt){
           sfx('cast');
           for(let k=0;k<8;k++){const a=rng()*6.28;
             addP(e.x,e.y!==undefined?e.y:(e.hover||0)+e.h*0.72,e.z,Math.cos(a)*0.8,rng()*0.8,Math.sin(a)*0.8,0.25+rng()*0.15,0.05,0.4,1.0,1.3,0.9,1,true);}
-        }else if(Math.hypot(pcx-e.x,pcz-e.z)<t.range+0.55)damagePlayer(e.dmg,e,t.dtype);
+        }else if(Math.hypot(pcx-e.x,pcz-e.z)<t.range+0.55){
+          if(t.dmg2)hurtPlayer([[e.dmg,t.dtype||'physical'],[e.dmg2,'magical']],e); /* mimic: mixed bite — phys + mag in one hit */
+          else damagePlayer(e.dmg,e,t.dtype);
+        }
       }
     }
   }

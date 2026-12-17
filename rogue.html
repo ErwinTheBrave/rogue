@@ -4207,7 +4207,7 @@ const SKILLS={
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
         const dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*P.mult*player.dmgMul*skLvl('whirl');
-        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),0,'physical',1);
+        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),0,'physical',0);
       }
       for(let i=0;i<18;i++){
         const a=rng()*Math.PI*2;
@@ -4371,7 +4371,7 @@ const SKILLS={
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
         const dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*P.mult*player.dmgMul*skLvl('omnislash');
-        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),0,'physical',1);
+        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),0,'physical',0);
       }
       for(let i=0;i<26;i++){ // ring of blade glints
         const a=rng()*Math.PI*2;
@@ -4487,7 +4487,8 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
   const dt=dtype||'physical';
   /* evasion: chance the attack misses entirely — no damage, no knockback, no wake-up,
      just a MISS float and the dodge sfx (burn DoT subtracts hp directly, unaffected).
-     SKILLS always hit (skipEva) — enemy evasion only rolls against weapon attacks/thorns */
+     MAGICAL skills always hit (skipEva); physical skills (whirl/omnislash), weapons
+     and thorns can still be dodged */
   if(t.eva>0&&!skipEva&&rng()<t.eva){
     spawnDmg(e.x,e.h+0.25,e.z,'MISS','miss');
     sfx('dodge');

@@ -3946,10 +3946,10 @@ function showEnemyStats(){
     html+='<div class="bcard"><div class="bc-name" style="color:'+col+'">'+t.name+'</div>'+
       '<img class="bc-img" src="'+t.tex()._cv.toDataURL()+'">'+
       '<div class="bc-row"><span>HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
-      '<div class="bc-row"><span>DMG</span><b>'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
-      (t.armor>0?'<div class="bc-row"><span>ARMOR</span><b>'+t.armor+' (\u00d7'+Math.pow(0.95,t.armor).toFixed(2)+' dmg taken)</b></div>':'')+
-      (t.marmor>0?'<div class="bc-row"><span>MAGIC ARMOR</span><b>'+t.marmor+' (\u00d7'+Math.pow(0.95,t.marmor).toFixed(2)+' magic dmg taken)</b></div>':'')+
-      (t.eva>0?'<div class="bc-row"><span>EVASION</span><b>'+Math.round(t.eva*100)+'%</b></div>':'')+
+      '<div class="bc-row"><span>DMG</span><b style="color:#4ade80">'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
+      (t.armor>0?'<div class="bc-row"><span>ARMOR</span><b>'+t.armor+' (\u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% dmg)</b></div>':'')+ /* same "armor (−dmg%)" format as the pause card */
+      (t.marmor>0?'<div class="bc-row"><span>MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+' (\u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic dmg)</b></div>':'')+
+      (t.eva>0?'<div class="bc-row"><span>EVASION</span><b style="color:#9fd8ff">'+Math.round(t.eva*100)+'%</b></div>':'')+
       '<div class="bc-row"><span>SPD</span><b>'+t.speed.toFixed(2)+'</b></div>'+
       '<div class="bc-row"><span>XP</span><b>'+enemyXp(key)+'</b></div>'+
       '<div class="bc-row'+(n?'':' zero')+'"><span>ALIVE</span><b>'+n+'</b></div></div>';

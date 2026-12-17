@@ -7,9 +7,36 @@ Records of finished runs store the game version (`v` field in `localStorage.rogu
 ## [0.9] — 2026-12-17
 
 ### Added
-- **Magic damage for weapons** — three two-handed weapons now also roll bonus **magic damage** on top of their physical hit (Dawnbreaker 12–15, Skyfall 7–10, Worldbreaker 20–35; `items.md` "N-M magic dmg", synced into `ITEMS.mdmg`). Every landed swing fires a separate magical hit: no crits, always lands (magical rule), enemy **magic armor** mitigates it, scales **only** with **magic power** (dmg mult does not touch it), never splashes. The pause/HUD DMG row appends a purple `+12–15 magic` tail while a magic-damage weapon is equipped; damage numbers for magical hits render purple (`.dmgnum.magic`). (`0.9`, this commit)
-- **MAGIC PWR stat (magicPower)** — new player stat: % boost to the damage and healing of magic skills and weapon magic hits (whirl/omnislash skill multipliers exempt); % row/HUD hidden at the ×1.00 baseline; granted by ring/amulet gear (magic power pool) and dedicated spellbook icon `SI.book`. (`cb96240`, `68f7bf1`)
-- **MAGIC ARMOR stat (marmor)** — player stat mitigating magical damage taken with the same ×0.95/pt curve as armor (armor stays physical-only); enemies have their own per-type `marmor` (`enemies.md`), bestiary/pause/HUD rows appear while above zero. (`0.9` round)
+- **Difficulty selection** — Easy mode is gone, replaced by a title-screen picker: EASY / NORMAL / HARD / EXTREME with hover tooltips; each run's modifiers (enemy damage, enemy speed, enemy armor) freeze at run start; touch devices default to EASY. (`ade7595`)
+- **Wizard, the spell merchant** — shows up on floors 4, 7, 10, … and sells 3 spells by floor rarity, with the trader's haggle and sale mechanics; buying a known spell levels it up. Blue-robed 3D model with staff and a minimap dot. (`9afac6c`)
+- **Damage types** — every hit is physical (weapons, most enemies, whirl/omnislash), magical (spells, wraith bolts) or chaos (reserved); armor mitigates physical only, on both sides. (`772e73c`)
+- **MAGIC ARMOR stat (marmor)** — player and enemy stat mitigating magical damage with the same ×0.95/pt curve as armor; enemies carry their own per-type values instead of mirroring armor; bestiary/pause/HUD rows appear while above zero. (`fe95010`, `036f3fb`)
+- **MAGIC PWR stat (magicPower)** — boosts the damage and healing of magic skills and weapon magic hits; % row/HUD hidden at the ×1.00 baseline; dedicated spellbook icon on cards and HUD. (`cb96240`, `68f7bf1`)
+- **Weapon magic damage** — Dawnbreaker, Skyfall and Worldbreaker roll a bonus magical hit on top of the physical one: no crits, never misses, mitigated by magic armor, scales only with magic power, never splashes. (`4eb5f81`)
+- **Skill rarities** — the 13 skills now roll rarity like gear (2+ per power-up tier, including the new magicbolt/twinfang/impale/soulharvest/blizzard/timewarp/meteor/omnislash); rarity shows on chest tiles, tooltips and loot cards; magic bolt is the starting skill. (`364ae7c`)
+- **Bestiary portraits** — every enemy type has its own 128px bust (the mimic finally gets a chest-with-teeth face instead of the goblin sprite), exported to `assets/`. (`8c561b0`)
+- **Pickup magnet** — potions, gems and gold drift to the player within 2.2 tiles when takeable. (`a4247a3`)
+
+### Changed
+- **Corridors capped at 15 tiles** — no straight run longer than 15 (was uncapped); 3000-floor scans report zero violations and zero disconnected floors. (`8f4c3a3`, `194bf90`, `b416726`)
+- **Secret chamber rewards 50/25/25** — treasure chest / hidden rift / golem nest; floors 1–2 never roll a nest (it becomes a chest). (`b068794`, `49a53f8`)
+- **Enemy scaling is per-type** — hp/dmg multipliers key off each type's minimum floor (imps now join from floor 1); floors 1–2 stay mimic- and golem-free. (`b9c5370`, `1a6e47b`, `b93bb8b`)
+- **Attack animations re-rigged and cycled in order** — left swing, right swing, top chop, thrust; slashes sweep the whole screen and mirror exactly; the chop is a wide-plane overhead cut; the thrust is a straight-ahead lunge. (`cb45985`, `7086b68`, `1f66c9b`, `be387fb`, `17dc275`, `85fe4e4`)
+- **Skills always hit** — enemy evasion no longer rolls against skill damage (weapon attacks and thorns still can be dodged; physical skills stay dodgeable). (`25c080b`, `c02d0e9`)
+- **Block and thorns are physical-only** — magical hits skip the flat damage reduction and never spike back through thorns. (`c0c4b70`)
+- **Mimic bite splits damage** — 60 physical + 40 magical per bite; armor, block and thorns apply per part. (`08b48e4`)
+- **HUD core rows always visible** — DMG (green range + purple magic range), ATK SPD, CRIT, SPD, ARMOR/MAGIC ARMOR, EVASION; the multiplier rows folded in. (`29044aa`, `819d189`, `7adce36`)
+- **Skill numbers everywhere** — chest cards, wizard shop and pause tooltips show DMG + per-level, heal %, radii, ranges and targets. (`54a830c`)
+- **Prices retabled by rarity** — 150/250/400/600/850/1200 across traders and the wizard. (`148d7b2`)
+- **Trader stock fits your slots** — every stock guarantees at least one item you can actually equip. (`fa141d9`)
+- **Moss is a layer, not a tint** — secret-door and mossy walls grow moss tufts standing proud of the stone instead of recoloring the face green. (`dfe60ff`, `61afdf3`)
+
+### Fixed
+- **Chests never spawn in the exit room** — the shared chest pool filters out the exit room (2000-floor scan: 0 in 4961 chests). (`f868407`)
+- **Max HP/mana reset between runs** — no phantom heals or stale equipment bonuses carried over. (`4cfcbe5`)
+- **Wall-stuck spawns** — enemies clear their own half-width at spawn; golems are no longer buried in walls. (`b6ff2a3`)
+- **Player stats can't leak between runs** — the player is built by a factory now, so a missed reset is impossible. (`fa542e2`)
+- **Axe viewmodels face the enemy** — axe heads rebuilt along the blade direction instead of at the player. (`df76ec5`, `7196502`)
 
 ## [0.8] — 2026-12-15
 

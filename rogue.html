@@ -1071,6 +1071,36 @@ function pushBox(v,cx,cy,cz,sx,sy,sz,col,top,tilt){
   q([-1, 1, 1],[ 1, 1, 1],[ 1, 1,-1],[-1, 1,-1],[ 0, 1, 0],top||col);
   q([-1,-1,-1],[ 1,-1,-1],[ 1,-1, 1],[-1,-1, 1],[ 0,-1, 0],d);
 }
+// Moss layer on a wall face: a grid of small clump quads standing proud of
+// the stone along the normal — moss GROWS on the wall, it isn't a paint tint.
+// P0 = bottom-left corner, U = horizontal unit vector (1 tile wide), V =
+// vertical (WH tall). dens = patch probability per sub-cell, biased toward
+// the base (moss creeps up). col = base moss color (pre-scaled).
+function mossLayer(v,P0,U,V,n,dens,col,lrng){
+  const count=Math.round(dens*64);
+  for(let k=0;k<count;k++){
+    // random tuft: position (biased to the base — moss creeps up), size and
+    // rotation all varied so no two clumps line up into panels
+    const cu=0.04+lrng()*0.92;
+    const cv=1-Math.pow(lrng(),0.75)*0.96;
+    const w=0.05+lrng()*0.13,h=0.06+lrng()*0.18;
+    const th=(lrng()-0.5)*1.2,ct=Math.cos(th),st=Math.sin(th); // slight tilt only — keeps tufts blocky, not shard-like
+    const e=0.02+lrng()*0.05; // stand-off: tufts sit proud of the stone
+    const pt=(au,av)=>{
+      const u=cu+ct*au-st*av,vc=cv+st*au+ct*av;
+      return[P0[0]+U[0]*u+V[0]*vc+n[0]*e,P0[1]+U[1]*u+V[1]*vc+n[1]*e,P0[2]+U[2]*u+V[2]*vc+n[2]*e];
+    };
+    // per-tuft normal jitter (light catches each tuft at a slightly different
+    // angle) + per-channel hue jitter, so the layer reads organic not flat
+    const a=(lrng()-0.5)*0.8,b=(lrng()-0.5)*0.8;
+    let qx=n[0]+U[0]*a,qy=n[1]+b,qz=n[2]+U[2]*a;
+    const ql=Math.hypot(qx,qy,qz);qx/=ql;qy/=ql;qz/=ql;
+    const f=0.55+lrng()*0.55,g=(0.55+0.5*cv)*f; // brightness + bottom->top gradient
+    const hr=0.8+lrng()*0.4,hg=0.8+lrng()*0.4,hb=0.8+lrng()*0.35;
+    const c=[col[0]*g*hr,col[1]*g*hg,col[2]*g*hb];
+    pushQuad(v,pt(-w/2,-h/2),pt(w/2,-h/2),pt(w/2,h/2),pt(-w/2,h/2),[qx,qy,qz],c,c,c,c);
+  }
+}
 function buildWorld(){
   const v=[];
   const lrng=mulberry32(9000+floorNum*131);
@@ -1092,18 +1122,30 @@ function buildWorld(){
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
     if(grid[j*GW+i]!==1)continue;
     const varr=0.85+lrng()*0.3;
+    const isDoor=secretDoorSet.has(j*GW+i);
+    const isMoss=lrng()<0.13;
     let col=[0.40*varr,0.385*varr,0.36*varr];
-    if(lrng()<0.13)col=[0.29*varr,0.37*varr,0.25*varr]; // mossy
-    if(secretDoorSet.has(j*GW+i))col=[0.15*varr,0.34*varr,0.12*varr]; // secret door — dense dark moss
+    if(isMoss)col=[0.29*varr,0.37*varr,0.25*varr]; // mossy stone: faint green cast UNDER the moss layer
+    if(isDoor)col=col.map(k=>k*0.72);              // door: darker stone so the dense moss layer reads
     const bot=col.map(k=>k*0.5),top=col.map(k=>k*1.05);
-    if(j>0&&grid[(j-1)*GW+i]!==1)
-      pushQuad(v,[i,0,j],[i+1,0,j],[i+1,WH,j],[i,WH,j],[0,0,-1],bot,bot,top,top);
-    if(j<GH-1&&grid[(j+1)*GW+i]!==1)
-      pushQuad(v,[i+1,0,j+1],[i,0,j+1],[i,WH,j+1],[i+1,WH,j+1],[0,0,1],bot,bot,top,top);
-    if(i>0&&grid[j*GW+i-1]!==1)
-      pushQuad(v,[i,0,j+1],[i,0,j],[i,WH,j],[i,WH,j+1],[-1,0,0],bot,bot,top,top);
-    if(i<GW-1&&grid[j*GW+i+1]!==1)
-      pushQuad(v,[i+1,0,j],[i+1,0,j+1],[i+1,WH,j+1],[i+1,WH,j],[1,0,0],bot,bot,top,top);
+    // each exposed face: [P0 (bottom-left corner), U (horizontal, 1 tile), outward normal]
+    const faces=[];
+    if(j>0&&grid[(j-1)*GW+i]!==1)faces.push([[i,0,j],[1,0,0],[0,0,-1]]);
+    if(j<GH-1&&grid[(j+1)*GW+i]!==1)faces.push([[i+1,0,j+1],[-1,0,0],[0,0,1]]);
+    if(i>0&&grid[j*GW+i-1]!==1)faces.push([[i,0,j+1],[0,0,-1],[-1,0,0]]);
+    if(i<GW-1&&grid[j*GW+i+1]!==1)faces.push([[i+1,0,j],[0,0,1],[1,0,0]]);
+    for(const[P0,U,n]of faces){
+      const V=[0,WH,0];
+      const B=[P0[0]+U[0],P0[1]+U[1],P0[2]+U[2]];
+      const T=[B[0]+V[0],B[1]+V[1],B[2]+V[2]];
+      const TL=[P0[0]+V[0],P0[1]+V[1],P0[2]+V[2]];
+      pushQuad(v,P0,B,T,TL,n,bot,bot,top,top);
+      if(isDoor||isMoss){
+        // moss is its own layer: clumpy quads standing proud of the stone
+        const mcol=isDoor?[0.08,0.22,0.07]:[0.14,0.26,0.11];
+        mossLayer(v,P0,U,V,n,isDoor?1.0:0.45,mcol.map(k=>k*varr),lrng);
+      }
+    }
   }
   // torch sconces, tilted away from the wall
   for(const tr of torches){

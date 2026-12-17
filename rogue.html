@@ -5589,7 +5589,7 @@ function render(){
     const SWINGS=[
       {A:[-0.30,-0.15, 1.30, 0.05],B:[-0.35, 0.10,-1.05,-0.40],d:[ 0.04,-0.02],oA:[ 0.00, 0.75, 0.08],oB:[ 0.00,-0.20,-0.08],rA:-10,rB:-70,mx: 1}, // 0: left → right slash (cross-screen sweep)
       {A:[-0.30, 1.8953,-1.30, 0.05],B:[-0.35, 1.6453, 1.05,-0.40],d:[-0.04,-0.02],oA:[ 0.00,-0.75,-0.08],oB:[ 0.00, 0.20, 0.08],rA: 10,rB: 70,mx:-1}, // 1: right → left slash (exact mirror of 0)
-      {A:[-0.38, 0.06, 0.59, 0.09],B:[-0.49, 0.13,-2.58,-0.37],d:[ 0.04,-0.15],oA:[ 0.24, 0.00,-0.25],oB:[ 0.57, 0.00,-0.54],rA:-26,rB:-26,mx: 1}, // 2: chop in the blade's wide plane: rz spins the flat-on blade up→down on screen while orx/orz orbits the shoulder; grip stays in front of the camera
+      {A:[-0.38, 0.06,-0.59, 0.09],B:[-0.49, 0.13, 2.58,-0.37],d:[-0.04,-0.15],oA:[ 0.24, 0.00, 0.25],oB:[ 0.57, 0.00, 0.54],rA:-26,rB:-26,mx: 1}, // 2: chop in the blade's wide plane: rz spins the flat-on blade top→left→down (CCW on screen); orx/orz orbits the shoulder; grip stays in front of the camera
       {A:[-0.60, 0.62, 0.30, 0.30],B:[-1.5708, 0.8727, 0.00,-0.70],d:[-0.04,-0.02],oA:[ 0.00, 0.00, 0.15],oB:[-0.06, 0.00, 0.00],rA:-20,rB: 0,mx: 1}  // 3: cock → thrust straight ahead (pommel to player, tip to enemy)
     ][player.swingKind|0];
     let rx0=B0[0],ry0=B0[1],rz0=B0[2],thrust=0,ox=0,oy=0,orx=0,ory=0,orz=0,rl0=-26,mxe=1;

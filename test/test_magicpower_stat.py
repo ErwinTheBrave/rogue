@@ -74,7 +74,7 @@ with sync_playwright() as pw:
 
       // --- HUD purple magic range: only when the weapon has magic dmg (wMd × magicPower) ---
       player.wMd=[5,9]; player.magicPower=1.5; lastStatsKey=''; updateStats();
-      out.hudMagicRange = document.getElementById('stLine1').textContent.includes('+8–14');
+      out.hudMagicRange = document.getElementById('stLine1').textContent.includes('+ 8–14'); /* gold + then a space, purple numbers */
       player.wMd=null; player.magicPower=1; lastStatsKey=''; updateStats();
       out.hudNoMagicAtStart = !document.getElementById('stLine1').textContent.includes('+');
       resetPlayerStats();

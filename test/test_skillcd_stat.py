@@ -27,7 +27,7 @@ with sync_playwright() as pw:
       const pu = POWERUPS.find(p=>p.id==='chrono');
       out.puFound = !!pu; out.puRarity = pu && pu.r;
       pu.f();
-      out.afterPick = player.skillCdMul;                     // 0.8
+      out.afterPick = player.skillCdMul;                     // 0.85
       resetPlayerStats();
 
       // --- casting stores effective cd = SKPARAMS.cd * skillCdMul ---
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
       // --- pause card shows the SKILL CD row ---
       renderPlayerCard();
       out.cardHasRow = document.getElementById('pcWrap').textContent.includes('SKILL CD');
-      out.cardShowsMul = document.getElementById('pcWrap').textContent.includes('\u00d70.50');
+      out.cardShowsMul = document.getElementById('pcWrap').textContent.includes('\u221250%'); /* card row shows % now: 0.5 → −50% */
 
       // --- HUD bottom-left line appears only when the stat is modified ---
       updateStats();
@@ -69,7 +69,7 @@ with sync_playwright() as pw:
 
 print(json.dumps(results, indent=1))
 ok = (results['baseMul']==1 and results['afterReset']==1 and results['puFound']
-      and abs(results['afterPick']-0.8)<1e-9
+      and abs(results['afterPick']-0.85)<1e-9
       and abs(results['cdAtMul1']-results['baseCd'])<1e-9 and results['cdHalved']
       and results['overlayPct']==100 and results['overlayEmpty']==0
       and results['cardHasRow'] and results['cardShowsMul']

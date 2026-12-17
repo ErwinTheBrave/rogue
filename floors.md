@@ -111,7 +111,11 @@ the check sees the final level shape:
 
 Chamber cells get `secretCells=1` (masked off the minimap until opened, and
 adjacent bedrock is hidden too so border passes can't leak). The door cell is
-rendered as dense dark moss. **Reward roll:** 50% treasure chest (`secret:true`),
+marked by **moss**: `buildWorld` renders it as a moss *layer*, not a tint —
+plain stone base plus `mossLayer()` clump quads standing proud of the face
+(random size/tilt, per-tuft hue + normal jitter, denser at the base). Doors
+get a dense coat (64 tufts/face, dark green); the 13% "mossy" wall variant
+gets a sparse one (≈29 tufts/face) over faintly green-cast stone. **Reward roll:** 50% treasure chest (`secret:true`),
 25% hidden rift (`secretPortals`, a secret exit), 25% golem nest (spawns a golem
 at floor scaling). **Floors 1–2 never get a nest** — a rolled nest becomes a
 treasure chest instead (early-floor protection; so 1–2 roll chest 75% / rift

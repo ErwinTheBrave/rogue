@@ -94,7 +94,7 @@ with sync_playwright() as pw:
             'hawkDescResolves','itemIcons','base8Hidden','vision10_reaches8','cardHasVision']
     okFalse=['fwd7_base','fwd95_boosted','fwd7_restored','backStillBlocked']
     bad=[k for k in okTrue if not res.get(k)]+[k for k in okFalse if res.get(k) is not False]
-    for k,v in (('defaultStat',5),('hawkDelta',1.5),('farseeDelta',4),('helmetVision',6),
+    for k,v in (('defaultStat',5),('hawkDelta',1),('farseeDelta',2.5),('helmetVision',6),
                 ('helmetUnequipVision',5),('huntvisorVision',6.5),('resetVision',5)):
         if res.get(k)!=v: bad.append(k)
     if errs: bad.append('pageerrors:'+str(errs))

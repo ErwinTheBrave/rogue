@@ -10,7 +10,8 @@ Stat notation understood (comma-separated tokens per item):
   N armor / N block           armor points / flat damage block
   N% thorns | +N max hp | N vision (may be negative)
   +N max mana | +N mana/s regen | +N hp/s regen
-  N% move speed | N% attack speed | N% damage | N% crit (mult|dmg) | N% lifesteal | N% evasion
+  N% move speed | N% attack speed | N% damage | N% crit (mult|dmg) | N% lifesteal | N% evasion | N% magic power
+  N magic armor | N% skill cd (percent form, e.g. -25% -> x0.75)
   xN knockback | xN dash cd | xN skill cd  (multipliers; both x and × accepted)
 """
 import re, sys, pathlib
@@ -39,6 +40,9 @@ PATTERNS = [
     (re.compile(NUM + r"%\s*lifesteal$", re.I),           "ls",      0.01, None),
     (re.compile(NUM + r"%\s*evasion$", re.I),             "eva",     0.01, None),
     (re.compile(NUM + r"\s*armor pierce$", re.I),         "apierce", 1,    int),
+    (re.compile(NUM + r"\s*magic armor$", re.I),           "marmor",  1,    int),
+    (re.compile(NUM + r"%\s*magi[c]? power$", re.I),       "mpow",    0.01, None),
+    (re.compile(NUM + r"%\s*skill cd$", re.I),             "skCdPct", 0.01, None),
     (re.compile(NUM + r"%\s*aoe$", re.I),                 "aoe",     0.01, None),
     (re.compile(NUM + r"\s*luck$", re.I),                 "luck",    1,    int),
     (re.compile(r"[x\u00d7]" + NUM + r"\s*knockback$", re.I), "kb",     1,    None),
@@ -48,7 +52,7 @@ PATTERNS = [
 ICON_CELL = r"(?:(?:<img[^>]*>)\s*\|\s*)?"  # optional leading icon cell (own column)
 ROW = re.compile(r"^\|\s*" + ICON_CELL + r"\*\*(.+?)\*\*\s*\|\s*`(\w+)`\s*\|\s*(\w+)\s*\|\s*(.+?)\s*\|\s*(\d+)\s*g\s*\|\s*(.*?)\s*\|\s*$")
 SLOT = re.compile(r"^## .*\(`(\w+)`\)")
-BASE = re.compile(r"([\d.]+)\s*[\u2013\u2014-]\s*([\d.]+)\s*dmg\s*@\s*([\d.]+)\s*spd", re.I)
+BASE = re.compile(r"([\d.]+)\s*[\u2013\u2014-]\s*([\d.]+)\s*dmg(?:\s*\+\s*([\d.]+)\s*[\u2013\u2014-]\s*([\d.]+)\s*magic dmg)?\s*@\s*([\d.]+)\s*spd", re.I)
 
 def fmt(v):
     if v is None: return "0"
@@ -70,7 +74,8 @@ def main():
         b = {}
         base = BASE.search(stats)
         if base:
-            weapons[iid] = [float(base.group(1)), float(base.group(2)), float(base.group(3))]
+            weapons[iid] = [float(base.group(1)), float(base.group(2)), float(base.group(5))]
+            if base.group(3): weapons[iid] += [float(base.group(3)), float(base.group(4))]  # +N-M magic dmg
             stats = stats[base.end():]
         for tok in (t.strip() for t in stats.split(",")):
             if not tok or tok.upper().startswith("DPS"): continue
@@ -82,6 +87,7 @@ def main():
                     break
             else:
                 unknown.append((iid, tok))
+        if "skCdPct" in b: b["skillCd"] = round(1 + b.pop("skCdPct"), 4)  # "-25% skill cd" -> x0.75
         if b: bonus[iid] = b
         prices[iid] = int(price)
         descs[iid] = desc
@@ -108,7 +114,7 @@ def main():
             parts.append(f"{iid}:{{{fstr}}}")
         return "{\n  " + ",\n  ".join(parts) + "\n}"
     def wepstojs(d):
-        return "{\n  " + ",\n  ".join(f"{i}:[{fmt(w[0])},{fmt(w[1])},{fmt(w[2])}]" for i, w in sorted(d.items())) + "\n}"
+        return "{\n  " + ",\n  ".join(f"{i}:[{','.join(fmt(x) for x in w)}]" for i, w in sorted(d.items())) + "\n}"
     def pricestojs(d):
         return "{\n  " + ",\n  ".join(f"{i}:{p}" for i, p in sorted(d.items())) + "\n}"
     def descstojs(d):
@@ -122,7 +128,7 @@ def main():
         "     Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE/DOC_DESC; hand-rolled literals\n"
         "     in ITEMS may carry stale bonuses and are wiped at load below. */\n"
         "  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns',"
-        "'invuln','vis','kb','dashCd','skillCd','eva','hregen','mregen','mmax','critDmg','apierce','aoe','luck'];\n"
+        "'invuln','vis','kb','dashCd','skillCd','eva','hregen','mregen','mmax','critDmg','apierce','marmor','mpow','aoe','luck'];\n"
         f"  const DOC_BONUS={bonustojs(bonus)};\n"
         f"  const DOC_WEAPON={wepstojs(weapons)};\n"
         f"  const DOC_PRICE={pricestojs(prices)};\n"

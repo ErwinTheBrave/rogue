@@ -27,7 +27,7 @@ the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%`
 Mimic `−40%` · Golem `−54%`; Imp and Wraith show none — the wraith is incorporeal).
 
 Every type also has its **own `marmor` (magic armor), independent of armor** (Goblin 2 · Imp 4 ·
-Brute 3 · Wraith 4 · Golem 5 · Mimic 4 — armored brutes stay soft to magic, the magical imp/wraith
+Brute 3 · Wraith 2 · Golem 15 · Mimic 10 — armored brutes stay soft to magic, the magical imp/wraith
 resist it): same ×0.95/pt curve but it mitigates **magical** damage only — the
 two curves are mutually exclusive per hit's `dtype` in `damageEnemy` (armor piercing and `DIFF.arm`
 shift physical armor only, marmor is untouched by both). The bestiary shows a `MAGIC ARMOR` row

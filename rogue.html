@@ -4553,9 +4553,9 @@ function damagePlayer(dmg,src,dtype){
   /* difficulty: enemy damage modifier (applied before armor/block) */
   dmg*=DIFF.dm;
   /* armor first: damage × 0.95^armor (each point removes 5% of remaining damage), then flat
-     block subtracted — ARMOR is physical-only; magical/chaos hits skip the 0.95^armor curve
-     but still get flat block (dr is a separate stat, type-agnostic) */
-  dmg=Math.max(1,Math.round((dt==='physical'?dmg*Math.pow(0.95,player.armor):dmg)-player.dr));
+     block subtracted — BOTH armor and block are PHYSICAL-ONLY: magical/chaos hits skip the
+     0.95^armor curve and the flat dr subtraction entirely */
+  dmg=Math.max(1,Math.round(dt==='physical'?dmg*Math.pow(0.95,player.armor)-player.dr:dmg));
   player.hp-=dmg;player.invuln=0.55+player.invulnBonus;
   shake=Math.min(shake+0.25+dmg*0.012,1.5);
   hitstop=0.04;
@@ -4563,7 +4563,8 @@ function damagePlayer(dmg,src,dtype){
   vigEl.style.opacity=1;
   setTimeout(()=>{vigEl.style.opacity=0;},120);
   spawnDmgScreen(dmg,'hurt');
-  if(src&&player.thorns>0&&src.state!=='dead')damageEnemy(src,dmg*player.thorns,false,0,0); /* thorns reflect as physical */
+  /* thorns only reflect PHYSICAL damage — a wraith's magical bolt burns you without spiking back */
+  if(dt==='physical'&&src&&player.thorns>0&&src.state!=='dead')damageEnemy(src,dmg*player.thorns,false,0,0);
   if(player.hp<=0){
     if(player.revive&&!player.reviveUsed){
       player.reviveUsed=true;player.hp=player.maxhp;player.invuln=2;

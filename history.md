@@ -132,3 +132,4 @@ Moved here from `info.md` (was the "Commit history" section) on 2026-12-14.
 - `f17be9c` pause PLAYER card + remove left-side power-up list (+ .gitignore)
 - `0c0f55c` XP formulas per type scaling with floor; drop floor-XP plan
 - `f553fca` initial: game with XP levels, fixed curve, floor-XP plan (superseded)
+- **right slash is an exact mirror of the left** (user: "make left and right swings the same bu mirrored"): SWINGS gain an mx flag; k1 angles conjugated for a screen-space reflection (pose yaw folded to +50 deg via ry=100-deg-ry0, rz/roll/orbit-y negated, d.x flipped) and mx:-1 mirrors the grip offset, blending -1 to +1 through recover so the sword slides back to idle without a jump; numeric tip+grip deviation 0.0 NDC over the whole strike, recover ends exactly at idle; test_viewmodels/test_twoh_weapons ALL PASS

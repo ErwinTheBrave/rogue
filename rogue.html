@@ -5577,18 +5577,22 @@ function render(){
     // pose angles); zero at idle so the resting pose is unchanged
     // rA/rB = blade roll about its own long axis, degrees (-26 = idle flat orientation).
     // Each swing is built to read distinct: slashes are FULL-WIDTH screen sweeps —
-    // the grip orbits from one side of the player to the other (ory ±0.45) while
-    // the blade tilt flips rz ±1.2 and the weapon is pushed away (thrust −0.42) so
-    // the whole arc fits in frame, edge-leading via roll; the chop drops from
+    // the grip orbits from one side of the player to the other while the blade
+    // tilt flips rz and the weapon is pushed away (thrust −0.40) so the whole
+    // arc fits in frame, edge-leading via roll. The right slash is the EXACT
+    // mirror of the left one: mx:-1 flips the grip to the other side and its
+    // angles are conjugated for a screen-space reflection (pose yaw folded to
+    // +50° via ry 100°−ry0, rz/roll/orbit-y negated); mxe blends −1→+1 through
+    // recover so the grip slides back without a jump. The chop drops from
     // overhead; the thrust cocks the blade back over the shoulder then snaps it
     // horizontal (roll -90) into a deep forward lunge.
     const SWINGS=[
-      {A:[-0.30,-0.15, 1.30, 0.05],B:[-0.35, 0.10,-1.05,-0.40],d:[ 0.04,-0.02],oA:[ 0.00, 0.75, 0.08],oB:[ 0.00,-0.20,-0.08],rA:-10,rB:-70}, // 0: left → right slash (cross-screen sweep)
-      {A:[-0.30, 0.15,-1.05, 0.05],B:[-0.35,-0.10, 1.25,-0.22],d:[-0.45,-0.02],oA:[ 0.00, 0.30,-0.08],oB:[ 0.00, 0.75, 0.08],rA:-10,rB: 50}, // 1: right → left slash (orbit kept far side; sweep via tilt flip + lateral d)
-      {A:[ 0.55,-0.15, 0.20, 0.12],B:[-1.95,-0.15,-0.20,-0.30],d:[ 0.00,-0.10],oA:[ 0.30, 0.00, 0.05],oB:[-0.18, 0.00,-0.05],rA:-26,rB:-26}, // 2: overhead top → bottom chop
-      {A:[-0.55,-0.30, 0.30, 0.16],B:[-1.50, 0.00, 0.00,-0.55],d:[ 0.00,-0.06],oA:[ 0.00, 0.00, 0.15],oB:[-0.08, 0.00, 0.00],rA:-20,rB:-90}  // 3: shoulder-cocked horizontal thrust
+      {A:[-0.30,-0.15, 1.30, 0.05],B:[-0.35, 0.10,-1.05,-0.40],d:[ 0.04,-0.02],oA:[ 0.00, 0.75, 0.08],oB:[ 0.00,-0.20,-0.08],rA:-10,rB:-70,mx: 1}, // 0: left → right slash (cross-screen sweep)
+      {A:[-0.30, 1.8953,-1.30, 0.05],B:[-0.35, 1.6453, 1.05,-0.40],d:[-0.04,-0.02],oA:[ 0.00,-0.75,-0.08],oB:[ 0.00, 0.20, 0.08],rA: 10,rB: 70,mx:-1}, // 1: right → left slash (exact mirror of 0)
+      {A:[ 0.55,-0.15, 0.20, 0.12],B:[-1.95,-0.15,-0.20,-0.30],d:[ 0.00,-0.10],oA:[ 0.30, 0.00, 0.05],oB:[-0.18, 0.00,-0.05],rA:-26,rB:-26,mx: 1}, // 2: overhead top → bottom chop
+      {A:[-0.55,-0.30, 0.30, 0.16],B:[-1.50, 0.00, 0.00,-0.55],d:[ 0.00,-0.06],oA:[ 0.00, 0.00, 0.15],oB:[-0.08, 0.00, 0.00],rA:-20,rB:-90,mx: 1}  // 3: shoulder-cocked horizontal thrust
     ][player.swingKind|0];
-    let rx0=B0[0],ry0=B0[1],rz0=B0[2],thrust=0,ox=0,oy=0,orx=0,ory=0,orz=0,rl0=-26;
+    let rx0=B0[0],ry0=B0[1],rz0=B0[2],thrust=0,ox=0,oy=0,orx=0,ory=0,orz=0,rl0=-26,mxe=1;
     if(st<DUR){
       if(st<0.13){
         const e=1-Math.pow(1-st/0.13,3); // fast strike
@@ -5596,13 +5600,13 @@ function render(){
         thrust=lerp(SWINGS.A[3],SWINGS.B[3],e);
         ox=SWINGS.d[0]*e;oy=SWINGS.d[1]*e;
         orx=lerp(SWINGS.oA[0],SWINGS.oB[0],e);ory=lerp(SWINGS.oA[1],SWINGS.oB[1],e);orz=lerp(SWINGS.oA[2],SWINGS.oB[2],e);
-        rl0=lerp(SWINGS.rA,SWINGS.rB,e);
+        rl0=lerp(SWINGS.rA,SWINGS.rB,e);mxe=SWINGS.mx;
       }else{
         const e=(st-0.13)/(DUR-0.13),k=e*e*(3-2*e); // smooth recover to base
         rx0=lerp(SWINGS.B[0],B0[0],k);ry0=lerp(SWINGS.B[1],B0[1],k);rz0=lerp(SWINGS.B[2],B0[2],k);
         thrust=lerp(SWINGS.B[3],0,k);ox=SWINGS.d[0]*(1-k);oy=SWINGS.d[1]*(1-k);
         orx=lerp(SWINGS.oB[0],0,k);ory=lerp(SWINGS.oB[1],0,k);orz=lerp(SWINGS.oB[2],0,k);
-        rl0=lerp(SWINGS.rB,-26,k);
+        rl0=lerp(SWINGS.rB,-26,k);mxe=SWINGS.mx+(1-SWINGS.mx)*k;
       }
     }
     const bx=Math.cos(player.bobT)*0.010*player.moving;
@@ -5615,7 +5619,7 @@ function render(){
     // -50° yaw → grip offset → orbit (player center) → view-space bob/lunge.
     let M=M4.trans(bx+ox,by+oy,thrust);
     M=M4.mul(M,M4.rotX(orx));M=M4.mul(M,M4.rotY(ory));M=M4.mul(M,M4.rotZ(orz));
-    M=M4.mul(M,M4.trans(0.30,-0.28,-0.50)); // grip position relative to the player
+    M=M4.mul(M,M4.trans(0.30*mxe,-0.28,-0.50)); // grip position relative to the player (mx mirrors it for the right slash)
     M=M4.mul(M,M4.rotY(-50*Math.PI/180));
     M=M4.mul(M,M4.rotY(ry0));M=M4.mul(M,M4.rotZ(rz0));M=M4.mul(M,M4.rotX(rx0));
     // roll the blade about its own long axis (innermost): per-swing rl0, -26°

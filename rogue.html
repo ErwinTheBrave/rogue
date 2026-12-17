@@ -148,7 +148,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .rec-back{margin-top:calc(14px*var(--us));width:100%;text-align:center;flex:0 0 auto}
 .skglyph{font-size:calc(30px*var(--us));line-height:1.2;text-shadow:0 0 10px currentColor}
 .sw-cards{display:flex;flex-wrap:wrap;gap:calc(12px*var(--us));justify-content:center}
-.bcard{width:calc(224px*var(--us));background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(10px*var(--us)) calc(9px*var(--us))}
+.bcard{width:calc(250px*var(--us));background:linear-gradient(180deg,rgba(26,26,38,.95),rgba(12,12,20,.95));border:1px solid rgba(232,198,106,.3);border-radius:8px;padding:calc(10px*var(--us)) calc(9px*var(--us))}
 .bc-name{font-size:calc(13px*var(--us));letter-spacing:1px;margin-bottom:calc(8px*var(--us));text-align:center;white-space:nowrap;overflow:hidden}
 .bc-img{display:block;width:calc(44px*var(--us));height:calc(44px*var(--us));margin:0 auto calc(8px*var(--us)) auto;image-rendering:pixelated}
 .bc-row{display:flex;justify-content:space-between;font-size:calc(11px*var(--us));color:#8b93a8;letter-spacing:1px;padding:calc(3px*var(--us)) 0;border-top:1px solid rgba(255,255,255,.07)}
@@ -169,7 +169,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .card .pn{font-size:calc(17px*var(--us));color:#f0ead8;margin-bottom:calc(10px*var(--us));letter-spacing:1px}
 .card .pi{display:block;width:calc(56px*var(--us));height:calc(56px*var(--us));margin:0 auto calc(12px*var(--us)) auto;image-rendering:pixelated}
 .card .pd{font-size:calc(12.5px*var(--us));color:#9a97a8;line-height:1.5}
-.card .pd .si,.lootcard .pd .si,.pc-row .si,.eqt-row .si{width:calc(11px*var(--us));height:calc(11px*var(--us));vertical-align:calc(-1.5px*var(--us));margin-right:calc(3px*var(--us))}
+.card .pd .si,.lootcard .pd .si,.pc-row .si,.eqt-row .si,.bc-row .si{width:calc(11px*var(--us));height:calc(11px*var(--us));vertical-align:calc(-1.5px*var(--us));margin-right:calc(3px*var(--us))}
 #chestPrompt{position:fixed;left:50%;bottom:23%;transform:translateX(-50%) scale(var(--us));transform-origin:50% 100%;font-weight:600;font-size:calc(14px*var(--us));line-height:1;font-family:monospace;letter-spacing:3px;color:#ffd94a;text-shadow:0 0 12px rgba(255,200,60,.65);z-index:5;pointer-events:none;display:none}
 /* Bottom-left corner: stats block only — the power-up list lives in the pause menu's player card now */
 #blCorner{position:fixed;left:18px;bottom:calc(14px*var(--us));display:flex;flex-direction:column;align-items:flex-start;transform:scale(var(--us));transform-origin:0 100%;pointer-events:none;z-index:5}
@@ -3945,12 +3945,12 @@ function showEnemyStats(){
     const col='rgb('+t.col.map(c=>Math.round(c*255)).join(',')+')';
     html+='<div class="bcard"><div class="bc-name" style="color:'+col+'">'+t.name+'</div>'+
       '<img class="bc-img" src="'+t.tex()._cv.toDataURL()+'">'+
-      '<div class="bc-row"><span>HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
-      '<div class="bc-row"><span>DMG</span><b style="color:#4ade80">'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
-      (t.armor>0?'<div class="bc-row"><span>ARMOR</span><b>'+t.armor+' (\u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% dmg)</b></div>':'')+ /* same "armor (−dmg%)" format as the pause card */
-      (t.marmor>0?'<div class="bc-row"><span>MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+' (\u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic dmg)</b></div>':'')+
-      (t.eva>0?'<div class="bc-row"><span>EVASION</span><b style="color:#9fd8ff">'+Math.round(t.eva*100)+'%</b></div>':'')+
-      '<div class="bc-row"><span>SPD</span><b>'+t.speed.toFixed(2)+'</b></div>'+
+      '<div class="bc-row"><span>'+SI.hp+'HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
+      '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b style="color:#4ade80">'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
+      (t.armor>0?'<div class="bc-row"><span>'+SI.armor+'ARMOR</span><b>'+t.armor+' (\u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% dmg)</b></div>':'')+ /* same icons + "armor (−dmg%)" format as the pause card */
+      (t.marmor>0?'<div class="bc-row"><span>'+SI.armor+'MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+' (\u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic dmg)</b></div>':'')+
+      (t.eva>0?'<div class="bc-row"><span>'+SI.spd+'EVASION</span><b style="color:#9fd8ff">'+Math.round(t.eva*100)+'%</b></div>':'')+
+      '<div class="bc-row"><span>'+SI.spd+'SPD</span><b>'+t.speed.toFixed(2)+'</b></div>'+
       '<div class="bc-row"><span>XP</span><b>'+enemyXp(key)+'</b></div>'+
       '<div class="bc-row'+(n?'':' zero')+'"><span>ALIVE</span><b>'+n+'</b></div></div>';
   }

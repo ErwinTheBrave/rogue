@@ -57,3 +57,7 @@ for k in (2,3):
     for st in (0.0,0.065,0.13):
         p=pts(st,SW[k])[0]
         print(f'k{k} st={st}: tip ({p[0]:+.2f},{p[1]:+.2f})')
+p=pose(0.13,SW[3]);M=chain(p)
+o=P(M,(0,0,0));t=P(M,(0,0.72,0))
+L=max(1e-9,((t[0]-o[0])**2+(t[1]-o[1])**2)**0.5)
+print('k3 screen dir:',round((t[0]-o[0])/L,2),round((t[1]-o[1])/L,2))

@@ -5576,13 +5576,15 @@ function render(){
     // (the whole weapon sweeps a body-anchored arc on top of the hilt-pivoted
     // pose angles); zero at idle so the resting pose is unchanged
     // rA/rB = blade roll about its own long axis, degrees (-26 = idle flat orientation).
-    // Each swing is built to read distinct: slashes are high lateral sweeps with the
-    // blade tilted across the body and rolled edge-leading; the chop drops from
+    // Each swing is built to read distinct: slashes are FULL-WIDTH screen sweeps —
+    // the grip orbits from one side of the player to the other (ory ±0.45) while
+    // the blade tilt flips rz ±1.2 and the weapon is pushed away (thrust −0.42) so
+    // the whole arc fits in frame, edge-leading via roll; the chop drops from
     // overhead; the thrust cocks the blade back over the shoulder then snaps it
     // horizontal (roll -90) into a deep forward lunge.
     const SWINGS=[
-      {A:[-0.25,-0.20, 0.95, 0.02],B:[-0.35, 0.25,-0.95,-0.10],d:[ 0.10,-0.02],oA:[ 0.00,-0.25, 0.25],oB:[ 0.00, 0.30,-0.30],rA:-10,rB:-60}, // 0: left → right slash (lateral tilt sweep at chest height)
-      {A:[-0.25, 0.20,-0.95, 0.02],B:[-0.35,-0.25, 0.95,-0.10],d:[-0.10,-0.02],oA:[ 0.00, 0.25,-0.25],oB:[ 0.00,-0.30, 0.30],rA:-10,rB:-60}, // 1: right → left slash
+      {A:[-0.30,-0.15, 1.30, 0.05],B:[-0.35, 0.10,-1.05,-0.40],d:[ 0.04,-0.02],oA:[ 0.00, 0.75, 0.08],oB:[ 0.00,-0.20,-0.08],rA:-10,rB:-70}, // 0: left → right slash (cross-screen sweep)
+      {A:[-0.30, 0.15,-1.05, 0.05],B:[-0.35,-0.10, 1.25,-0.22],d:[-0.45,-0.02],oA:[ 0.00, 0.30,-0.08],oB:[ 0.00, 0.75, 0.08],rA:-10,rB: 50}, // 1: right → left slash (orbit kept far side; sweep via tilt flip + lateral d)
       {A:[ 0.55,-0.15, 0.20, 0.12],B:[-1.95,-0.15,-0.20,-0.30],d:[ 0.00,-0.10],oA:[ 0.30, 0.00, 0.05],oB:[-0.18, 0.00,-0.05],rA:-26,rB:-26}, // 2: overhead top → bottom chop
       {A:[-0.55,-0.30, 0.30, 0.16],B:[-1.50, 0.00, 0.00,-0.55],d:[ 0.00,-0.06],oA:[ 0.00, 0.00, 0.15],oB:[-0.08, 0.00, 0.00],rA:-20,rB:-90}  // 3: shoulder-cocked horizontal thrust
     ][player.swingKind|0];

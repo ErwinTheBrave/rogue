@@ -3058,6 +3058,7 @@ const SI={
   vis:"<svg class='si' viewBox='0 0 12 12'><path d='M0.6 6 C2.6 2.6 9.4 2.6 11.4 6 C9.4 9.4 2.6 9.4 0.6 6 Z' fill='#57c7ff'/><circle cx='6' cy='6' r='2.4' fill='#10131c'/><circle cx='6.9' cy='5.1' r='0.8' fill='#ffffff'/></svg>",
   mana:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0.6 C6 0.6 1.9 5.2 1.9 7.7 A4.1 4.1 0 0 0 10.1 7.7 C10.1 5.2 6 0.6 6 0.6 Z' fill='#54a8ff'/><circle cx='4.6' cy='8' r='1' fill='#a8d4ff'/></svg>",
   armor:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0.4 L11 2.2 V6 C11 9 8.9 11 6 11.7 C3.1 11 1 9 1 6 V2.2 Z' fill='#7dd08f'/><path d='M6 2 L9.6 3.3 V6 C9.6 8.1 8 9.6 6 10.2 C4 9.6 2.4 8.1 2.4 6 V3.3 Z' fill='#2c5c38'/></svg>",
+  marmor:"<svg class='si' viewBox='0 0 12 12'><path d='M6 0.4 L11 2.2 V6 C11 9 8.9 11 6 11.7 C3.1 11 1 9 1 6 V2.2 Z' fill='#9fc5e8'/><path d='M6 2 L9.6 3.3 V6 C9.6 8.1 8 9.6 6 10.2 C4 9.6 2.4 8.1 2.4 6 V3.3 Z' fill='#5c4a8c'/></svg>", /* blue si_dr shield shell + violet core — MAGIC ARMOR rows */
   thorns:"<svg class='si' viewBox='0 0 12 12'><circle cx='6' cy='6' r='2.8' fill='#8fb84a'/><path d='M6 0.6 V3 M6 9 V11.4 M0.6 6 H3 M9 6 H11.4 M2.2 2.2 L3.9 3.9 M8.1 8.1 L9.8 9.8 M9.8 2.2 L8.1 3.9 M3.9 8.1 L2.2 9.8' stroke='#8fb84a' stroke-width='1.3'/></svg>",
   hregen:"<svg class='si' viewBox='0 0 12 12'><path d='M4.4 1 H7.6 V4.4 H11 V7.6 H7.6 V11 H4.4 V7.6 H1 V4.4 H4.4 Z' fill='#ff6a5c'/></svg>",
   mregen:"<svg class='si' viewBox='0 0 12 12'><path d='M4.4 1 H7.6 V4.4 H11 V7.6 H7.6 V11 H4.4 V7.6 H1 V4.4 H4.4 Z' fill='#54a8ff'/></svg>",
@@ -3789,7 +3790,7 @@ function renderPlayerCard(){
   if(player.hpRegen>0)rows.push([SI.hregen+tip('hregen','HP REGEN'),'<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push([SI.mregen+tip('mregen','MANA REGEN'),'<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
   if(player.armor>0)rows.push([SI.armor+'ARMOR','<b>'+player.armor+'</b>',['armor','ARMOR']]); /* whole row hovers; the −dmg% lives in the tip, not the value */
-  if(player.marmor>0)rows.push([SI.armor+'MAGIC ARMOR','<b style="color:#cfa9ff">'+player.marmor+'</b>',['marmor','MAGIC ARMOR']]); /* mirrors the armor row; borrows the armor icon */
+  if(player.marmor>0)rows.push([SI.marmor+'MAGIC ARMOR','<b style="color:#cfa9ff">'+player.marmor+'</b>',['marmor','MAGIC ARMOR']]); /* mirrors the armor row; blue shield icon */
   if(player.dr>0)rows.push([SI.dr+tip('dr','BLOCK'),'<b>-'+Math.round(player.dr)+' dmg/hit</b>']);
   if(player.thorns>0)rows.push([SI.thorns+tip('thorns','THORNS'),'<b>'+Math.round(player.thorns*100)+'% reflect</b>']);
   if(player.invulnBonus>0)rows.push([SI.mercy+tip('mercy','MERCY'),'<b>+'+player.invulnBonus.toFixed(1)+'s</b>']);
@@ -3949,7 +3950,7 @@ function showEnemyStats(){
       '<div class="bc-row"><span>'+SI.hp+'HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
       '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b style="color:#4ade80">'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
       (t.armor>0?'<div class="bc-row stt" data-title="ARMOR" data-tip="Each point cuts PHYSICAL damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% physical damage"><span>'+SI.armor+'ARMOR</span><b>'+t.armor+'</b></div>':'')+ /* whole row hovers; bare number, this enemy's % lives in the tip */
-      (t.marmor>0?'<div class="bc-row stt" data-title="MAGIC ARMOR" data-tip="Each point cuts MAGIC damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic damage"><span>'+SI.armor+'MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+'</b></div>':'')+
+      (t.marmor>0?'<div class="bc-row stt" data-title="MAGIC ARMOR" data-tip="Each point cuts MAGIC damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic damage"><span>'+SI.marmor+'MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+'</b></div>':'')+
       (t.eva>0?'<div class="bc-row"><span>'+SI.spd+'EVASION</span><b style="color:#9fd8ff">'+Math.round(t.eva*100)+'%</b></div>':'')+
       '<div class="bc-row"><span>'+SI.spd+'SPD</span><b>'+t.speed.toFixed(2)+'</b></div>'+
       '<div class="bc-row"><span>XP</span><b>'+enemyXp(key)+'</b></div>'+
@@ -5583,7 +5584,7 @@ function updateStats(){
     (player.skillCdMul!==1?'<br>'+IC.dash+tip('skcd','SKILL CD')+' <b>'+(player.skillCdMul<1?'\u2212':'+')+Math.round((1-player.skillCdMul)*100)+'%</b>':'')+
     (player.evasion>0?'<br>'+IC.spd+tip('eva','EVASION')+' <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+
     (player.armorPiercing>0?'<br>'+IC.dmg+tip('apierce','ARMOR PIERCING')+' <b style="color:#ffb066">'+player.armorPiercing+'</b>':'')+
-    (player.marmor>0?'<br>'+IC.armor+tip('marmor','MAGIC ARMOR')+' <b style="color:#cfa9ff">'+player.marmor+'</b>':'')+
+    (player.marmor>0?'<br>'+IC.marmor+tip('marmor','MAGIC ARMOR')+' <b style="color:#cfa9ff">'+player.marmor+'</b>':'')+
     (player.aoe>0?'<br>'+IC.thorns+tip('aoe','AOE')+' <b style="color:#ffb066">'+Math.round(player.aoe*100)+'%</b>':'')+
     (player.luck>0?'<br>'+IC.crit+tip('luck','LUCK')+' <b style="color:#ffd75e">+'+player.luck+'</b>':''); /* HUD line only while the stat is non-zero */
   const tags=[];

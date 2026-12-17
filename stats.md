@@ -49,7 +49,7 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 |---|---|---|---|---|---|---|---|
 | `evasion` | <img title="Chance to dodge an attack (borrows spd icon)" src="assets/si_spd.png" width="16"> | EVASION  | ratio | 0 | dodge chance, rolled first, capped 0.9; a dodge takes no damage, no thorns, no i-frames | item token `eva` (`items.md` boots/rings); powers: Evasive Cloak +0.05, Umbral Shroud +0.10, Ghost Walk +0.15 | Chance to fully dodge an attack |
 | `armor` | <img title="Each point cuts PHYSICAL damage taken ×0.95" src="assets/si_armor.png" width="16"> | ARMOR  | int | 0 | `dmg × 0.95^armor` — each point removes 5% of remaining damage, **physical damage only** (magical/chaos ignore it; see damage types in info.md); **displayed as** bare `armor` points on card/bestiary — the total `−dmg%` (`1−0.95^armor`) lives in the row's hover tip | item token `armor` | Each point cuts PHYSICAL damage taken 5% — total −X% right now (dynamic tip) |
-| `marmor` | <img title="Each point cuts MAGIC damage taken ×0.95 (borrows armor icon)" src="assets/si_armor.png" width="16"> | MAGIC ARMOR  | int | 0 | `dmg × 0.95^marmor` per **magical** part of a hit — same curve as armor, **magical damage only** (dr/armor-piercing/DIFF don't touch it); enemies mirror it: every `ETYPES` type has `marmor = armor`; **displayed as** bare `marmor` points on card/bestiary — the total `−magic dmg%` lives in the row's hover tip; HUD chip shows the number | no source yet (not in `BONUS_FIELDS`) | Each point cuts MAGIC damage taken 5% — total −X% right now (dynamic tip) |
+| `marmor` | <img title="Each point cuts MAGIC damage taken ×0.95 (blue shield icon)" src="assets/si_marmor.png" width="16"> | MAGIC ARMOR  | int | 0 | `dmg × 0.95^marmor` per **magical** part of a hit — same curve as armor, **magical damage only** (dr/armor-piercing/DIFF don't touch it); enemies mirror it: every `ETYPES` type has `marmor = armor`; **displayed as** bare `marmor` points on card/bestiary — the total `−magic dmg%` lives in the row's hover tip; HUD chip shows the number | no source yet (not in `BONUS_FIELDS`) | Each point cuts MAGIC damage taken 5% — total −X% right now (dynamic tip) |
 | `dr` | <img title="Flat PHYSICAL damage subtracted after armor" src="assets/si_dr.png" width="16"> | BLOCK  | int | 0 | flat subtraction **after** armor, **physical damage only**: `max(1, round(dmg×0.95^armor − dr))`; magical/chaos ignore it | item token `dr`; power: Juggernaut +3 | Flat physical damage removed per hit |
 | `thorns` | <img title="% of PHYSICAL damage taken reflected" src="assets/si_thorns.png" width="16"> | THORNS  | ratio | 0 | reflects % of **physical** damage taken back to the attacker (magical/chaos hits — e.g. wraith bolts — don't spike back) | item token `thorns`; power: Retaliation Spines 0.30 | Reflects damage taken back at attackers |
 | `invulnBonus` | <img title="Extra i-frames after a hit" src="assets/si_mercy.png" width="16"> | MERCY  | int s | 0 | i-frames after a hit = `0.55 + invulnBonus` | item token `invuln`; power: Iron Will +0.1 | Bonus mercy invulnerability after being hit |
@@ -103,7 +103,7 @@ mregen blue):
 | `vis` | <img title="icon: vision" src="assets/si_vis.png" width="16"> | `#57c7ff` | eye |
 | `mana` | <img title="Mana" src="assets/si_mana.png" width="16"> | `#54a8ff` | droplet |
 | `armor` | <img title="Each point cuts damage taken ×0.95" src="assets/si_armor.png" width="16"> | `#7dd08f` | shield |
-| `marmor` | <img title="icon: magic armor (borrows armor)" src="assets/si_armor.png" width="16"> | `#cfa9ff` | shield |
+| `marmor` | <img title="icon: magic armor — blue shield, violet core" src="assets/si_marmor.png" width="16"> | `#cfa9ff` | shield (blue shell `#9fc5e8`, violet core `#5c4a8c`) |
 | `thorns` | <img title="% of damage taken reflected" src="assets/si_thorns.png" width="16"> | `#8fb84a` | spiky circle |
 | `hregen` | <img title="icon: HP regen" src="assets/si_hregen.png" width="16"> | `#ff6a5c` | plus |
 | `mregen` | <img title="icon: mana regen" src="assets/si_mregen.png" width="16"> | `#54a8ff` | plus |
@@ -115,7 +115,7 @@ mregen blue):
 | `aoe` | <img title="icon: aoe (borrows thorns)" src="assets/si_thorns.png" width="16"> | `#ffb066` | spiky burst |
 
 Borrowed icons to replace when convenient: evasion borrows `si_spd`, luck and
-critDmg borrow `si_crit`, aoe borrows `si_thorns`, marmor borrows `si_armor`.
+critDmg borrow `si_crit`, aoe borrows `si_thorns`; `si_marmor` is its own icon — the `si_dr` blue shield shell with a violet core (`#5c4a8c`).
 
 ## Item bonus pipeline
 

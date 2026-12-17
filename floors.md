@@ -140,8 +140,9 @@ position tilted by `TORCH_ANG`.
 ## Treasure chests
 
 - **2 regular chests** per floor in non-start rooms (pool = rooms[1..] when
-  >1 room): random open tile, not the exit tile, >=2.5 tiles from other
-  non-secret chests, 30 tries; fallback = room center.
+  >1 room), **minus the exit room** — the rift's room is chest-free (mimics
+  share the same pool): random open tile, not the exit tile, >=2.5 tiles from
+  other non-secret chests, 30 tries; fallback = room center.
 - **20% chance** of one extra **mimic** chest (disguised, `mimic:true`), >=1.2
   tiles from existing chests — **floor 3+ only** (the roll is still consumed on
   floors 1–2 to keep seed determinism intact, it just never places).

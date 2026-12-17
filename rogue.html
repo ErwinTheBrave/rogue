@@ -1510,9 +1510,12 @@ function genLevel(fl,seedOverride){
     const[eh,ed]=scaleFor(type,fl);
     spawnEnemy(type,x,z,eh,ed);
   }
-  // treasure chests — two per floor, in non-start rooms
+  // treasure chests — two per floor, in non-start rooms and NEVER in the
+  // exit room (the rift's room stays chest-free; mimics share the pool)
   {
-    const pool=rooms.length>2?rooms.slice(1):rooms;
+    const inExit=r=>exitPos.x>=r.x&&exitPos.x<r.x+r.w&&exitPos.z>=r.y&&exitPos.z<r.y+r.h;
+    const base=rooms.length>2?rooms.slice(1):rooms;
+    const pool=base.filter(r=>!inExit(r)); // >=1 room always: 2+ exist, exit is one
     const placeChest=()=>{
       const r=pool[Math.floor(rng()*pool.length)];
       for(let a=0;a<30;a++){

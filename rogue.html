@@ -1680,11 +1680,11 @@ function genLevel(fl,seedOverride){
 /* ========================= ENTITIES ============================== */
 const ETYPES={
   grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:70,  speed:2.5, dmg:30,dmg2:0,armor:4,marmor:2, eva:0, range:1.25,xp:10,name:'Goblin',col:[0.45,0.85,0.30],wd:0.3,atkCd:0.7,kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
-  imp:   {tex:()=>texImp,    w:0.65, h:0.76, hp:50,  speed:3.5, dmg:25,dmg2:0,armor:2,marmor:4, eva:0, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.2,atkCd:0.5,kb:1.35,minFloor:1,tip:'Tiny, fragile, painfully fast'},
+  imp:   {tex:()=>texImp,    w:0.65, h:0.76, hp:50,  speed:3.5, dmg:15,dmg2:10,armor:2,marmor:4, eva:0, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.2,atkCd:0.5,kb:1.35,minFloor:1,tip:'Tiny, fragile, painfully fast'},
   brute: {tex:()=>texBrute,  w:1, h:1.35, hp:140, speed:2, dmg:60,dmg2:0,armor:8,marmor:3, eva:0, range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
-  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:50,dmg2:0,armor:0,marmor:4,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,dtype:'magical',tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
-  golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:120,dmg2:0,armor:15,marmor:5,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
-  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:240, speed:3.2,dmg:60,dmg2:40,armor:10,marmor:4, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:3,tip:'A chest that bites — fast, brutal, guards real loot'}
+  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:80, speed:2.8,dmg:40,dmg2:0,armor:8,marmor:2,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,dtype:'magical',tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
+  golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:120,dmg2:0,armor:15,marmor:15,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
+  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:240, speed:3.2,dmg:60,dmg2:40,armor:10,marmor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:3,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[],containers=[];
 let trader=null; // the hooded merchant — present only on floors divisible by 3

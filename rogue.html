@@ -1593,12 +1593,12 @@ function genLevel(fl,seedOverride){
 
 /* ========================= ENTITIES ============================== */
 const ETYPES={
-  grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:70,  speed:2.5, dmg:30,dmg2:0,armor:4, eva:0, range:1.25,xp:10,name:'Goblin',col:[0.45,0.85,0.30],wd:0.3,atkCd:0.7,kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
-  imp:   {tex:()=>texImp,    w:0.65, h:0.76, hp:50,  speed:3.5, dmg:25,dmg2:0,armor:2, eva:0, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.2,atkCd:0.5,kb:1.35,minFloor:1,tip:'Tiny, fragile, painfully fast'},
-  brute: {tex:()=>texBrute,  w:1, h:1.35, hp:140, speed:2, dmg:60,dmg2:0,armor:8, eva:0, range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
-  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:50,dmg2:0,armor:0,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,dtype:'magical',tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
-  golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:120,dmg2:0,armor:15,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
-  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:240, speed:3.2,dmg:60,dmg2:40,armor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:3,tip:'A chest that bites — fast, brutal, guards real loot'}
+  grunt: {tex:()=>texGoblin, w:0.85,h:0.95, hp:70,  speed:2.5, dmg:30,dmg2:0,armor:4,marmor:4, eva:0, range:1.25,xp:10,name:'Goblin',col:[0.45,0.85,0.30],wd:0.3,atkCd:0.7,kb:1,     minFloor:1,tip:'Common fodder — dangerous in numbers'},
+  imp:   {tex:()=>texImp,    w:0.65, h:0.76, hp:50,  speed:3.5, dmg:25,dmg2:0,armor:2,marmor:2, eva:0, range:1.05,xp:12,name:'Imp',   col:[0.75,0.50,1.00],wd:0.2,atkCd:0.5,kb:1.35,minFloor:1,tip:'Tiny, fragile, painfully fast'},
+  brute: {tex:()=>texBrute,  w:1, h:1.35, hp:140, speed:2, dmg:60,dmg2:0,armor:8,marmor:8, eva:0, range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
+  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:50,dmg2:0,armor:0,marmor:0,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,dtype:'magical',tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
+  golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:120,dmg2:0,armor:15,marmor:15,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
+  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:240, speed:3.2,dmg:60,dmg2:40,armor:10,marmor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:3,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[],containers=[];
 let trader=null; // the hooded merchant — present only on floors divisible by 3
@@ -1806,7 +1806,7 @@ function makePlayer(){return {x:0,z:0,yaw:0,pitch:0,hp:BASE_MAXHP,maxhp:BASE_MAX
   level:1,xp:0,gold:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
-  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,aoe:0,
+  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,marmor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,aoe:0,
   mana:BASE_MAXMANA,maxmana:BASE_MAXMANA,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,
@@ -3070,7 +3070,7 @@ const SI={
   aoe:"<svg class='si' viewBox='0 0 12 12'><circle cx='6' cy='6' r='2.2' fill='#ffb066'/><path d='M6 0.4 V2.4 M6 9.6 V11.6 M0.4 6 H2.4 M9.6 6 H11.6 M2.2 2.2 L3.6 3.6 M8.4 8.4 L9.8 9.8 M9.8 2.2 L8.4 3.6 M3.6 8.4 L2.2 9.8' stroke='#ffb066' stroke-width='1.2'/></svg>" /* spiky burst, per the stats.md SI registry */
 };
 /* Stat hover descriptions — kept in sync with the description column in stats.md */
-const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',aoe:'Part of your hit damage splashes to enemies near the target',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:'Each point reduces damage taken by 5%',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
+const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',aoe:'Part of your hit damage splashes to enemies near the target',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:'Each point reduces damage taken by 5%',marmor:'Each point reduces MAGIC damage taken by 5%',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
 function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
 /* global hover handler for .stt — positions #stTip above the label, flips below near the top edge */
 (function(){
@@ -3788,6 +3788,7 @@ function renderPlayerCard(){
   if(player.hpRegen>0)rows.push([SI.hregen+tip('hregen','HP REGEN'),'<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push([SI.mregen+tip('mregen','MANA REGEN'),'<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
   if(player.armor>0)rows.push([SI.armor+tip('armor','ARMOR'),'<b>'+player.armor+' (\u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'% dmg)</b>']); /* armor (-dmg%): reduction = 1 − 0.95^armor */
+  if(player.marmor>0)rows.push([SI.armor+tip('marmor','MAGIC ARMOR'),'<b style="color:#cfa9ff">'+player.marmor+' (\u2212'+Math.round((1-Math.pow(0.95,player.marmor))*100)+'% magic dmg)</b>']); /* mirrors the armor row; borrows the armor icon */
   if(player.dr>0)rows.push([SI.dr+tip('dr','BLOCK'),'<b>-'+Math.round(player.dr)+' dmg/hit</b>']);
   if(player.thorns>0)rows.push([SI.thorns+tip('thorns','THORNS'),'<b>'+Math.round(player.thorns*100)+'% reflect</b>']);
   if(player.invulnBonus>0)rows.push([SI.mercy+tip('mercy','MERCY'),'<b>+'+player.invulnBonus.toFixed(1)+'s</b>']);
@@ -3947,6 +3948,7 @@ function showEnemyStats(){
       '<div class="bc-row"><span>HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
       '<div class="bc-row"><span>DMG</span><b>'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
       (t.armor>0?'<div class="bc-row"><span>ARMOR</span><b>'+t.armor+' (\u00d7'+Math.pow(0.95,t.armor).toFixed(2)+' dmg taken)</b></div>':'')+
+      (t.marmor>0?'<div class="bc-row"><span>MAGIC ARMOR</span><b>'+t.marmor+' (\u00d7'+Math.pow(0.95,t.marmor).toFixed(2)+' magic dmg taken)</b></div>':'')+
       (t.eva>0?'<div class="bc-row"><span>EVASION</span><b>'+Math.round(t.eva*100)+'%</b></div>':'')+
       '<div class="bc-row"><span>SPD</span><b>'+t.speed.toFixed(2)+'</b></div>'+
       '<div class="bc-row"><span>XP</span><b>'+enemyXp(key)+'</b></div>'+
@@ -4481,7 +4483,8 @@ function gainXp(n){
 }
 /* damage types: 'physical' (weapons, non-wraith enemies, weapon-scaling skills whirl/omnislash),
    'magical' (spells + wraith bolts), 'chaos' (reserved — no sources yet).
-   ARMOR (both directions) only mitigates physical; magical/chaos ignore it entirely. */
+   ARMOR (both directions) only mitigates physical; MAGIC ARMOR (both directions) only
+   mitigates magical; chaos ignores both. */
 function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
   const t=ETYPES[e.type];
   const dt=dtype||'physical';
@@ -4498,8 +4501,11 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
      flat armor piercing (int) is deducted from the enemy's armor first, floor 0.
      Armor is PHYSICAL-ONLY: magical/chaos damage skips the curve entirely */
   const eAr=dt==='physical'?Math.max(0,(t.armor||0)+DIFF.arm-Math.max(0,player.armorPiercing)):0;  /* DIFF.arm shifts enemy armor by difficulty */
-  const rawDmg=dmg; /* hit dmg before this enemy's armor — aoe splash is a % of THIS */
+  const rawDmg=dmg; /* hit dmg before any mitigation — aoe splash is a % of THIS */
   if(eAr>0)dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,eAr)));
+  /* enemy MAGIC armor: same ×0.95/pt curve, magical damage only (piercing/DIFF do not touch it) */
+  const eMA=dt==='magical'?(t.marmor||0):0;
+  if(eMA>0)dmg=Math.max(1,Math.round(dmg*Math.pow(0.95,eMA)));
   e.hp-=dmg;e.flash=1;
   const kb=(t.kb||1)*(crit?7:4.5)*player.kbMul;
   e.kx+=nx*kb;e.kz+=nz*kb;
@@ -4553,13 +4559,13 @@ function hurtPlayer(parts,src){
     sfx('dodge');
     return;
   }
-  /* per part: difficulty mod → armor/block (BOTH physical-only: magical hits skip the
-     0.95^armor curve and the flat dr subtraction entirely) → thorns reflect physical parts only.
-     One i-frame window and one HP float for the summed total */
+  /* per part: difficulty mod → armor (physical) / marmor (magical) → thorns reflect
+     physical parts only. One i-frame window and one HP float for the summed total */
   let dmg=0;
   for(const[raw,dt]of parts){
     let d=raw*DIFF.dm;
-    d=Math.max(1,Math.round(dt==='physical'?d*Math.pow(0.95,player.armor)-player.dr:d));
+    /* physical: ×0.95^armor then flat dr; magical: ×0.95^marmor (no dr); chaos: raw */
+    d=Math.max(1,Math.round(dt==='physical'?d*Math.pow(0.95,player.armor)-player.dr:dt==='magical'?d*Math.pow(0.95,player.marmor):d));
     dmg+=d;
     /* thorns only reflect PHYSICAL damage — a wraith's magical bolt burns you without spiking back */
     if(dt==='physical'&&src&&player.thorns>0&&src.state!=='dead')damageEnemy(src,d*player.thorns,false,0,0);
@@ -5576,6 +5582,7 @@ function updateStats(){
     (player.skillCdMul!==1?'<br>'+IC.dash+tip('skcd','SKILL CD')+' <b>'+(player.skillCdMul<1?'\u2212':'+')+Math.round((1-player.skillCdMul)*100)+'%</b>':'')+
     (player.evasion>0?'<br>'+IC.spd+tip('eva','EVASION')+' <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+
     (player.armorPiercing>0?'<br>'+IC.dmg+tip('apierce','ARMOR PIERCING')+' <b style="color:#ffb066">'+player.armorPiercing+'</b>':'')+
+    (player.marmor>0?'<br>'+IC.armor+tip('marmor','MAGIC ARMOR')+' <b style="color:#cfa9ff">'+player.marmor+'</b>':'')+
     (player.aoe>0?'<br>'+IC.thorns+tip('aoe','AOE')+' <b style="color:#ffb066">'+Math.round(player.aoe*100)+'%</b>':'')+
     (player.luck>0?'<br>'+IC.crit+tip('luck','LUCK')+' <b style="color:#ffd75e">+'+player.luck+'</b>':''); /* HUD line only while the stat is non-zero */
   const tags=[];

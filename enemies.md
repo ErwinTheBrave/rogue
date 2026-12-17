@@ -25,12 +25,19 @@ damage number and thorns reflection reflect the mitigated damage. Armor does **n
 depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 (Goblin ×0.90 · Brute
 ×0.77 · Mimic ×0.81 · Golem ×0.54; Imp and Wraith have none — the wraith is incorporeal).
 
+Every type also has **`marmor` (magic armor) mirroring its armor value** (Goblin 4 · Imp 2 · Brute 8 ·
+Wraith 0 · Golem 15 · Mimic 10): same ×0.95/pt curve but it mitigates **magical** damage only — the
+two curves are mutually exclusive per hit's `dtype` in `damageEnemy` (armor piercing and `DIFF.arm`
+shift physical armor only, marmor is untouched by both). The bestiary shows a `MAGIC ARMOR` row
+under ARMOR whenever `marmor > 0`.
+
 ### Damage types (mixed hits)
 
 Attacks carry a `dtype` — the **Wraith's** whole bolt is `magical` (`dtype:'magical'` in `ETYPES`), so armor/dr and
-thorns never touch it. The **Mimic** is different: `dmg2:40` adds a second magical part to every bite, so one hit is
+thorns never touch it; **marmor** does (player side `player.marmor`, enemy side the type's `marmor = armor`).
+The **Mimic** is different: `dmg2:40` adds a second magical part to every bite, so one hit is
 **60 physical + 40 magical** (`dmg2` scales with floor like `dmg`). On the player side `hurtPlayer(parts)` resolves each
-part separately — armor/`dr` reduce only the physical part, thorns reflect only the physical part — while evasion rolls
+part separately — armor/`dr` reduce only the physical part, **marmor only the magical part**, thorns reflect only the physical part — while evasion rolls
 **once** for the whole attack and one i-frame window covers it (the damage float shows the summed total). Bestiary shows
 `60 phys + 40 mag` for the mimic. All other types have `dmg2:0`.
 

@@ -1125,7 +1125,6 @@ function buildWorld(){
     const isDoor=secretDoorSet.has(j*GW+i);
     const isMoss=lrng()<0.13;
     let col=[0.40*varr,0.385*varr,0.36*varr];
-    if(isMoss)col=[0.29*varr,0.37*varr,0.25*varr]; // mossy stone: faint green cast UNDER the moss layer
     if(isDoor)col=col.map(k=>k*0.72);              // door: darker stone so the dense moss layer reads
     const bot=col.map(k=>k*0.5),top=col.map(k=>k*1.05);
     // each exposed face: [P0 (bottom-left corner), U (horizontal, 1 tile), outward normal]

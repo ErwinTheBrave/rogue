@@ -1899,7 +1899,7 @@ function makePlayer(){return {x:0,z:0,yaw:0,pitch:0,hp:BASE_MAXHP,maxhp:BASE_MAX
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,marmor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,aoe:0,
   mana:BASE_MAXMANA,maxmana:BASE_MAXMANA,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
-  invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,
+  invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,magicPower:1,slowOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
   skillOrder:['magicbolt'],skillCd:{},skillLv:{}};} /* STARTING SKILL: magic bolt (common) in slot 1; chests hide the rest */
 let player=makePlayer();
@@ -3161,7 +3161,7 @@ const SI={
   aoe:"<svg class='si' viewBox='0 0 12 12'><circle cx='6' cy='6' r='2.2' fill='#ffb066'/><path d='M6 0.4 V2.4 M6 9.6 V11.6 M0.4 6 H2.4 M9.6 6 H11.6 M2.2 2.2 L3.6 3.6 M8.4 8.4 L9.8 9.8 M9.8 2.2 L8.4 3.6 M3.6 8.4 L2.2 9.8' stroke='#ffb066' stroke-width='1.2'/></svg>" /* spiky burst, per the stats.md SI registry */
 };
 /* Stat hover descriptions — kept in sync with the description column in stats.md */
-const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',aoe:'Part of your hit damage splashes to enemies near the target',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:()=> 'Each point cuts PHYSICAL damage taken 5% — total \u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'% right now',
+const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',mpwr:'Multiplies damage and healing of magic skills',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',aoe:'Part of your hit damage splashes to enemies near the target',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:()=> 'Each point cuts PHYSICAL damage taken 5% — total \u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'% right now',
  marmor:()=> 'Each point cuts MAGIC damage taken 5% — total \u2212'+Math.round((1-Math.pow(0.95,player.marmor))*100)+'% right now',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
 function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
 /* global hover handler for .stt — positions #stTip above the label, flips below near the top edge */
@@ -3872,6 +3872,7 @@ function renderPlayerCard(){
     [SI.dash+tip('dash','DASH CD'),'<b>'+(4.0*player.dashCdMul).toFixed(2)+'s</b>'],
     [SI.skcd+tip('skcd','SKILL CD'),'<b>'+(player.skillCdMul<1?'\u2212':'+')+Math.round((1-player.skillCdMul)*100)+'%</b>'] /* skill cd reduction stat: shown as % shorter/longer than base */
   ];
+  if(player.magicPower!==1)rows.push([SI.mana+tip('mpwr','MAGIC PWR'),'<b style="color:#54a8ff">'+(player.magicPower<1?'\u2212':'+')+Math.round(Math.abs(player.magicPower-1)*100)+'%</b>']); /* magic power stat: % boost to magic skill effects; hidden at the ×1.00 baseline */
   if(player.evasion>0)rows.push([SI.spd+tip('eva','EVASION'),'<b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>']); /* hidden at the 0 baseline */
   if(player.armorPiercing>0)rows.push([SI.dmg+tip('apierce','ARMOR PIERCING'),'<b style="color:#ffb066">'+player.armorPiercing+' pts (enemy armor −'+player.armorPiercing+')</b>']); /* hidden at the 0 baseline */
   if(player.aoe>0)rows.push([SI.thorns+tip('aoe','AOE'),'<b>'+Math.round(player.aoe*100)+'% splash</b>']);
@@ -4250,10 +4251,14 @@ function playerAttack(){
 const MANA_REGEN=0.1;
 /* skill level: +20% effect per level (damage / heal amount), cast time & radius unchanged */
 function skLvl(id){return player.skillLv[id]||1;}
+/* magic power stat: player.magicPower multiplies the damage AND healing of magic skills;
+   the weapon-based physical skills (whirl/omnislash) are exempt */
+const PHYS_SKILLS=new Set(['whirl','omnislash']);
+function skPow(id){return PHYS_SKILLS.has(id)?1:player.magicPower;}
 const SKILLS={
   firanova:{glyph:'✹',col:'#ff9a4a',
     cast(){
-      const P=SKPARAMS.firanova,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('firanova');
+      const P=SKPARAMS.firanova,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('firanova')*skPow('firanova');
       sparkBurst(player.x,0.7,player.z,26,[1,0.55,0.15],5,1.2);
       let any=false;
       for(const e of enemies){
@@ -4269,7 +4274,7 @@ const SKILLS={
     }},
   frostnova:{glyph:'❆',col:'#7cd4ff',
     cast(){
-      const P=SKPARAMS.frostnova,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('frostnova');
+      const P=SKPARAMS.frostnova,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('frostnova')*skPow('frostnova');
       sparkBurst(player.x,0.7,player.z,30,[0.5,0.85,1],4,0.6);
       let any=false;
       for(const e of enemies){
@@ -4286,7 +4291,7 @@ const SKILLS={
   mend:{glyph:'✚',col:'#6dff8f',
     cast(){
       const P=SKPARAMS.mend;
-      const h=Math.round(player.maxhp*P.healPct*skLvl('mend'));
+      const h=Math.round(player.maxhp*P.healPct*skLvl('mend')*skPow('mend'));
       player.hp=Math.min(player.maxhp,player.hp+h);
       for(let i=0;i<16;i++)
         addP(player.x+(rng()-0.5)*0.6,0.2+rng()*1.2,player.z+(rng()-0.5)*0.6,
@@ -4323,7 +4328,7 @@ const SKILLS={
         if(d<best){best=d;cur=e;}
       }
       if(!cur)return false; // no target — don't burn the cooldown
-      const hit=new Set();let dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('chain');
+      const hit=new Set();let dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('chain')*skPow('chain');
       for(let k=0;k<P.maxTargets&&cur;k++){
         hit.add(cur);
         damageEnemy(cur,dmg,false,0,0,0,'magical',1);
@@ -4348,7 +4353,7 @@ const SKILLS={
         if(d<best){best=d;cur=e;}
       }
       if(!cur)return false; // no target — don't burn cd/mana
-      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('magicbolt');
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('magicbolt')*skPow('magicbolt');
       damageEnemy(cur,dmg,false,(cur.x-player.x)/Math.max(best,0.001),(cur.z-player.z)/Math.max(best,0.001),0,'magical',1);
       for(let k=0;k<8;k++){ // tracer sparks along the bolt path
         const t=k/8;
@@ -4363,7 +4368,7 @@ const SKILLS={
       const P=SKPARAMS.twinfang;
       const live=enemies.filter(e=>e.state!=='dead').map(e=>({e,d:Math.hypot(e.x-player.x,e.z-player.z)})).filter(o=>o.d<=P.range).sort((a,b)=>a.d-b.d).slice(0,P.maxTargets);
       if(!live.length)return false; // no target — don't burn cd/mana
-      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('twinfang');
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('twinfang')*skPow('twinfang');
       for(const o of live){
         damageEnemy(o.e,dmg,false,(o.e.x-player.x)/o.d,(o.e.z-player.z)/o.d,0,'magical',1);
         sparkBurst(o.e.x,o.e.h*0.6,o.e.z,8,[0.6,0.9,0.4],3,0.4);
@@ -4374,7 +4379,7 @@ const SKILLS={
     cast(){
       const P=SKPARAMS.impale;
       const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);let any=false;
-      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('impale');
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('impale')*skPow('impale');
       for(const e of enemies){
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z;
@@ -4395,7 +4400,7 @@ const SKILLS={
   soulharvest:{glyph:'☾',col:'#ff7a6a',
     cast(){
       const P=SKPARAMS.soulharvest;let n=0;
-      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('soulharvest');
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('soulharvest')*skPow('soulharvest');
       for(const e of enemies){
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
@@ -4404,14 +4409,14 @@ const SKILLS={
         addP(e.x,e.h*0.6,e.z,0,1.2,0,0.5,0.06,1,0.45,0.4,0.7,true); // soul wisp rises
       }
       if(!n)return false; // no souls to reap
-      const h=Math.round(player.maxhp*P.healPct*n*skLvl('soulharvest'));
+      const h=Math.round(player.maxhp*P.healPct*n*skLvl('soulharvest')*skPow('soulharvest'));
       player.hp=Math.min(player.maxhp,player.hp+h);
       spawnDmgScreen('+'+h,'heal');
       shake=Math.min(shake+0.3,1);sfx('cast');
     }},
   blizzard:{glyph:'❅',col:'#aee6ff',
     cast(){
-      const P=SKPARAMS.blizzard,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('blizzard');
+      const P=SKPARAMS.blizzard,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('blizzard')*skPow('blizzard');
       sparkBurst(player.x,0.7,player.z,34,[0.7,0.9,1],5,0.9);
       let any=false;
       for(const e of enemies){
@@ -4426,7 +4431,7 @@ const SKILLS={
     }},
   timewarp:{glyph:'◷',col:'#7affd4',
     cast(){
-      const P=SKPARAMS.timewarp,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('timewarp');
+      const P=SKPARAMS.timewarp,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('timewarp')*skPow('timewarp');
       let any=false;
       for(const e of enemies){
         if(e.state==='dead')continue;
@@ -4444,7 +4449,7 @@ const SKILLS={
     }},
   meteor:{glyph:'✸',col:'#ff7a1a',
     cast(){
-      const P=SKPARAMS.meteor,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('meteor');
+      const P=SKPARAMS.meteor,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('meteor')*skPow('meteor');
       sparkBurst(player.x,0.7,player.z,50,[1,0.45,0.1],7,1.6);
       let any=false;
       for(const e of enemies){
@@ -5711,6 +5716,7 @@ function updateStats(){
     IC.as+tip('as','ATK SPD')+' <b style="color:#4ade80">'+(player.baseAtkSpd/player.atkSpdMul*(rage?1.25:1)).toFixed(2)+'</b><span style="margin-left:2px">('+player.baseAtkSpd.toFixed(2)+')</span><br>'+
     IC.as+tip('aspd','ATK SPD MULT')+' <b>\u00d7'+(1/player.atkSpdMul).toFixed(2)+'</b>'+ /* HUD line only when the stat is modified */
     (player.skillCdMul!==1?'<br>'+IC.dash+tip('skcd','SKILL CD')+' <b>'+(player.skillCdMul<1?'\u2212':'+')+Math.round((1-player.skillCdMul)*100)+'%</b>':'')+
+    (player.magicPower!==1?'<br>'+IC.mana+tip('mpwr','MAGIC PWR')+' <b>'+(player.magicPower<1?'\u2212':'+')+Math.round(Math.abs(player.magicPower-1)*100)+'%</b>':'')+
     (player.evasion>0?'<br>'+IC.spd+tip('eva','EVASION')+' <b style="color:#9fd8ff">'+Math.round(player.evasion*100)+'%</b>':'')+
     (player.armorPiercing>0?'<br>'+IC.dmg+tip('apierce','ARMOR PIERCING')+' <b style="color:#ffb066">'+player.armorPiercing+'</b>':'')+
     (player.marmor>0?'<br>'+IC.marmor+tip('marmor','MAGIC ARMOR')+' <b style="color:#cfa9ff">'+player.marmor+'</b>':'')+

@@ -15,10 +15,11 @@ only the numbers below are doc-driven.
 
 ## Formula contract
 - **rarity** uses the power-up tiers: common / uncommon / magic / rare / epic / legendary — shown on tiles, tooltips and loot cards; chest skill drops roll rarity first (`rollRarity`) then pick an unknown skill of it
-- **Damage skills** (dmg/dmgPerLv present): per hit = `(dmg + player.level × dmgPerLv) × dmgMul × skillLv(id)`
+- **Damage skills** (dmg/dmgPerLv present): per hit = `(dmg + player.level × dmgPerLv) × dmgMul × skillLv(id) × magicPower` — `magicPower` is ×1.0 for the weapon-based physical skills (`PHYS_SKILLS` = whirl/omnislash in code)
 - **skillLv(id)** = skill level from duplicate drops (×1.2 per level) — `skLvl(id)` in code
+- **magicPower** = player stat (baseline ×1.00, `skPow(id)` in code): multiplies magic skill damage **and healing**; displayed as `%`, hidden at baseline; no in-game source yet
 - **r / range / arcRange** = radii in cells; **falloff** = damage lost at edge of radius; **burn/slow** = status seconds applied
-- **healPct** (mend): heal = `round(maxhp × healPct × skillLv(id))`
+- **healPct** (mend, soulharvest): heal = `round(maxhp × healPct [× n souls for soulharvest] × skillLv(id) × magicPower)`
 - **mult** (whirl): melee damage multiplier
 - **jumpFalloff / maxTargets** (chain): per-jump damage multiplier / max arc targets
 - A cast that finds no target must return `false` (refuses without burning cd/mana) — chain does this in code

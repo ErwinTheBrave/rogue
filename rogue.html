@@ -3078,7 +3078,7 @@ function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
   const el=document.createElement('div');el.id='stTip';document.body.appendChild(el);
   let cur=null;
   function show(t){
-    const raw=STIPS[t.dataset.stk];const desc=typeof raw==='function'?raw():raw||''; /* function entries read the live value (armor/marmor totals) */
+    const raw=STIPS[t.dataset.stk];const desc=t.dataset.tip||(typeof raw==='function'?raw():raw)||''; /* data-tip wins (per-enemy bestiary rows); function entries read the live player value */
     el.innerHTML='<b>'+t.textContent+'</b>'+desc;
     el.classList.remove('below');el.style.display='block';
     const r=t.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
@@ -3948,8 +3948,8 @@ function showEnemyStats(){
       '<img class="bc-img" src="'+t.tex()._cv.toDataURL()+'">'+
       '<div class="bc-row"><span>'+SI.hp+'HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
       '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b style="color:#4ade80">'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
-      (t.armor>0?'<div class="bc-row"><span>'+SI.armor+'ARMOR</span><b>'+t.armor+' (\u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% dmg)</b></div>':'')+ /* same icons + "armor (−dmg%)" format as the pause card */
-      (t.marmor>0?'<div class="bc-row"><span>'+SI.armor+'MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+' (\u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic dmg)</b></div>':'')+
+      (t.armor>0?'<div class="bc-row"><span class="stt" data-stk="armor" data-tip="Each point cuts PHYSICAL damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% physical damage">'+SI.armor+'ARMOR</span><b>'+t.armor+' (\u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% dmg)</b></div>':'')+ /* same icons + "armor (−dmg%)" format as the pause card; tip carries this enemy's % */
+      (t.marmor>0?'<div class="bc-row"><span class="stt" data-stk="marmor" data-tip="Each point cuts MAGIC damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic damage">'+SI.armor+'MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+' (\u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic dmg)</b></div>':'')+
       (t.eva>0?'<div class="bc-row"><span>'+SI.spd+'EVASION</span><b style="color:#9fd8ff">'+Math.round(t.eva*100)+'%</b></div>':'')+
       '<div class="bc-row"><span>'+SI.spd+'SPD</span><b>'+t.speed.toFixed(2)+'</b></div>'+
       '<div class="bc-row"><span>XP</span><b>'+enemyXp(key)+'</b></div>'+

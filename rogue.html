@@ -4034,7 +4034,7 @@ function showEnemyStats(){
     html+='<div class="bcard"><div class="bc-name" style="color:'+col+'">'+t.name+'</div>'+
       '<img class="bc-img" src="'+enemyIcon(key)+'">'+
       '<div class="bc-row"><span>'+SI.hp+'HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
-      '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b style="color:#4ade80">'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
+      '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b style="color:#4ade80">'+(t.dmg2?'<span style="color:#4ade80">'+Math.round(t.dmg*dmgM)+'</span> <span style="color:#e8c66a">+</span> <span style="color:#cfa9ff">'+Math.round(t.dmg2*dmgM)+'</span>':Math.round(t.dmg*dmgM))+'</b></div>'+
       (t.armor>0?'<div class="bc-row stt" data-title="ARMOR" data-tip="Each point cuts PHYSICAL damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% physical damage"><span>'+SI.armor+'ARMOR</span><b>'+t.armor+'</b></div>':'')+ /* whole row hovers; bare number, this enemy's % lives in the tip */
       (t.marmor>0?'<div class="bc-row stt" data-title="MAGIC ARMOR" data-tip="Each point cuts MAGIC damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic damage"><span>'+SI.marmor+'MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+'</b></div>':'')+
       (t.eva>0?'<div class="bc-row"><span>'+SI.spd+'EVASION</span><b style="color:#9fd8ff">'+Math.round(t.eva*100)+'%</b></div>':'')+

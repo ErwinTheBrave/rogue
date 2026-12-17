@@ -39,8 +39,8 @@ thorns never touch it; **marmor** does (player side `player.marmor`, enemy side 
 The **Mimic** is different: `dmg2:40` adds a second magical part to every bite, so one hit is
 **60 physical + 40 magical** (`dmg2` scales with floor like `dmg`). On the player side `hurtPlayer(parts)` resolves each
 part separately — armor/`dr` reduce only the physical part, **marmor only the magical part**, thorns reflect only the physical part — while evasion rolls
-**once** for the whole attack and one i-frame window covers it (the damage float shows the summed total). Bestiary shows
-`60 phys + 40 mag` for the mimic. All other types have `dmg2:0`.
+**once** for the whole attack and one i-frame window covers it (the damage float shows the summed total). The bestiary DMG row
+shows mixed hits as two coloured numbers — physical in green, magical in purple (`66 + 44` for the mimic on floor 5), single-type hits stay plain green. All other types have `dmg2:0`.
 
 ### Evasion
 

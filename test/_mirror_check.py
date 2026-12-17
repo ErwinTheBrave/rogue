@@ -45,7 +45,7 @@ f=lambda s:[float(x) for x in s.split(',')]
 SW=[dict(A=f(a),B=f(b),d=f(d),oA=f(oa),oB=f(ob),rA=float(ra),rB=float(rb),mx=float(mx)) for a,b,d,oa,ob,ra,rb,mx in rows]
 def pts(st,sw):
     p=pose(st,sw);M=chain(p)
-    return [P(M,(0,0,0.66)),P(M,(0.30*p[10],-0.28,-0.50))]
+    return [P(M,(0,0.72,0)),P(M,(0.30*p[10],-0.28,-0.50))]
 worst=0.0
 for i in range(14):
     st=0.13*i/13
@@ -53,3 +53,7 @@ for i in range(14):
     for j in range(2):
         worst=max(worst,abs(a[j][0]+b[j][0]),abs(a[j][1]-b[j][1]))
 print('rows',len(SW),'max mirror deviation:',round(worst,4))
+for k in (2,3):
+    for st in (0.0,0.065,0.13):
+        p=pts(st,SW[k])[0]
+        print(f'k{k} st={st}: tip ({p[0]:+.2f},{p[1]:+.2f})')

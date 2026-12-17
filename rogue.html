@@ -3079,7 +3079,7 @@ function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
   let cur=null;
   function show(t){
     const raw=STIPS[t.dataset.stk];const desc=t.dataset.tip||(typeof raw==='function'?raw():raw)||''; /* data-tip wins (per-enemy bestiary rows); function entries read the live player value */
-    el.innerHTML='<b>'+t.textContent+'</b>'+desc;
+    el.innerHTML='<b>'+(t.dataset.title||t.textContent)+'</b>'+desc; /* data-title for whole-row targets whose text includes the value */
     el.classList.remove('below');el.style.display='block';
     const r=t.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
     const x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8);
@@ -3788,8 +3788,8 @@ function renderPlayerCard(){
   if(player.lifesteal>0)rows.push([SI.ls+tip('ls','LIFESTEAL'),'<b>+'+Math.round(player.lifesteal*100)+'%</b>']);
   if(player.hpRegen>0)rows.push([SI.hregen+tip('hregen','HP REGEN'),'<b style="color:#e05a4a">+'+player.hpRegen.toFixed(1)+'/s</b>']);
   if(player.manaRegen>0)rows.push([SI.mregen+tip('mregen','MANA REGEN'),'<b style="color:#54a8ff">+'+player.manaRegen.toFixed(1)+'/s</b>']);
-  if(player.armor>0)rows.push([SI.armor+tip('armor','ARMOR'),'<b>'+player.armor+' (\u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'% dmg)</b>']); /* armor (-dmg%): reduction = 1 − 0.95^armor */
-  if(player.marmor>0)rows.push([SI.armor+tip('marmor','MAGIC ARMOR'),'<b style="color:#cfa9ff">'+player.marmor+' (\u2212'+Math.round((1-Math.pow(0.95,player.marmor))*100)+'% magic dmg)</b>']); /* mirrors the armor row; borrows the armor icon */
+  if(player.armor>0)rows.push([SI.armor+'ARMOR','<b>'+player.armor+'</b>',['armor','ARMOR']]); /* whole row hovers; the −dmg% lives in the tip, not the value */
+  if(player.marmor>0)rows.push([SI.armor+'MAGIC ARMOR','<b style="color:#cfa9ff">'+player.marmor+'</b>',['marmor','MAGIC ARMOR']]); /* mirrors the armor row; borrows the armor icon */
   if(player.dr>0)rows.push([SI.dr+tip('dr','BLOCK'),'<b>-'+Math.round(player.dr)+' dmg/hit</b>']);
   if(player.thorns>0)rows.push([SI.thorns+tip('thorns','THORNS'),'<b>'+Math.round(player.thorns*100)+'% reflect</b>']);
   if(player.invulnBonus>0)rows.push([SI.mercy+tip('mercy','MERCY'),'<b>+'+player.invulnBonus.toFixed(1)+'s</b>']);
@@ -3845,7 +3845,7 @@ function renderPlayerCard(){
   const html='<div class="pc">'+
     '<div class="pc-col"><div class="pc-head">THE DELVER</div>'+
       '<div class="pc-rows">'+
-        rows.map(r=>'<div class="pc-row"><span>'+r[0]+'</span>'+r[1]+'</div>').join('')+
+        rows.map(r=>'<div class="pc-row'+(r[2]?' stt" data-stk="'+r[2][0]+'" data-title="'+r[2][1]:'')+'"><span>'+r[0]+'</span>'+r[1]+'</div>').join('')+
         (tags.length?'<div class="pc-tags">'+tags.join(' \u00b7 ')+'</div>':'')+
       '</div>'+
     '</div>'+
@@ -3948,8 +3948,8 @@ function showEnemyStats(){
       '<img class="bc-img" src="'+t.tex()._cv.toDataURL()+'">'+
       '<div class="bc-row"><span>'+SI.hp+'HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
       '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b style="color:#4ade80">'+(t.dmg2?Math.round(t.dmg*dmgM)+' phys + '+Math.round(t.dmg2*dmgM)+' mag':Math.round(t.dmg*dmgM))+'</b></div>'+
-      (t.armor>0?'<div class="bc-row"><span class="stt" data-stk="armor" data-tip="Each point cuts PHYSICAL damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% physical damage">'+SI.armor+'ARMOR</span><b>'+t.armor+' (\u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% dmg)</b></div>':'')+ /* same icons + "armor (−dmg%)" format as the pause card; tip carries this enemy's % */
-      (t.marmor>0?'<div class="bc-row"><span class="stt" data-stk="marmor" data-tip="Each point cuts MAGIC damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic damage">'+SI.armor+'MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+' (\u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic dmg)</b></div>':'')+
+      (t.armor>0?'<div class="bc-row stt" data-title="ARMOR" data-tip="Each point cuts PHYSICAL damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% physical damage"><span>'+SI.armor+'ARMOR</span><b>'+t.armor+'</b></div>':'')+ /* whole row hovers; bare number, this enemy's % lives in the tip */
+      (t.marmor>0?'<div class="bc-row stt" data-title="MAGIC ARMOR" data-tip="Each point cuts MAGIC damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic damage"><span>'+SI.armor+'MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+'</b></div>':'')+
       (t.eva>0?'<div class="bc-row"><span>'+SI.spd+'EVASION</span><b style="color:#9fd8ff">'+Math.round(t.eva*100)+'%</b></div>':'')+
       '<div class="bc-row"><span>'+SI.spd+'SPD</span><b>'+t.speed.toFixed(2)+'</b></div>'+
       '<div class="bc-row"><span>XP</span><b>'+enemyXp(key)+'</b></div>'+

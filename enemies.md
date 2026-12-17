@@ -22,15 +22,15 @@ as-is; prose sections are documentation, not synced).
 Same curve as the player's armor: damage **taken** × `0.95^armor` per hit (each point removes 5% of the
 remaining damage, rounded, minimum 1). Applied in `damageEnemy` before HP subtraction, so the floating
 damage number and thorns reflection reflect the mitigated damage. Armor does **not** scale with floor
-depth, and the bestiary only shows the ARMOR row for enemies with armor > 0, in the same pause-card
-format `N (−dmg% dmg)` (Goblin `4 (−19% dmg)` · Brute `8 (−34% dmg)` · Mimic `10 (−40% dmg)` · Golem
-`15 (−54% dmg)`; Imp and Wraith show none — the wraith is incorporeal).
+depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 as a bare number —
+the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%` · Brute `−34%` ·
+Mimic `−40%` · Golem `−54%`; Imp and Wraith show none — the wraith is incorporeal).
 
 Every type also has **`marmor` (magic armor) mirroring its armor value** (Goblin 4 · Imp 2 · Brute 8 ·
 Wraith 0 · Golem 15 · Mimic 10): same ×0.95/pt curve but it mitigates **magical** damage only — the
 two curves are mutually exclusive per hit's `dtype` in `damageEnemy` (armor piercing and `DIFF.arm`
 shift physical armor only, marmor is untouched by both). The bestiary shows a `MAGIC ARMOR` row
-under ARMOR whenever `marmor > 0`.
+under ARMOR whenever `marmor > 0`, bare number + whole-row hover tip with the enemy's magic reduction.
 
 ### Damage types (mixed hits)
 

@@ -56,7 +56,7 @@ with sync_playwright() as pw:
       player.marmor=12; renderPlayerCard();
       const pc=document.getElementById('pcWrap').textContent;
       out.cardShown = pc.includes('MAGIC ARMOR');
-      out.cardVal = pc.includes('12') && pc.includes('46%'); // 1-0.95^12 = 46%
+      out.cardVal = pc.includes('12'); // value is the bare number; the 46% lives in the hover tip
       player.marmor=0; renderPlayerCard();
       out.cardHiddenAtZero = !document.getElementById('pcWrap').textContent.includes('MAGIC ARMOR');
 

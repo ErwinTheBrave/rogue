@@ -1529,9 +1529,9 @@ function genLevel(fl,seedOverride){
     for(let n=0;n<2;n++)if(placeChest())placed++;
     while(placed<2){const r2=pool[(placed+1)%pool.length];chests.push({x:r2.cx,z:r2.cy,opened:false,ph:0});placed++;}
     // 20% chance: one extra chest per floor — a mimic in disguise
-    // (floors 1-2 are mimic-free; the roll is still consumed to keep
-    // seed determinism unchanged)
-    if(rng()<0.2&&fl>=3){
+    // (gated to the mimic's minFloor — floors 1-2 are mimic-free; the roll
+    // is still consumed to keep seed determinism unchanged)
+    if(rng()<0.2&&fl>=ETYPES.mimic.minFloor){
       for(let a=0;a<30;a++){
         const rr=pool[Math.floor(rng()*pool.length)];
         const mi=rr.x+Math.floor(rng()*rr.w),mj=rr.y+Math.floor(rng()*rr.h);
@@ -1595,7 +1595,7 @@ const ETYPES={
   brute: {tex:()=>texBrute,  w:1, h:1.35, hp:140, speed:2, dmg:60,armor:8, eva:0, range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:3,tip:'Heavy hitter, long slow windup'},
   wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:50,armor:0,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:4,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
   golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:280, speed:1.75,dmg:120,armor:15,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:6,tip:'Knockback-proof juggernaut, drops loot'},
-  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:240, speed:3.2,dmg:100,armor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:1,tip:'A chest that bites — fast, brutal, guards real loot'}
+  mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:240, speed:3.2,dmg:100,armor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:3,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[],containers=[];
 let trader=null; // the hooded merchant — present only on floors divisible by 3

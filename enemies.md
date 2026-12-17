@@ -15,7 +15,7 @@ as-is; prose sections are documentation, not synced).
 | `brute` | Brute | **140** | **60** | 8 | 0 | 2 | 1.55 | 0.35 | 1.0 | 3 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
 | `wraith` | Wraith | **100** | **50** | 0 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 4 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion |
 | `golem` | Golem | **280** | **120** | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 6 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
-| `mimic` | Mimic | **240** | **100** | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 1 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
+| `mimic` | Mimic | **240** | **100** | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 3 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot |
 
 ### Armor
 
@@ -77,7 +77,10 @@ base stats (a secret-nest golem on floors 3–5 spawns unbuffed). The bestiary a
 
 ## Bonus / ambush spawns
 
-- **Mimics** hide in chests (20% chance of one extra chest per floor is a mimic). On reveal (`revealMimic`) it spawns with the **same floor scaling as normal spawns** (HP ×(1+0.07(f−1)), DMG ×(1+0.05(f−1)) — the former ×1.4 HP / ×1.15 DMG ambush bonus was removed), instantly in `chase` state with no windup grace (`atkCd` 0.3) — it ambushed you.
+- **Mimics** hide in chests (20% chance of one extra chest per floor is a mimic, gated to `fl >= minFloor` = 3 —
+floors 1–2 are mimic-free; the roll is still consumed to keep seed determinism). On reveal (`revealMimic`) it spawns with the
+**same per-type floor scaling as normal spawns** (`scaleFor('mimic', fl)`, from its minFloor 3 — the former ×1.4 HP / ×1.15 DMG
+ambush bonus was removed), instantly in `chase` state with no windup grace (`atkCd` 0.3) — it ambushed you.
 - **Golem nests** in secret chambers (30% of chambers roll chest / portal / golem nest).
 
 ## Gold drops (on kill, from `damageEnemy`)

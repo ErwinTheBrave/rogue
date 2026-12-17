@@ -70,7 +70,9 @@ Other timing values:
 
 - Enemy count per floor: `min(4 + floor*2, 18)`.
 - Mix weights (floor-gated): `grunt` 10 · `imp` 5 (f≥4) · `brute` 5 (f≥3) · `wraith` 6 (f≥4) · `golem` `3+min(f−6,5)` (f≥6).
-- HP multiplier: `1 + 0.07×(floor−1)` · DMG multiplier: `1 + 0.05×(floor−1)`.
+- HP multiplier: `1 + 0.07×(floor−minFloor)` · DMG multiplier: `1 + 0.05×(floor−minFloor)` —
+each type scales from the floor it can first appear on (`scaleFor()` in `genLevel`), clamped at
+base stats (a secret-nest golem on floors 3–5 spawns unbuffed). The bestiary and mimic ambush use the same helper.
 - Spawn positions: random free cells in non-start rooms, ≥9 cells from the player start.
 
 ## Bonus / ambush spawns

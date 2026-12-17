@@ -1444,7 +1444,8 @@ function genLevel(fl,seedOverride){
         secretPortals.push({x:cx,z:cz,door});
       }else if(fl>=3){
         door.reward='golem';
-        spawnEnemy('golem',cx,cz,1+0.07*(fl-1),1+0.05*(fl-1));
+        const[gh,gd]=scaleFor('golem',fl);
+        spawnEnemy('golem',cx,cz,gh,gd);
       }else{
         // no golem nests on floors 1-2 (early-floor protection): a rolled
         // nest becomes a treasure chest instead
@@ -1479,9 +1480,8 @@ function genLevel(fl,seedOverride){
       bx:cd.i+0.5+cd.dx*(0.52+0.30*tsa),by:1.52-0.32+0.30*tca,
       bz:cd.j+0.5+cd.dz*(0.52+0.30*tsa)});
   }
-  // enemies — deeper floors get nastier mixes, and everything scales up
+  // enemies — deeper floors get nastier mixes; each type scales from its own minFloor
   const count=Math.min(4+fl*2,18);
-  const hpM=1+0.07*(fl-1),dmgM=1+0.05*(fl-1);
   const mix=[['grunt',10],
     ['imp',fl>=4?5:0],
     ['brute',fl>=3?5:0],
@@ -1507,7 +1507,8 @@ function genLevel(fl,seedOverride){
       if(Math.hypot(nx-startPos.x,nz-startPos.z)>=9&&free(nx,nz,need)){x=nx;z=nz;}
     }
     if(!free(x,z,0.35))continue;
-    spawnEnemy(type,x,z,hpM,dmgM);
+    const[eh,ed]=scaleFor(type,fl);
+    spawnEnemy(type,x,z,eh,ed);
   }
   // treasure chests — two per floor, in non-start rooms
   {
@@ -1621,6 +1622,9 @@ function roomAt(x,z){
   for(const r of rooms)if(i>=r.x&&i<r.x+r.w&&j>=r.y&&j<r.y+r.h)return r;
   return null;
 }
+/* per-type floor scaling: each enemy scales from the floor it can first appear on
+   (its minFloor) — offset clamped at 0 so early nest golems never fall below base stats */
+function scaleFor(type,fl){const d=Math.max(0,fl-(ETYPES[type].minFloor||1));return[1+0.07*d,1+0.05*d];}
 function spawnEnemy(type,x,z,hpMul,dmgMul){
   const t=ETYPES[type];
   const hp=Math.max(1,Math.round(t.hp*(hpMul||1)));
@@ -3518,8 +3522,8 @@ function revealMimic(c){
       0.5+rng()*0.5,0.05+rng()*0.06,gold?0.95:0.42,gold?0.72:0.27,gold?0.22:0.11,0.95,5,gold);
   }
   sfx('growl');sfx('secret');
-  const hpM=(1+0.07*(floorNum-1)),dmgM=(1+0.05*(floorNum-1)); // no ambush bonus — same floor scaling as normal spawns
-  spawnEnemy('mimic',c.x,c.z,hpM,dmgM);
+  const[mh,md]=scaleFor('mimic',floorNum); // no ambush bonus — same floor scaling as normal spawns
+  spawnEnemy('mimic',c.x,c.z,mh,md);
   const e=enemies[enemies.length-1];
   e.state='chase';e.atkCd=0.3; // no windup grace — it ambushed you
   toast('A MIMIC!','red');
@@ -3921,7 +3925,7 @@ function skDragEnd(){
   }
 }
 function showEnemyStats(){
-  const fl=floorNum,hpM=1+0.07*(fl-1),dmgM=1+0.05*(fl-1);
+  const fl=floorNum;
   const alive={};
   for(const e of enemies)if(e.state!=='dead')alive[e.type]=(alive[e.type]||0)+1;
   let any=false,html='<div class="sw-cards">';
@@ -3929,6 +3933,7 @@ function showEnemyStats(){
     const t=ETYPES[key];
     // below the type's natural minFloor it only shows if a secret-room golem nest was found
     if(fl<t.minFloor){if(!(key==='golem'&&golemNestSeenFloor))continue;}
+    const[hpM,dmgM]=scaleFor(key,fl);
     if(key==='mimic'&&!mimicSeenFloor)continue; // mimic stays hidden until revealed this floor
     any=true;
     const n=alive[key]||0;

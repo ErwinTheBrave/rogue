@@ -61,6 +61,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .dmgnum.hurt{color:#ff5040;font-size:calc(22px*var(--us))}
 .dmgnum.heal{color:#6dff8f}
 .dmgnum.miss{color:#9fd8ff;font-style:italic;font-size:calc(21px*var(--us))}
+.dmgnum.magic{color:#cfa9ff;text-shadow:0 2px 3px #000,0 0 10px rgba(170,110,255,.65)}
 @keyframes floatUp{0%{opacity:1;margin-top:0}70%{opacity:1}100%{opacity:0;margin-top:-52px}}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 42%,rgba(190,0,0,.62) 100%);opacity:0;transition:opacity .55s ease-out}
 #vig.low{animation:lowpulse 1.1s ease-in-out infinite}
@@ -370,7 +371,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 <div id="err"></div>
 <script>
 "use strict";
-const GAME_VERSION='0.8';
+const GAME_VERSION='0.9';
 /* ============================== DOM ============================== */
 const $=id=>document.getElementById(id);
 const canvas=$('gl'), mapCv=$('map'), mapCtx=mapCv.getContext('2d');
@@ -1896,7 +1897,7 @@ function makePlayer(){return {x:0,z:0,yaw:0,pitch:0,hp:BASE_MAXHP,maxhp:BASE_MAX
   level:1,xp:0,gold:0,
   atkCd:0,swingT:9,swingKind:3,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
-  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,marmor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,aoe:0,
+  baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,wMd:null,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,marmor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,aoe:0,
   mana:BASE_MAXMANA,maxmana:BASE_MAXMANA,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,magicPower:1,slowOnHit:false,
@@ -2051,7 +2052,7 @@ const ITEMS={
        python sync_items.py
      Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE/DOC_DESC; hand-rolled literals
      in ITEMS may carry stale bonuses and are wiped at load below. */
-  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','hregen','mregen','mmax','critDmg','apierce','aoe','luck'];
+  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','hregen','mregen','mmax','critDmg','apierce','marmor','mpow','aoe','luck'];
   const DOC_BONUS={
   adderring:{aspd:0.1,crit:0.07},
   bandedaxe:{critDmg:0.05,kb:1.25},
@@ -2059,7 +2060,7 @@ const ITEMS={
   bastionhelm:{armor:8,hp:50,vis:-1},
   battlewraps:{armor:2,dmgPct:0.05},
   blackiron:{armor:15,spd:-0.1,thorns:0.25},
-  bloodfang:{armor:10,dmgPct:0.08,hp:35},
+  bloodfang:{armor:10,dmgPct:0.08,marmor:5},
   bloodstone:{hregen:0.5,ls:0.05},
   bonecharm:{dashCd:0.9},
   brassloop:{luck:1},
@@ -2070,11 +2071,11 @@ const ITEMS={
   claymore:{aoe:0.15,critDmg:0.1},
   clothhood:{hp:20},
   copperband:{hregen:0.2},
-  dawnbreaker:{aoe:0.4,aspd:0.2,dmgPct:0.2,ls:0.1},
-  deepcrown:{hp:40,mmax:60,mregen:0.6},
+  dawnbreaker:{aoe:0.4,dmgPct:0.2,ls:0.1,mpow:0.3},
+  deepcrown:{mmax:60,mpow:0.2,mregen:0.6},
   dragonbone:{armor:15,dr:15,spd:-0.15,thorns:0.4},
   dragoneye:{crit:0.15,critDmg:0.5,dr:5,ls:0.1},
-  dreadhelm:{armor:10,hp:80,vis:1.5},
+  dreadhelm:{armor:10,hp:80,marmor:6},
   dreamcirclet:{mmax:25,mregen:0.2},
   duskrender:{crit:0.1,critDmg:0.15,ls:0.05},
   eagleye:{crit:0.03,critDmg:0.05},
@@ -2082,12 +2083,12 @@ const ITEMS={
   eclipsereaver:{aoe:0.35,aspd:0.12,dmgPct:0.15},
   embersilk:{hp:40,hregen:0.5},
   emberwall:{armor:12,dr:12,spd:-0.15},
-  eternalshroud:{armor:15,dr:10,hregen:2,spd:-0.1},
+  eternalshroud:{armor:15,dr:10,hregen:2,marmor:12},
   farsight:{mregen:0.3,vis:1},
-  firstking:{armor:5,aspd:-0.15,dr:30,spd:-0.1},
+  firstking:{armor:7,aspd:-0.15,dr:20,marmor:7},
   firststar:{hregen:1,ls:0.1,thorns:0.3,vis:2},
   forcegaunt:{armor:5,dmgPct:0.1,kb:1.25},
-  ghostweave:{armor:10,dr:5,hregen:1.2},
+  ghostweave:{armor:10,eva:0.15,hregen:1.2},
   giantgrip:{armor:8,aspd:-0.08,dmgPct:0.15},
   gloomfang:{aspd:0.1,critDmg:0.07,ls:0.05},
   glovelets:{armor:1},
@@ -2100,7 +2101,7 @@ const ITEMS={
   ironblade:{dmgPct:0.05},
   ironhelm:{armor:3,hp:20},
   jerkin:{armor:3},
-  kingseal:{apierce:5,aspd:0.25,eva:0.2,hregen:2},
+  kingseal:{apierce:5,aspd:0.25,eva:0.2,mpow:0.2},
   leathcap:{armor:1},
   lionarmor:{armor:15,hp:100,hregen:1,thorns:0.45},
   luckybead:{luck:1},
@@ -2108,49 +2109,49 @@ const ITEMS={
   martyrband:{apierce:3,critDmg:0.2,ls:0.1},
   moonlit:{aspd:-0.1,dr:7},
   moonstone:{mmax:10,mregen:0.2},
-  mosstread:{dr:4,spd:0.05},
+  mosstread:{marmor:4,spd:0.05},
   mountainheart:{hregen:0.8,ls:0.07,thorns:0.25},
-  nightgrips:{armor:10,crit:0.15,dmgPct:0.15,kb:1.5},
+  nightgrips:{armor:10,crit:0.15,dmgPct:0.15,marmor:8},
   nightreaver:{aspd:0.1,crit:0.05,critDmg:0.25},
   ragcloak:{hp:30},
   riftcharm:{dashCd:0.85,mmax:15},
-  ruinpendant:{hregen:1.5,mmax:50,mregen:0.7,skillCd:0.75},
+  ruinpendant:{mmax:50,mpow:0.2,mregen:0.7,skillCd:0.75},
   runegreatblade:{apierce:3,crit:0.07},
   rustgreatsword:{dmgPct:0.05},
   sandals:{dashCd:0.9},
   shadowfist:{dmgPct:0.07,hp:25},
-  silkrobe:{armor:5,hp:25},
+  silkrobe:{armor:5,marmor:5},
   silversaber:{aspd:0.07,crit:0.07},
-  skyfall:{aoe:0.25,critDmg:0.3,kb:1.35},
+  skyfall:{aoe:0.25,kb:1.35,mpow:0.25},
   slateband:{aspd:0.05,ls:0.03},
-  sovereign:{hp:50,mmax:75,mregen:1,vis:3},
+  sovereign:{mmax:75,mpow:0.3,mregen:1,skillCd:0.75},
   spikes:{armor:3,thorns:0.1},
   spikewall:{armor:7,dr:5,thorns:0.2},
   stalkers:{dashCd:0.7,eva:0.18,spd:0.12},
-  stormcrown:{armor:14,hp:100,mmax:30,mregen:0.3},
-  stormguard:{armor:10,dr:8,thorns:0.24},
+  stormcrown:{armor:14,hp:100,marmor:10,mregen:0.3},
+  stormguard:{armor:10,dr:8,marmor:10},
   stormstrider:{dashCd:0.6,dr:6,spd:0.2},
-  stormtalis:{dashCd:0.75,mmax:35,mregen:0.5},
+  stormtalis:{mmax:35,mpow:0.12,mregen:0.5},
   studdedvest:{armor:3,hp:20},
   sunsever:{apierce:6,aspd:0.15,crit:0.1,critDmg:0.4},
   swiftstep:{dashCd:0.8,spd:0.1},
   tactigloves:{crit:0.03,kb:1.15},
   talonbeast:{hregen:0.6,ls:0.06,thorns:0.15},
-  thorncrown:{hp:25,mmax:40,mregen:0.4},
+  thorncrown:{marmor:5,mmax:40,mregen:0.4},
   thunderfists:{aspd:-0.12,crit:0.1,dmgPct:0.25},
   thurering:{crit:0.08,critDmg:0.15,eva:0.08},
   titangants:{armor:15,aspd:-0.1,dmgPct:0.2,hp:60},
   toothneck:{hregen:0.3,ls:0.03},
   tortoise:{armor:8,dr:4,spd:-0.1},
-  vampdoublet:{armor:9,dr:6,hregen:1},
+  vampdoublet:{armor:9,hregen:1,marmor:9},
   vitalsignet:{dr:3,hregen:0.7,ls:0.07},
   voidsignet:{aspd:0.15,crit:0.05,critDmg:0.3},
   watchhelm:{mmax:15,vis:1},
   westwind:{armor:10,dashCd:0.5,eva:0.3,spd:0.25},
   woodaxe:{critDmg:0.05},
   workgloves:{hp:10},
-  worldbreaker:{apierce:8,crit:0.15,critDmg:0.25,dmgPct:0.15},
-  worldwaker:{armor:12,dashCd:0.7,dr:7,hp:50},
+  worldbreaker:{apierce:8,crit:0.15,dmgPct:0.15,mpow:0.25},
+  worldwaker:{armor:12,dr:7,hp:50,marmor:10},
   wornboots:{dr:2},
   wyrmscale:{dr:10,spd:-0.14,thorns:0.35}
 };
@@ -2158,7 +2159,7 @@ const ITEMS={
   bandedaxe:[40,74,0.95],
   claymore:[32,57,1.1],
   cleaver:[22,48,1.1],
-  dawnbreaker:[48,76,1.4],
+  dawnbreaker:[48,76,1.4,12,15],
   duskrender:[64,106,0.95],
   echosaber:[32,46,1.7],
   eclipsereaver:[70,114,1],
@@ -2169,10 +2170,10 @@ const ITEMS={
   runegreatblade:[48,82,1.1],
   rustgreatsword:[34,62,1],
   silversaber:[26,40,1.5],
-  skyfall:[38,58,1.35],
+  skyfall:[38,58,1.35,7,10],
   sunsever:[46,70,1.5],
   woodaxe:[26,49,1.2],
-  worldbreaker:[84,132,1.1]
+  worldbreaker:[74,122,1.05,20,35]
 };
   const DOC_PRICE={
   adderring:400,
@@ -2386,7 +2387,7 @@ const ITEMS={
     const it=ITEMS[id];
     for(const k of BONUS_FIELDS)delete it[k]; /* wipe stale hand-rolled bonuses */
     const b=DOC_BONUS[id];if(b)Object.assign(it,b);
-    const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];}
+    const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];if(w.length>3)it.mdmg=[w[3],w[4]];}
     const p=DOC_PRICE[id];if(p!==undefined)it.price=p; /* price is an item property (items.md) */
     const dsc=DOC_DESC[id];if(dsc)it.desc=dsc; /* hover description (items.md) */
   }
@@ -2925,8 +2926,9 @@ function recalcEquipment(hard){
   player.baseDmg=w?w.dmg[0]:22;
   player.dmgAdd=w?w.dmg[1]-w.dmg[0]:8;
   player.baseAtkSpd=w?w.atkSpd:1.5;
+  player.wMd=w&&w.mdmg?w.mdmg:null; /* weapon bonus magic damage range (items.md "N-M magic dmg") */
   /* sum bonuses from every equipped item */
-  const n={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1};
+  const n={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,marmor:0,mpow:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1};
   for(const s of INV_SLOTS){
     const it=inventory[s]?ITEMS[inventory[s]]:null;if(!it)continue;
     n.hp+=it.hp||0;n.dr+=it.dr||0;n.crit+=it.crit||0;n.ls+=it.ls||0;n.spd+=it.spd||0;
@@ -2935,13 +2937,14 @@ function recalcEquipment(hard){
     n.armor+=it.armor||0;
     n.hregen+=it.hregen||0;n.mregen+=it.mregen||0;n.mmax+=it.mmax||0;n.cdmg+=it.critDmg||0;
     n.eva+=it.eva||0;n.apierce+=it.apierce||0;n.aoe+=it.aoe||0;n.luck+=it.luck||0;
+    n.marmor+=it.marmor||0;n.mpow+=it.mpow||0;
     if(it.kb)n.kbM*=it.kb;
     if(it.dashCd)n.dashM*=it.dashCd;
     if(it.skillCd)n.skCdM*=it.skillCd;
   }
   /* hard=true (run reset): `player` is a brand-new factory object at baseline, so
      the gear totals sitting in eqTot are stale — compare against zeros, not eqTot */
-  const ZERO={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1};
+  const ZERO={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,marmor:0,mpow:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1};
   const o=hard?ZERO:eqTot;
   const dHp=n.hp-o.hp;
   if(dHp>0&&!hard)player.hp+=dHp; /* equipping HP gear heals the gained amount (never on a reset) */
@@ -2949,6 +2952,7 @@ function recalcEquipment(hard){
   if(player.hp>player.maxhp)player.hp=player.maxhp;
   player.dr=Math.max(0,player.dr+n.dr-o.dr); /* flat: subtracted from each incoming hit */
   player.armor=Math.max(0,player.armor+n.armor-o.armor); /* flat armor points: −5% dmg taken each */
+  player.marmor=Math.max(0,player.marmor+n.marmor-o.marmor); /* magic armor: −5% MAGIC dmg taken each */
   player.critBonus+=n.crit-o.crit;
   player.lifesteal+=n.ls-o.ls;
   player.speedMul=Math.max(0.2,player.speedMul+n.spd-o.spd);
@@ -2966,6 +2970,7 @@ function recalcEquipment(hard){
   player.aoe=Math.max(0,player.aoe+n.aoe-o.aoe); /* gear aoe: % of raw hit dmg splashed nearby (damageEnemy) */
   player.luck=Math.max(0,player.luck+n.luck-o.luck); /* gear luck: rarity floor + gold bonus (rollRarity, luckGoldMul) */
   player.skillCdMul*=n.skCdM/o.skCdM; /* skill cd gear; same convention as the Chrono Sigil power */
+  player.magicPower=Math.max(0,player.magicPower+n.mpow-o.mpow); /* gear magic power: +% to magic dmg/heal (skPow) */
   player.invulnBonus=Math.max(0,player.invulnBonus+n.invuln-o.invuln);
   player.kbMul*=n.kbM/o.kbM;
   player.dashCdMul*=n.dashM/o.dashM;
@@ -2998,6 +3003,9 @@ function itemStatLines(it){
   if(it.mmax)L.push(SI.mana+'+'+it.mmax+' max mana');
   if(it.eva)L.push(SI.spd+'+'+Math.round(it.eva*100)+'% evasion');
   if(it.apierce)L.push(SI.dmg+'+'+it.apierce+' armor piercing');
+  if(it.mdmg)L.push(SI.book+'+'+it.mdmg[0]+'\u2013'+it.mdmg[1]+' magic dmg');
+  if(it.marmor)L.push(SI.marmor+'+'+it.marmor+' magic armor');
+  if(it.mpow)L.push(SI.book+'+'+Math.round(it.mpow*100)+'% magic power');
   if(it.aoe)L.push(SI.thorns+'+'+Math.round(it.aoe*100)+'% aoe splash');
   if(it.luck)L.push(SI.luck+'+'+it.luck+' luck');
   return L;
@@ -3862,7 +3870,7 @@ function renderPlayerCard(){
     ['GOLD','<b style="color:#e8c66a">'+player.gold+'</b>'],
     [SI.hp+tip('hp','HP'),'<b>'+Math.ceil(player.hp)+' / '+player.maxhp+'</b>'],
     [SI.mana+tip('mana','MANA'),'<b style="color:#54a8ff">'+Math.floor(player.mana)+' / '+player.maxmana+'</b>'],
-    [SI.dmg+tip('dmg','DMG'),'<span><b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span></span>'],
+    [SI.dmg+tip('dmg','DMG'),'<span><b style="color:#4ade80">'+Math.round(player.baseDmg*dm)+'\u2013'+Math.round((player.baseDmg+player.dmgAdd)*dm)+'</b><span style="margin-left:2px">('+player.baseDmg+'\u2013'+(player.baseDmg+player.dmgAdd)+')</span>'+(player.wMd?' <span style="color:#cfa9ff">+'+player.wMd[0]+'–'+player.wMd[1]+' magic</span>':'')+'</span>'],
     [SI.dmg+tip('dmgMul','DMG MULT'),'<b>\u00d7'+dm.toFixed(2)+'</b>'],
     [SI.crit+tip('crit','CRIT'),'<b>'+Math.round((0.10+player.critBonus)*100)+'%</b>'],
     [SI.crit+tip('critDmg','CRIT DMG'),'<b style="color:#ff9d2e">'+Math.round(player.critDmg*100)+'%</b>'],
@@ -4223,6 +4231,12 @@ function playerAttack(){
     let dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*player.dmgMul*(rage?1.5:1);
     if(crit)dmg*=player.critDmg;
     damageEnemy(e,dmg,crit,tgtux,tgtuz);
+    /* weapon bonus magic damage: separate 'magical' hit — no crit, enemy marmor mitigates,
+       magic power amplifies, always lands (magical rule); never splashes (noSplash) */
+    if(player.wMd&&e.state!=='dead'){
+      const md=(player.wMd[0]+Math.floor(rng()*(player.wMd[1]-player.wMd[0]+1)))*player.dmgMul*player.magicPower;
+      damageEnemy(e,md,false,tgtux,tgtuz,true,'magical',true);
+    }
     if(player.slowOnHit&&e.state!=='dead')e.slowT=2;
     if(player.burnOnHit&&e.state!=='dead')e.burnT=3;
     if(player.lifesteal>0)player.hp=Math.min(player.maxhp,player.hp+dmg*player.lifesteal);
@@ -4627,7 +4641,7 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
   e.kx+=nx*kb;e.kz+=nz*kb;
   if(e.state==='idle'||e.state==='return'){e.state='chase';e.chaseT=0;} // getting hit always wakes it up
   bloodBurst(e.x,e.h*0.55,e.z,nx,nz,crit?22:12);
-  spawnDmg(e.x,e.h+0.25,e.z,Math.round(dmg),crit?'crit':'');
+  spawnDmg(e.x,e.h+0.25,e.z,Math.round(dmg),dt==='magical'?'magic':(crit?'crit':''));
   sfx(crit?'crit':'hit');
   /* aoe: a % of the hit's RAW damage (pre-armor) splashes to every other live enemy
      within 2 cells of the struck one — each splash rolls its own evasion/armor,

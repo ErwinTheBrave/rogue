@@ -38,16 +38,16 @@ with sync_playwright() as pw:
       // --- enemies: marmor is its own value (≠ armor); magical rolls marmor, physical rolls armor ---
       player.marmor=0; enemies.length=0;
       const mk=(type)=>{const e={type,x:9,z:9,h:.85,hp:1e6,maxhp:1e6,state:'chase',kx:0,kz:0,flash:0,xp:10};enemies.push(e);return e;};
-      const golem=mk('golem');            // armor 15, marmor 5
+      const golem=mk('golem');            // armor 15, marmor 15
       const brute=mk('brute');            // armor 8, marmor 3
       damageEnemy(golem,100,false,1,0,0,'magical',1);
-      out.golemMag = Math.round(1e6-golem.hp);   // round(100*0.95^5) = 77
+      out.golemMag = Math.round(1e6-golem.hp);   // round(100*0.95^15) = 46
       damageEnemy(brute,100,false,1,0,0,'physical');
       out.brutePhys = Math.round(1e6-brute.hp);  // 0.95^8 = 66 — and NOT further cut by marmor
-      // wraith: armor 0, marmor 4 -> magical cut, physical would be full
+      // wraith: armor 8, marmor 2 -> magical cut, physical would be full
       const wr=mk('wraith');
       damageEnemy(wr,100,false,1,0,0,'magical',1);
-      out.wraithMag = Math.round(1e6-wr.hp);     // round(100*0.95^4) = 81
+      out.wraithMag = Math.round(1e6-wr.hp);     // round(100*0.95^2) = 90
 
       // --- ETYPES: marmor values are the doc's, independent of armor ---
       out.marmorMap = Object.fromEntries(Object.entries(ETYPES).map(([k,t])=>[k,t.marmor]));
@@ -76,8 +76,8 @@ print(json.dumps(results, indent=1))
 ok = (results['baseMarmor']==0 and results['afterReset']==0 and results['inPlayer']
       and results['magBase']==100 and results['magMit']==60 and results['physIgnored']==100
       and results['mixed']==64
-      and results['golemMag']==77 and results['brutePhys']==66 and results['wraithMag']==81
-      and results['marmorMap']=={'grunt':2,'imp':4,'brute':3,'wraith':4,'golem':5,'mimic':4}
+      and results['golemMag']==46 and results['brutePhys']==66 and results['wraithMag']==90
+      and results['marmorMap']=={'grunt':2,'imp':4,'brute':3,'wraith':2,'golem':15,'mimic':10}
       and results['cardShown'] and results['cardVal'] and results['cardHiddenAtZero']
       and results['hudShown'] and results['hudVal'] and results['hudHiddenAtZero']
       and not results['pageerrors'])

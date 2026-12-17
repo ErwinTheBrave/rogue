@@ -1733,25 +1733,26 @@ let hitstop=0,shake=0,fovKick=0,tGlobal=0;
 let transition=null;        // {t,phase}
 let fieldTimer=0;
 
+/* THE PLAYER FACTORY. A run starts from a BRAND-NEW object, never from a reset
+   list — a stat that exists here exists in the next run at its baseline value,
+   so forgetting one in a reset list (the old maxhp bug) is impossible.
+   Nothing may hold a reference to the object: read `player.x` off the binding. */
 const BASE_MAXHP=100,BASE_MAXMANA=50; /* run-start pools: level-ups, power-ups and gear all add on top */
-const player={x:0,z:0,yaw:0,pitch:0,hp:BASE_MAXHP,maxhp:BASE_MAXHP,
+function makePlayer(){return {x:0,z:0,yaw:0,pitch:0,hp:BASE_MAXHP,maxhp:BASE_MAXHP,
   level:1,xp:0,gold:0,
   atkCd:0,swingT:9,swingKind:0,dashT:0,dashCd:0,invuln:0,bobT:0,moving:0,
   dx:0,dz:0,
   baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,thorns:0,evasion:0,armorPiercing:0,luck:0,aoe:0,
-  mana:50,maxmana:50,hpRegen:0,manaRegen:0,
+  mana:BASE_MAXMANA,maxmana:BASE_MAXMANA,hpRegen:0,manaRegen:0,
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,slowOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
-  skillOrder:['magicbolt'],skillCd:{},skillLv:{}}; /* STARTING SKILL: magic bolt (common) in slot 1; chests hide the rest */
-function resetPlayerStats(){
-  Object.assign(player,{baseDmg:22,dmgAdd:8,baseAtkSpd:1.5,dmgMul:1,speedMul:1,atkSpdMul:1,critBonus:0,critDmg:1.5,lifesteal:0,dr:0,armor:0,
-    maxhp:BASE_MAXHP,mana:BASE_MAXMANA,maxmana:BASE_MAXMANA,hpRegen:0,manaRegen:0,
-    thorns:0,vision:BASE_VISION,invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,evasion:0,armorPiercing:0,luck:0,aoe:0,slowOnHit:false,
-    burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false});
-  player.skillOrder=['magicbolt'];player.skillCd={};player.skillLv={};
+  skillOrder:['magicbolt'],skillCd:{},skillLv:{}};} /* STARTING SKILL: magic bolt (common) in slot 1; chests hide the rest */
+let player=makePlayer();
+function resetPlayerStats(){ /* new run: fresh player, fresh inventory, powers cleared */
+  player=makePlayer();
   for(const k in owned)delete owned[k];
-  resetInventory();recalcEquipment(true);
+  resetInventory();recalcEquipment(true); /* hard: eqTot is stale, maxhp came from the factory */
 }
 
 /* --------------------- items & inventory ----------------------- */
@@ -2784,8 +2785,8 @@ function recalcEquipment(hard){
     if(it.dashCd)n.dashM*=it.dashCd;
     if(it.skillCd)n.skCdM*=it.skillCd;
   }
-  /* hard=true (run reset): every stat field INCLUDING maxhp was just set back to
-     baseline, so the previous gear totals are stale — compare against zeros, not eqTot */
+  /* hard=true (run reset): `player` is a brand-new factory object at baseline, so
+     the gear totals sitting in eqTot are stale — compare against zeros, not eqTot */
   const ZERO={hp:0,dr:0,armor:0,crit:0,ls:0,spd:0,aspd:0,dmgPct:0,thorns:0,invuln:0,vis:0,hregen:0,mregen:0,mmax:0,cdmg:0,eva:0,apierce:0,aoe:0,luck:0,kbM:1,dashM:1,skCdM:1};
   const o=hard?ZERO:eqTot;
   const dHp=n.hp-o.hp;
@@ -5656,9 +5657,8 @@ function startGame(){
   floorNum=1;kills=0;runTime=0;
   if(urlSeed===null)runSeed=(Math.random()*2147483647)|0;
   newRunStats();
-  player.level=1;player.xp=0;player.gold=0;
-  resetPlayerStats(); /* resets maxhp/maxmana to baseline too */
-  player.hp=player.maxhp;player.invuln=0;player.atkCd=0;player.swingT=9; /* full HP on the NEW baseline */
+  resetPlayerStats(); /* brand-new player object (factory) — level/xp/gold/pools all baseline */
+  player.hp=player.maxhp;player.invuln=0;player.atkCd=0;player.swingT=9; /* full HP on the new baseline */
   chestOpen=false;chestNear=null;tradeOpen=false;traderNear=null;
   $('chestOv').classList.add('hidden');
   $('tradeOv').classList.add('hidden');

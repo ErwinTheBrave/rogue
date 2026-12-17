@@ -42,10 +42,14 @@ with sync_playwright() as pw:
           st['mh']==mhPower+item['hp'] and st['hp']==1+item['hp'] and st['eq']==item['hp'], str((st,item)))
 
     # 5) THE REGRESSION: a new run wipes the leaked max hp (and max mana)
+    pg.evaluate("player.__probe='stale'; player.berserk=true; player.gold=999;")
     pg.evaluate("startGame()"); pg.wait_for_timeout(400)
     st = pg.evaluate("({mh:player.maxhp,hp:player.hp,mm:player.maxmana,mp:player.mana,lv:player.level,eq:eqTot.hp,owned:Object.keys(owned).length})")
     check('new run after a big run: maxhp back to 100, hp full, level 1, gear/powers cleared',
           st=={'mh':100,'hp':100,'mm':50,'mp':50,'lv':1,'eq':0,'owned':0}, str(st))
+    st = pg.evaluate("({probe:player.__probe===undefined,berserk:player.berserk,gold:player.gold,sk:player.skillOrder.join()+','+Object.keys(player.skillLv).length})")
+    check('new run is a FRESH object: no stale fields, flags/skills/gold at baseline',
+          st=={'probe':True,'berserk':False,'gold':0,'sk':'magicbolt,0'}, str(st))
 
     # 6) restarting twice in a row stays clean
     pg.evaluate("startGame()"); pg.wait_for_timeout(300)

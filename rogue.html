@@ -266,6 +266,10 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .swp-grid>.lootcard{margin:0}
 .swp-grid .obtn{width:100%;letter-spacing:2px;padding:calc(13px*var(--us)) calc(8px*var(--us))}
 .swp-arrow{align-self:center;color:#7d86a0;font-size:calc(20px*var(--us))}
+/* skill-replace prompt: the 5 owned skills as a wrapping row of clickable cards */
+.skswap-row{display:flex;flex-wrap:wrap;gap:calc(14px*var(--us));justify-content:center}
+.skswap-row .lootcard{width:calc(178px*var(--us));padding:calc(14px*var(--us)) calc(10px*var(--us));cursor:pointer;transition:transform .1s ease}
+.skswap-row .lootcard:hover{transform:translateY(-3px)}
 .btnrow{display:flex;gap:calc(18px*var(--us));justify-content:center;margin-top:calc(24px*var(--us))}
 .obtn{padding:calc(13px*var(--us)) calc(26px*var(--us));border:2px solid #5a6275;border-radius:6px;background:rgba(20,24,36,.92);color:#cdd4e2;font-family:monospace;letter-spacing:3px;font-size:calc(13px*var(--us));cursor:pointer;transition:transform .1s ease,border-color .1s ease}
 .obtn:hover{transform:translateY(-2px)}
@@ -364,7 +368,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
   <div id="lootBody"></div>
 </div>
 <div id="lootOv2" class="overlay hidden">
-  <h1 style="font-size:calc(30px*var(--us));letter-spacing:calc(10px*var(--us))">YOU ALREADY CARRY ONE</h1>
+  <h1 id="lootTitle2" style="font-size:calc(30px*var(--us));letter-spacing:calc(10px*var(--us))">YOU ALREADY CARRY ONE</h1>
   <div class="sub" id="lootSub2"></div>
   <div id="lootBody2"></div>
 </div>
@@ -3400,13 +3404,14 @@ function openChest(c){
     sc.className='lootcard';
     sc.style.borderColor=sk.col;
     sc.style.boxShadow='0 0 18px '+sk.col+'55';
+    const full=player.skillOrder.length>=5; /* bar already full → the take offers a replacement */
     const nSlot=player.skillOrder.length+1;
     /* a newly found skill is learned at LV 1 (player.skillLv[skId]=1 on take) —
        the card must show that, not skLvl+1 which read as a phantom upgrade */
     sc.innerHTML='<div class="skglyph" style="color:'+sk.col+'">'+sk.glyph+'</div>'+
       '<div class="pn">'+P.name+'</div>'+
-      '<div class="rn" style="color:'+sk.col+'">'+SKPARAMS[skId].rar.toUpperCase()+' \u00b7 NEW SKILL \u00b7 SLOT '+nSlot+' \u00b7 LV '+skLvl(skId)+'</div>'+
-      '<div class="pd">'+dico(P.desc)+'<br>KEY '+nSlot+' \u00b7 CD '+P.cd+'s \u00b7 '+P.mp+' MP'+(skStatNums(skId)?'<br>'+skStatNums(skId):'')+'</div>';
+      '<div class="rn" style="color:'+sk.col+'">'+SKPARAMS[skId].rar.toUpperCase()+' \u00b7 '+(full?'SKILL BAR FULL \u00b7 REPLACES A KNOWN SKILL':'NEW SKILL \u00b7 SLOT '+nSlot)+' \u00b7 LV '+skLvl(skId)+'</div>'+
+      '<div class="pd">'+dico(P.desc)+'<br>'+(full?'':'KEY '+nSlot+' \u00b7 ')+'CD '+P.cd+'s \u00b7 '+P.mp+' MP'+(skStatNums(skId)?'<br>'+skStatNums(skId):'')+'</div>';
     body.appendChild(sc);
   }
   const gl=document.createElement('div');
@@ -3431,6 +3436,7 @@ function openChest(c){
       msg=(msg?msg+'  \u00b7  ':'')+SKPARAMS[skId].name+' learned \u2014 press '+(player.skillOrder.length)+' to cast';
     }
     if(!it){
+      if(skId&&player.skillOrder.length>=5){showSkillSwap(skId);return;} // bar full → ask which skill to replace
       if(msg)toast(msg,'gold');
       else toast('+'+goldAmt+' gold','gold');
       lockPointer();return;
@@ -3455,6 +3461,7 @@ function showSwap(newId){
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
   const it=ITEMS[newId],cur=ITEMS[inventory[it.slot]];
   const col=rarCol(it.rarity);
+  $('lootTitle2').textContent='YOU ALREADY CARRY ONE';
   $('lootSub2').textContent=(SLOT_LABEL[it.slot]||it.slot).toUpperCase()+' SLOT';
   const body=$('lootBody2');body.innerHTML='';
   /* one grid: comparison cards on top row, KEEP/EQUIP directly below their own card, same width */
@@ -3491,6 +3498,56 @@ function showSwap(newId){
   });
   cmp.appendChild(keep);cmp.appendChild(swap);
   body.appendChild(cmp);
+  $('lootOv2').classList.remove('hidden');
+}
+/* skill bar already has 5 skills: ask which known skill the new one replaces */
+function showSkillSwap(newId){
+  /* re-pause: the caller (chest loot / wizard buy handler) unpauses before handing over */
+  chestOpen=true;paused=true;
+  if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
+  const sk=SKILLS[newId],P=SKPARAMS[newId];
+  $('lootTitle2').textContent='SKILL BAR FULL';
+  $('lootSub2').textContent=P.rar.toUpperCase()+' \u00b7 '+P.name.toUpperCase()+' \u2014 CHOOSE A SKILL TO REPLACE';
+  const body=$('lootBody2');body.innerHTML='';
+  const wrap=document.createElement('div');wrap.className='skswap-row';
+  player.skillOrder.forEach((oldId,i)=>{
+    const os=SKILLS[oldId],OP=SKPARAMS[oldId];
+    const c=document.createElement('div');
+    c.className='lootcard';
+    c.style.borderColor=os.col;
+    c.style.boxShadow='0 0 18px '+os.col+'44';
+    c.innerHTML='<div class="skglyph" style="color:'+os.col+'">'+os.glyph+'</div>'+
+      '<div class="pn">'+OP.name+'</div>'+
+      '<div class="rn" style="color:'+os.col+'">'+OP.rar.toUpperCase()+' \u00b7 LV '+skLvl(oldId)+' \u00b7 SLOT '+(i+1)+'</div>'+
+      '<div class="pd">'+(skStatNums(oldId)||OP.desc)+'</div>'+
+      '<div class="rn" style="color:#e8c66a">REPLACE WITH '+P.name.toUpperCase()+'</div>';
+    c.addEventListener('click',()=>{
+      $('lootOv2').classList.add('hidden');
+      player.skillOrder[i]=newId;player.skillCd[newId]=0;player.skillLv[newId]=1;
+      buildSkillBar();refreshSkillbar();
+      sfx('pickup');
+      toast(OP.name+' replaced by '+P.name,'gold');
+      if(tradeOpen){chestOpen=true;paused=true;return;} // the shop stays open behind this prompt
+      chestOpen=false;paused=false;
+      lastStatsKey='';updateStats();
+      lockPointer();
+    });
+    wrap.appendChild(c);
+  });
+  body.appendChild(wrap);
+  const row=document.createElement('div');row.className='btnrow';
+  const keep=document.createElement('button');
+  keep.className='obtn';keep.textContent='KEEP ALL FIVE';
+  keep.addEventListener('click',()=>{
+    $('lootOv2').classList.add('hidden');
+    toast(P.name+' discarded','');
+    if(tradeOpen){chestOpen=true;paused=true;return;} // the shop stays open behind this prompt
+    chestOpen=false;paused=false;
+    lastStatsKey='';updateStats();
+    lockPointer();
+  });
+  row.appendChild(keep);
+  body.appendChild(row);
   $('lootOv2').classList.remove('hidden');
 }
 function equipItem(id){
@@ -3628,19 +3685,30 @@ function buyTraderItem(i){
   const tp=traderPrice(s);
   if(player.gold<tp){sfx('hurt');toast('Not enough gold','red');return;}
   if(s.kind==='skill'){
-    // known spell → level it up; unknown → learn it (needs a free skill slot)
+    // known spell → level it up; unknown → learn it, or replace a known one when the bar is full
     if(player.skillOrder.includes(s.id)){
       player.skillLv[s.id]=(player.skillLv[s.id]||1)+1;
       refreshSkillbar();
-    }else if(player.skillOrder.length<5){
-      player.skillOrder.push(s.id);player.skillCd[s.id]=0;player.skillLv[s.id]=1;
-      buildSkillBar();refreshSkillbar();
-    }else{sfx('hurt');toast('Skill bar full — cannot learn','red');return;}
-    player.gold-=tp;s.sold=true;
+      player.gold-=tp;s.sold=true;
+      runStats.trades++;
+      sfx('gem');
+      toast('Learned '+SKPARAMS[s.id].name+' for '+tp+' gold','gold');
+      renderTrade();
+      lastStatsKey='';updateStats();
+      return;
+    }
+    player.gold-=tp;s.sold=true; // charged up front, like a bought item
     runStats.trades++;
     sfx('gem');
-    toast('Learned '+SKPARAMS[s.id].name+' for '+tp+' gold','gold');
-    renderTrade();
+    if(player.skillOrder.length<5){
+      player.skillOrder.push(s.id);player.skillCd[s.id]=0;player.skillLv[s.id]=1;
+      buildSkillBar();refreshSkillbar();
+      toast('Learned '+SKPARAMS[s.id].name+' for '+tp+' gold','gold');
+    }else{
+      // bar full → replacement prompt on top of the shop (KEEP ALL FIVE = spell lost, like a kept item)
+      renderTrade();
+      showSkillSwap(s.id);
+    }
     lastStatsKey='';updateStats();
     return;
   }

@@ -14,7 +14,7 @@ as-is; prose sections are documentation, not synced).
 | `imp` | Imp | **50** | **15** | **10**| 2 | 4 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
 | `archer` | Goblin Archer | **55** | **25** | 0 | 2 | 3 | 0.15 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 3 | `35 + floor×1.5` | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 15% evasion |
 | `hobgoblin` | Hobgoblin | **130** | **55** | 0 | 8 | 5 | 0 | 2.4 | 1.3 | 0.4 | 0.95 | 4 | `40 + floor×2` | 0.95×1.05 | 0.75 | Armored goblin — heavy plate, solid melee bruiser |
-| `shaman` | Goblin Shaman | **80** | **0** | **25** | 3 | 6 | 0.1 | 2.5 | 6.0 (min 3.0) | 0.5 | 1.4 | 6 | `60 + floor×2` | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **heal pulse**: every 1s heals every enemy within 5 (itself included) by 10 |
+| `shaman` | Goblin Shaman | **100** | **0** | **35** | 3 | 8 | 0.1 | 2.5 | 6.0 (min 3.0) | 0.5 | 1.4 | 6 | `60 + floor×2` | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **heal pulse**: every 1s heals every enemy within 5 (itself included) by 10 |
 | `brute` | Brute | **180** | **80** | 0 | 10 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
 | `wraith` | Wraith | **100** | **0** | **50** | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magic damage |
 | `golem` | Golem | **400** | **160** | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
@@ -30,7 +30,7 @@ the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%`
 Goblin Shaman `−14%` · Hobgoblin `−34%` · Brute `−40%` · Mimic `−40%` · Golem `−64%`; Imp and Wraith show none — the wraith is incorporeal).
 
 Every type also has its **own `marmor` (magic armor), independent of armor** (Goblin 2 · Imp 4 ·
-Goblin Archer 3 · Goblin Shaman 6 · Hobgoblin 5 · Brute 3 · Wraith 2 · Golem 15 · Mimic 10 — armored brutes stay soft
+Goblin Archer 3 · Goblin Shaman 8 · Hobgoblin 5 · Brute 3 · Wraith 2 · Golem 15 · Mimic 10 — armored brutes stay soft
 to magic, the magical imp/wraith resist it): same ×0.95/pt curve but it mitigates **magical**
 damage only — the two curves are mutually exclusive per damage part type in `hurtPlayer`/`damageEnemy` (armor
 piercing and `DIFF.arm` shift physical armor only, marmor is untouched by both). The bestiary shows
@@ -45,11 +45,11 @@ magical part** (player side `player.marmor`), thorns reflect only the physical p
 rolls **once** for the whole attack and one i-frame window covers it (the damage float shows the
 summed total).
 The **Wraith** and the **Goblin Shaman** put everything into the magic field (`dmg:0` with
-`dmg2:50` / `dmg2:25`) — their bolts are pure magic damage.
+`dmg2:50` / `dmg2:35`) — their bolts are pure magic damage.
 The **Mimic** mixes both: `dmg2:50` adds a magic part to every bite, so one hit is
 **70 physical + 50 magical**. Everyone else is plain physical (`dmg2:0`).
 The bestiary DMG row shows the parts — physical green, magic purple (`70 + 50` for the mimic,
-a bare purple `50` for the wraith/shaman). Projectiles carry the caster's
+bare purple `50`/`35` for the wraith/shaman). Projectiles carry the caster's
 `[[dmg,'physical'],[dmg2,'magical']]` parts (zero parts omitted) and resolve them at hit the same
 way — the **Goblin Archer's** arrows are plain physical, so armor/dr/thorns mitigate them exactly
 like a melee hit; only the projectile's glow is warm instead of the wraith's cyan.

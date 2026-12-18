@@ -89,7 +89,7 @@ with sync_playwright() as pw:
 
       // --- 5) goblin shaman: magic ranged LV 6 + heal pulse config ---
       const sm = ETYPES.shaman;
-      out.shamanMagic = sm.ranged === true && !sm.dtype && sm.dmg === 0 && sm.dmg2 === 25 && sm.projSpeed > 0;
+      out.shamanMagic = sm.ranged === true && !sm.dtype && sm.dmg === 0 && sm.dmg2 === 35 && sm.projSpeed > 0;
       out.wraithMagic = ETYPES.wraith.dmg === 0 && ETYPES.wraith.dmg2 === 50 && !ETYPES.wraith.dtype;
       out.shamanLv = sm.minFloor === 6;
       out.shamanHealCfg = sm.healEvery === 1 && sm.healAmt === 10 && sm.healR === 5;

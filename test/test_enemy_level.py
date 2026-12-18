@@ -105,6 +105,37 @@ with sync_playwright() as pw:
       }
       out.smEarly = smEarly; out.smSeen = smSeen;
 
+      // --- 5b) orc captain: melee LV 8 + non-stacking damage aura ---
+      const cap = ETYPES.captain;
+      out.capMelee = !cap.ranged && cap.auraDmg === 0.1 && cap.auraR === 5;
+      out.capLv = cap.minFloor === 8;
+      floorNum = 8;
+      out.xpCap = enemyXp('captain') === 70 + 8 * 2.5;
+      // spawn gate: no captain below f8, some appear by f10
+      let capEarly = 0, capSeen = 0;
+      for(const fl of [1,5,7,8,9,10]){
+        for(let s=1;s<=4;s++){
+          window.reproFloor(s*17+fl, fl); floorNum = fl;
+          for(const e of enemies){ if(e.type==='captain'){ capSeen++; if(fl<8) capEarly++; } }
+        }
+      }
+      out.capEarly = capEarly; out.capSeen = capSeen;
+      // aura behaviour: +0.1 in range, max-not-sum, self included, dead excluded
+      enemies.length = 0;
+      spawnEnemy('orc', 10.5, 10.5);
+      const orcE = enemies[0];
+      out.auraNone = captainAura(orcE) === 0;
+      spawnEnemy('captain', 30.5, 30.5);
+      out.auraFar = captainAura(orcE) === 0;           // outside radius 5
+      spawnEnemy('captain', 11.5, 10.5);
+      out.auraOne = captainAura(orcE) === 0.1;         // inside radius
+      spawnEnemy('captain', 12.0, 10.5);
+      out.auraNonStack = captainAura(orcE) === 0.1;    // two captains — still +10%
+      out.auraSelf = captainAura(enemies[2]) === 0.1;  // captain buffs itself
+      for(const e of enemies) if(e.type === 'captain') e.state = 'dead';
+      out.auraDead = captainAura(orcE) === 0;
+      enemies.length = 0;
+
       // --- 6) the sprite pass actually requests labels while enemies are on screen ---
       window.reproFloor(42, 1); floorNum = 1;
       // put the player next to the first enemy, facing it
@@ -115,6 +146,7 @@ with sync_playwright() as pw:
       spawnEnemy('archer', e0.x + 1.2, e0.z + 0.4);
       spawnEnemy('hobgoblin', e0.x - 1.2, e0.z + 0.4);
       spawnEnemy('shaman', e0.x, e0.z + 0.8);
+      spawnEnemy('captain', e0.x - 0.4, e0.z + 1.0);
       const orig = enemyLabelTex;
       let calls = 0;
       enemyLabelTex = (...a) => { calls++; return orig(...a); };
@@ -144,6 +176,13 @@ with sync_playwright() as pw:
     chk('shaman heal config 1s / 10hp / r5', res.get('shamanHealCfg'))
     chk('shaman XP formula 60+2f', res.get('xpShaman'))
     chk('no shaman below floor 6, some seen by f8', res.get('smEarly')==0 and res.get('smSeen',0)>0)
+    chk('captain: melee, LV 8, aura config', res.get('capMelee') and res.get('capLv'))
+    chk('captain XP formula 70+2.5f', res.get('xpCap'))
+    chk('no captain below floor 8, some seen by f10', res.get('capEarly')==0 and res.get('capSeen',0)>0)
+    chk('aura: none without captain / far captain', res.get('auraNone') and res.get('auraFar'))
+    chk('aura: +10% in range, self included', res.get('auraOne') and res.get('auraSelf'))
+    chk('aura: does not stack with two captains', res.get('auraNonStack'))
+    chk('aura: dead captains excluded', res.get('auraDead'))
 
     # --- shaman heal pulse behaviour: driven through updateEnemies directly ---
     heal = pg.evaluate("""() => {

@@ -3303,7 +3303,7 @@ const POWERUPS=[
   {id:'ghost', r:'epic', name:'Ghost Walk', desc:'+15% {eva}evasion and +15% {spd}move speed', f:()=>{player.evasion+=0.15;player.speedMul+=0.15;}},
   {id:'gale', r:'epic', name:'Gale Stride', desc:'+15% {spd}move speed, {dash}dash cooldown -20% and +10% {eva}evasion', f:()=>{player.speedMul+=0.15;player.dashCdMul*=0.8;player.evasion+=0.10;}},
   {id:'eye', r:'epic', name:'Deadeye Eye', desc:'+15% {crit}crit, +40% {critDmg}crit damage and +10% {as}attack speed', f:()=>{player.critBonus+=0.15;player.critDmg+=0.4;player.atkSpdMul*=1/1.10;}},
-  {id:'ward', r:'epic', name:'Iron Ward', desc:'+3 {dr}block, +30 max {hp}HP and reflect 25% of {thorns}damage taken', f:()=>{player.dr+=3;player.maxhp+=30;player.hp=Math.min(player.maxhp,player.hp+30);player.thorns+=0.25;}},
+  {id:'ward', r:'epic', name:'Iron Ward', desc:'+5 {dr}block, +50 max {hp}HP and reflect 25% of {thorns}damage taken', f:()=>{player.dr+=5;player.maxhp+=50;player.hp=Math.min(player.maxhp,player.hp+50);player.thorns+=0.25;}},
   {id:'soul', r:'legendary', name:'Soulfeast', desc:'Every kill grants +1% {dmg}damage for the run', f:()=>{player.killStack=true;}},
   {id:'drac', r:'legendary', name:'Dragonfang', desc:'+50% {dmg}damage and hits ignite enemies', f:()=>{player.dmgMul+=0.6;player.burnOnHit=true;}},
   {id:'phx', r:'legendary', name:'Phoenix Plume', desc:'Cheat death once per floor: revive at full {hp}HP', f:()=>{player.revive=true;}},

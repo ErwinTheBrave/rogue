@@ -1,6 +1,7 @@
 # headless test for the player stat "aoe" (player.aoe, ratio — % of hit damage that also
 # hits other live enemies within 2 cells of the struck target; each splash rolls its own
-# evasion/armor and never chains)
+# evasion/armor and never chains). PHYSICAL hits only: magical hits (magic skills) never
+# splash — aoe is a weapon stat
 import pathlib, json
 from playwright.sync_api import sync_playwright
 
@@ -64,6 +65,21 @@ with sync_playwright() as pw:
       damageEnemy(t3,100,false,1,0);
       out.zeroNoSplash = n3.hp===1e6;
 
+      // --- aoe must NOT affect magic skills: magical hits never splash,
+      //     physical hits (weapons, whirl/omnislash, thorns) still do ---
+      player.aoe=1.0; // 100% -> any splash would be unmistakable
+      enemies.length=0;
+      const t4=mk(0,0,1e6), m4=mk(1,0,1e6);
+      enemies.push(t4,m4);
+      damageEnemy(t4,100,false,1,0,0,'magical',1); // the magic-skill call shape: noSplash=0, dtype, skipEva=1
+      out.magNoSplash = m4.hp===1e6;
+      enemies.length=0;
+      const t5=mk(0,0,1e6), p5=mk(1,0,1e6);
+      enemies.push(t5,p5);
+      damageEnemy(t5,100,false,1,0,0,'physical');
+      out.physSplash = Math.round(1e6-p5.hp)>0;
+      player.aoe=0;
+
       // --- pause card shows AOE row only while > 0 ---
       player.aoe=0.25; renderPlayerCard();
       out.cardShown = document.getElementById('pcWrap').textContent.includes('AOE');
@@ -89,6 +105,7 @@ ok = (results['baseAoe']==0 and results['afterReset']==0 and results['inPlayerLi
       and results['splashEdge']==0 and results['noSplashFar'] and results['noChain']
       and results['wraithSomeMissed'] and results['bruteArmor']==66
       and results['zeroNoSplash']
+      and results['magNoSplash'] and results['physSplash']
       and results['cardShown'] and results['cardVal'] and results['cardHiddenAtZero']
       and results['hudShown'] and results['hudVal'] and results['hudHiddenAtZero']
       and not results['pageerrors'])

@@ -4810,8 +4810,9 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
   sfx(crit?'crit':'hit');
   /* aoe: a % of the hit's RAW damage (pre-armor) splashes to every other live enemy
      within 2 cells of the struck one — each splash rolls its own evasion/armor,
-     never chains (noSplash) */
-  if(player.aoe>0&&!noSplash){
+     never chains (noSplash). MAGICAL hits never splash (aoe is a weapon stat —
+     magic skills hit their target only); physical hits (weapons, whirl/omnislash, thorns) splash */
+  if(player.aoe>0&&!noSplash&&dt!=='magical'){
     const sd=Math.max(1,Math.round(rawDmg*player.aoe));
     for(const o of enemies){
       if(o===e||o.state==='dead')continue;

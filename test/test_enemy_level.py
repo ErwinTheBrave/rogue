@@ -35,17 +35,17 @@ with sync_playwright() as pw:
       out.allLevels = out.floors.every(f => f.okLv);
       out.allBaseStats = out.floors.every(f => f.okStats);
       out.spawned = out.floors.reduce((s,f)=>s+f.n,0);
-      // a brute on floor 10 used to be 140*(1+0.05*7)=189 hp — now it must be 140
+      // an orc on floor 10 used to be 140*(1+0.05*5)=175 hp — now it must be 180
       window.reproFloor(42, 10); floorNum = 10;
-      const br = enemies.find(e => e.type === 'brute');
+      const br = enemies.find(e => e.type === 'orc');
       out.bruteHp10 = br ? br.hp : -1;
-      out.bruteHpIsBase = br ? br.hp === ETYPES.brute.hp : false;
+      out.bruteHpIsBase = br ? br.hp === ETYPES.orc.hp : false;
 
       // --- 2) spawnEnemy: level = the type's minFloor ---
       enemies.length = 0;
       spawnEnemy('grunt', 2.5, 2.5);
       out.lvParam = enemies[0].lv === (ETYPES.grunt.minFloor||1) && enemies[0].hp === ETYPES.grunt.hp;
-      spawnEnemy('golem', 3.5, 2.5);       // golem carries its own minFloor 6
+      spawnEnemy('golem', 3.5, 2.5);       // golem carries its own minFloor 10
       out.lvFallback = enemies[enemies.length-1].lv === ETYPES.golem.minFloor;
       enemies.length = 0;
 
@@ -130,7 +130,7 @@ with sync_playwright() as pw:
     chk('enemies spawned across floors', res.get('spawned', 0) > 0)
     chk('every enemy lv == type minFloor', res.get('allLevels'))
     chk('every enemy at base stats (no floor scaling)', res.get('allBaseStats'))
-    chk('brute on floor 10 has base HP', res.get('bruteHpIsBase'))
+    chk('orc on floor 10 has base HP', res.get('bruteHpIsBase'))
     chk('spawnEnemy sets lv = type minFloor', res.get('lvParam'))
     chk('lv is per-type (golem = minFloor)', res.get('lvFallback'))
     chk('archer: physical ranged, LV 3', res.get('archerRanged') and res.get('archerLv'))
@@ -140,7 +140,7 @@ with sync_playwright() as pw:
     chk('no archer below floor 3, some seen by f6', res.get('arEarly')==0 and res.get('arSeen',0)>0)
     chk('no hobgoblin below floor 4, some seen by f6', res.get('hbEarly')==0 and res.get('hbSeen',0)>0)
     chk('shaman: magic ranged, LV 6', res.get('shamanMagic') and res.get('shamanLv'))
-    chk('wraith+shaman: pure magic dmg fields, no dtype', res.get('wraithMagic') && res.get('shamanMagic'))
+    chk('wraith+shaman: pure magic dmg fields, no dtype', res.get('wraithMagic') and res.get('shamanMagic'))
     chk('shaman heal config 1s / 10hp / r5', res.get('shamanHealCfg'))
     chk('shaman XP formula 60+2f', res.get('xpShaman'))
     chk('no shaman below floor 6, some seen by f8', res.get('smEarly')==0 and res.get('smSeen',0)>0)

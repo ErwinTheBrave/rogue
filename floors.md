@@ -141,11 +141,11 @@ position tilted by `TORCH_ANG`.
 - Count: `min(4 + fl*2, 18)`. No stat scaling: every enemy spawns at base stats and
   carries a level (`e.lv` = its type's minFloor), shown above its HP bar as `NAME LV n`.
 - Weighted mix by floor, each type gated by its own `minFloor`: grunt (always
-  w10), imp (w5), archer (w5, f≥3), hobgoblin (w6, f≥4), brute (w5, f≥5),
-  wraith (w6, f≥7), golem (w 3+min(fl−minFloor,5), f≥10).
+  w10), imp (w5), archer (w5, f≥3), hobgoblin (w6, f≥4), orc (w5, f≥5),
+  shaman (w5, f≥6), wraith (w6, f≥7), golem (w 3+min(fl−minFloor,5), f≥10).
 - Spawned in rooms **1..n** (never the start room), >=9 tiles from start.
   Placement clears the enemy's **own half-width** (`free(x,z,w/2)` — golem 0.75,
-  brute 0.5, grunt 0.425), resampling up to 60 times and relaxing to 0.5 then
+  orc 0.5, grunt 0.425), resampling up to 60 times and relaxing to 0.5 then
   0.35 only if nothing fits, so wide bodies never spawn half-buried in rock.
   The resample consumes extra rng, so a pinned `?seed=` reproduces only from the
   fix onward; floors that need no resample are bit-identical to before.

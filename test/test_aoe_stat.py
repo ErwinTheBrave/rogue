@@ -44,18 +44,18 @@ with sync_playwright() as pw:
       const tHp=1e6-Math.round(1e6-t.hp);
       player.aoe=0;
 
-      // --- splash rolls evasion + armor: wraith 40% eva, brute armor 8 ---
+      // --- splash rolls evasion + armor: wraith 40% eva, orc armor 10 ---
       player.aoe=1.0; // 100% -> full dmg, isolates the curves
       enemies.length=0;
       const t2=mk(0,0,1e6);
       const w=mk(1,0,1e6); w.type='wraith';  // ETYPES wraith eva 0.4
-      const br=mk(0,1,1e6); br.type='brute'; // armor 8 -> x0.95^8
+      const br=mk(0,1,1e6); br.type='orc';   // armor 10 -> x0.95^10
       enemies.push(t2,w,br);
       let evaHits=0, evaRuns=40, wDmgTotal=0;
       for(let i=0;i<evaRuns;i++){ w.hp=1e6; damageEnemy(t2,100,false,1,0); const d=1e6-w.hp; wDmgTotal+=d; if(d>0)evaHits++; } // d>0 = splash connected (d===0 = MISS)
       out.wraithSomeMissed = evaHits>0 && evaHits<evaRuns; // ~40% of splashes miss
       br.hp=1e6; damageEnemy(t2,100,false,1,0);
-      out.bruteArmor = Math.round(1e6-br.hp); // sd=100 raw -> 100*0.95^8 = 66
+      out.bruteArmor = Math.round(1e6-br.hp); // sd=100 raw -> 100*0.95^10 = 60
       player.aoe=0;
 
       // --- aoe=0 baseline: single-target only ---
@@ -103,7 +103,7 @@ print(json.dumps(results, indent=1))
 ok = (results['baseAoe']==0 and results['afterReset']==0 and results['inPlayerLiteral']
       and results['splashNear']==24 and results['splashNear2']==24
       and results['splashEdge']==0 and results['noSplashFar'] and results['noChain']
-      and results['wraithSomeMissed'] and results['bruteArmor']==66
+      and results['wraithSomeMissed'] and results['bruteArmor']==60
       and results['zeroNoSplash']
       and results['magNoSplash'] and results['physSplash']
       and results['cardShown'] and results['cardVal'] and results['cardHiddenAtZero']

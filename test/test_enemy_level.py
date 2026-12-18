@@ -139,7 +139,8 @@ with sync_playwright() as pw:
 
       // --- 5c) demon: melee LV 12, 60 physical + 60 chaos ---
       const dm = ETYPES.demon;
-      out.demonStats = dm.dmg === 60 && dm.dmg3 === 60 && !dm.dmg2 && dm.minFloor === 12 && dm.eva === 0.15 && !dm.ranged;
+      out.demonStats = dm.dmg === 60 && dm.dmg3 === 60 && !dm.dmg2 && dm.minFloor === 12 && dm.eva === 0 && !dm.ranged &&
+        dm.hp === 366 && dm.armor === 12 && dm.marmor === 18 && dm.speed === 2.8;
       floorNum = 12;
       out.xpDemon = enemyXp('demon') === 90 + 12 * 3;
       // spawn gate: no demon below f12, some appear by f13
@@ -200,7 +201,7 @@ with sync_playwright() as pw:
     chk('aura: +10% in range, self included', res.get('auraOne') and res.get('auraSelf'))
     chk('aura: does not stack with two captains', res.get('auraNonStack'))
     chk('aura: dead captains excluded', res.get('auraDead'))
-    chk('demon: 60 phys + 60 chaos, LV 12', res.get('demonStats'))
+    chk('demon: 366 HP, 60+60, armor 12/marmor 18, LV 12', res.get('demonStats'))
     chk('demon XP formula 90+3f', res.get('xpDemon'))
     chk('no demon below floor 12, some seen by f13', res.get('dmEarly')==0 and res.get('dmSeen',0)>0)
 

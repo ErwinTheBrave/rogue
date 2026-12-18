@@ -17,7 +17,7 @@ as-is; prose sections are documentation, not synced).
 | `shaman` | Goblin Shaman | **100** | **0** | **35** | 0 | 3 | 8 | 0 | 2.5 | 6.0 (min 3.0) | 0.5 | 1.4 | 6 | `60 + floor×2` | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **heal pulse**: every 1s heals every enemy within 5 (itself included) by 10 |
 | `orc` | Orc | **180** | **80** | 0 | 0 | 10 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
 | `captain` | Orc Captain | **250** | **100** | 0 | 0 | 12 | 5 | 0 | 2.3 | 1.55 | 0.4 | 0.9 | 8 | `70 + floor×2.5` | 1.05×1.4 | 0.6 | Melee: orc warleader bruiser; **damage aura**: +10% attack damage to every enemy within 5 (itself included) — multiple captains do not stack |
-| `demon` | Demon | **280** | **60** | 0 | **60** | 10 | 10 | 0.15 | 2.6 | 1.6 | 0.35 | 0.85 | 12 | `90 + floor×3` | 1.00×1.45 | 0.5 | Melee: abyssal bruiser — 60 physical + 60 chaos (chaos ignores armor and marmor) |
+| `demon` | Demon | **366** | **60** | 0 | **60** | 12 | 18 | 0 | 2.8 | 1.6 | 0.35 | 0.85 | 12 | `90 + floor×3` | 1.00×1.45 | 0.5 | Melee: abyssal bruiser — 60 physical + 60 chaos (chaos ignores armor and marmor) |
 | `wraith` | Wraith | **100** | **0** | **50** | 0 | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magic damage |
 | `golem` | Golem | **400** | **160** | 0 | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
 | `mimic` | Mimic | **300** | **70** | **50** | 0 | 10 | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 5 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 70 physical + 50 magical hit |
@@ -29,10 +29,10 @@ remaining damage, rounded, minimum 1). Applied in `damageEnemy` before HP subtra
 damage number and thorns reflection reflect the mitigated damage. Armor does **not** scale with floor
 depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 as a bare number —
 the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%` · Goblin Archer `−10%` ·
-Goblin Shaman `−14%` · Hobgoblin `−34%` · Orc Captain `−46%` · Orc `−40%` · Demon `−40%` · Mimic `−40%` · Golem `−64%`; Imp and Wraith show none — the wraith is incorporeal).
+Goblin Shaman `−14%` · Hobgoblin `−34%` · Orc Captain `−46%` · Demon `−46%` · Orc `−40%` · Mimic `−40%` · Golem `−64%`; Imp and Wraith show none — the wraith is incorporeal).
 
 Every type also has its **own `marmor` (magic armor), independent of armor** (Goblin 2 · Imp 4 ·
-Goblin Archer 3 · Goblin Shaman 8 · Hobgoblin 5 · Orc Captain 5 · Orc 3 · Demon 10 · Wraith 2 · Golem 15 · Mimic 10 — armored orcs stay soft
+Goblin Archer 3 · Goblin Shaman 8 · Hobgoblin 5 · Orc Captain 5 · Orc 3 · Demon 18 · Wraith 2 · Golem 15 · Mimic 10 — armored orcs stay soft
 to magic, the magical imp/wraith resist it): same ×0.95/pt curve but it mitigates **magical**
 damage only — the two curves are mutually exclusive per damage part type in `hurtPlayer`/`damageEnemy` (armor
 piercing and `DIFF.arm` shift physical armor only, marmor is untouched by both). The bestiary shows
@@ -66,8 +66,8 @@ like a melee hit; only the projectile's glow is warm instead of the wraith's cya
 `rng() < eva` first — on a miss there is no damage, no armor roll, no knockback, no wake-up, no flash,
 just a blue italic MISS float and the dodge sfx. It gates **every** `damageEnemy` call (melee, skill
 AoEs, phoenix burst, thorns reflect); the burn DoT subtracts HP directly in the enemy update and is
-unaffected. The **Wraith** (`eva: 0.4` = 40%), the **Goblin Archer** and the **Demon**
-(`eva: 0.15` = 15%) have it. Bestiary shows an EVASION row when `eva > 0`.
+unaffected. The **Wraith** (`eva: 0.4` = 40%) and the **Goblin Archer** (`eva: 0.15` = 15%)
+have it. Bestiary shows an EVASION row when `eva > 0`.
 
 ### XP
 

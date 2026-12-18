@@ -3427,16 +3427,16 @@ function itemStatLines(it){
 
 /* --------------------- power-ups & rarities ---------------------- */
 // [id, color, weight(floor)] — rare-tier odds climb with depth
-/* floor scaling is deliberately lopsided: floors 1–2 are common/uncommon country
-   (magic is a small slice, rare starts at floor 2, epic at 4, legendary at 5),
-   and the high tiers only take over deep in the dungeon */
+/* tuned so each high tier unlocks at its floor with a small share (magic 7% at fl2,
+   rare 5% at fl4, epic 3% at fl6, legendary 1% at fl8) and climbs slowly — by floor 20
+   the odds are common 10 / uncommon 15 / magic 25 / rare 28 / epic 14 / legendary 8 (%) */
 const RARITIES=[
-  ['common',   '#a8a8b2',fl=>Math.max(10,50-4*(fl-1))],
-  ['uncommon', '#4ade80',fl=>Math.max(12,28-1.5*(fl-1))],
-  ['magic',    '#4a9eff',fl=>8+1.25*(fl-1)],
-  ['rare',     '#ffd94a',fl=>fl>=2?3+0.9*(fl-1):0],
-  ['epic',     '#c06aff',fl=>fl>=4?2+0.55*(fl-1):0],
-  ['legendary','#ff7a1a',fl=>fl>=5?0.8+0.25*(fl-1):0]
+  ['common',   '#a8a8b2',fl=>Math.max(10,50-2.105*(fl-1))],
+  ['uncommon', '#4ade80',fl=>Math.max(15,28-0.684*(fl-1))],
+  ['magic',    '#4a9eff',fl=>fl>=2?5.66+1.074*(fl-2):0],
+  ['rare',     '#ffd94a',fl=>fl>=4?4.11+1.493*(fl-4):0],
+  ['epic',     '#c06aff',fl=>fl>=6?2.51+0.821*(fl-6):0],
+  ['legendary','#ff7a1a',fl=>fl>=8?0.86+0.595*(fl-8):0]
 ];
 /* bias: optional multiplier on the rare-tier weights (rare/epic/legendary) for extra high-tier
    suppression. CURRENTLY UNUSED — all callers (power-up draft, chests, traders) pass no bias,

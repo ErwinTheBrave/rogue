@@ -129,10 +129,37 @@ with sync_playwright() as pw:
       enemies.length = 0;
       player.x -= 30;
 
-      // --- 6) bestiary icons for all 6 undead draw without throwing ---
+      // --- 5b) steel golem: replaces the stone golem in roster AND nests ---
+      const sg = ETYPES['stone-golem'], stg = ETYPES['steel-golem'];
+      out.sgStats = sg.name === 'Stone Golem' && sg.hp === 400 && sg.dmg === 160 && sg.minFloor === 10;
+      out.stgStats = stg.hp === 560 && stg.dmg === 190 && stg.armor === 26 && stg.marmor === 18 &&
+        stg.eva === 0 && stg.minFloor === 18 && stg.replaces === 'stone-golem' && !stg.ranged;
+      out.stgXp = enemyXp('stone-golem') === 200 && enemyXp('steel-golem') === 270;
+      const hasAny = (fl, types) => {
+        for(let s=1;s<=6;s++){
+          window.reproFloor(s*41+fl, fl); floorNum = fl;
+          if(enemies.some(e => types.includes(e.type))) return true;
+        }
+        return false;
+      };
+      out.sgF17 = hasAny(17, ['stone-golem']);
+      out.noSgF18 = !hasAny(18, ['stone-golem']);
+      out.stgF18 = hasAny(18, ['steel-golem']);
+      out.noStgF17 = !hasAny(17, ['steel-golem']);
+      // nests included: a steel golem must never appear below f18 (roster or nest)
+      let stgEarly = 0;
+      for(const fl of [6,8,10,12,15,17]){
+        for(let s=1;s<=4;s++){
+          window.reproFloor(s*53+fl, fl); floorNum = fl;
+          for(const e of enemies) if(e.type === 'steel-golem') stgEarly++;
+        }
+      }
+      out.stgEarly = stgEarly;
+
+      // --- 6) bestiary icons for all undead + both golems draw without throwing ---
       out.icons = true;
       try {
-        for(const k of ['skeleton','skeleton-archer','skeleton-warrior','necromancer','death-knight','phantom']){
+        for(const k of ['skeleton','skeleton-archer','skeleton-warrior','necromancer','death-knight','phantom','stone-golem','steel-golem']){
           const u = enemyIcon(k);
           if(typeof u !== 'string' || u.indexOf('data:image/png') !== 0) out.icons = false;
         }
@@ -149,6 +176,7 @@ with sync_playwright() as pw:
       spawnEnemy('necromancer', e0.x - 0.4, e0.z + 1.0);
       spawnEnemy('death-knight', e0.x + 0.6, e0.z + 1.4);
       spawnEnemy('phantom', e0.x - 0.6, e0.z + 1.6);
+      spawnEnemy('stone-golem', e0.x + 1.0, e0.z - 1.2);
       return new Promise(resolve => setTimeout(() => {
         paused = false;
         resolve(out);
@@ -177,7 +205,13 @@ with sync_playwright() as pw:
         res.get('summonCount') == 3 and res.get('summonAllSkeleton') and
         res.get('summonLeash') and res.get('summonHp'))
     chk('necromancer: dead summon refills the slot', res.get('refillCount') == 3 and res.get('refillIsSkeleton'))
-    chk('bestiary icons draw for all 6 undead', res.get('icons'))
+    chk('stone golem renamed, LV 10', res.get('sgStats'))
+    chk('steel golem: 560hp/190dmg armor 26/marmor 18, LV 18', res.get('stgStats'))
+    chk('golem XP: stone 200 / steel 270', res.get('stgXp'))
+    chk('f17: stone golem still in roster', res.get('sgF17'))
+    chk('f18: steel golem replaces stone golem', res.get('noSgF18') and res.get('stgF18') and res.get('noStgF17'))
+    chk('no steel golem below f18 (nests included)', res.get('stgEarly') == 0)
+    chk('bestiary icons draw for all undead + golems', res.get('icons'))
     chk('no page errors', not errs)
 
 bad = [n for n, ok in checks if not ok]

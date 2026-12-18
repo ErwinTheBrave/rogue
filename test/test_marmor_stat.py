@@ -38,7 +38,7 @@ with sync_playwright() as pw:
       // --- enemies: marmor is its own value (≠ armor); magical rolls marmor, physical rolls armor ---
       player.marmor=0; enemies.length=0;
       const mk=(type)=>{const e={type,x:9,z:9,h:.85,hp:1e6,maxhp:1e6,state:'chase',kx:0,kz:0,flash:0,xp:10};enemies.push(e);return e;};
-      const golem=mk('golem');            // armor 15, marmor 15
+      const golem=mk('stone-golem');      // stone golem: armor 20, marmor 15
       const orc=mk('orc');                // armor 10, marmor 3
       damageEnemy(golem,100,false,1,0,0,'magical',1);
       out.golemMag = Math.round(1e6-golem.hp);   // round(100*0.95^15) = 46
@@ -78,7 +78,7 @@ ok = (results['baseMarmor']==0 and results['afterReset']==0 and results['inPlaye
       and results['magBase']==100 and results['magMit']==60 and results['physIgnored']==100
       and results['mixed']==64
       and results['golemMag']==46 and results['orcPhys']==60 and results['wraithMag']==90
-      and results['marmorMap']=={'grunt':2,'imp':4,'archer':3,'hobgoblin':5,'orc':3,'captain':5,'assassin':4,'demon':18,'shaman':8,'wraith':2,'golem':15,'mimic':10,
+      and results['marmorMap']=={'grunt':2,'imp':4,'archer':3,'hobgoblin':5,'orc':3,'captain':5,'assassin':4,'demon':18,'shaman':8,'wraith':2,'stone-golem':15,'steel-golem':18,'mimic':10,
           'skeleton':5,'skeleton-archer':5,'skeleton-warrior':5,'necromancer':12,'death-knight':15,'phantom':6}
       and results['cardShown'] and results['cardVal'] and results['cardHiddenAtZero']
       and results['hudShown'] and results['hudVal'] and results['hudPct'] and results['hudShownAtZero']

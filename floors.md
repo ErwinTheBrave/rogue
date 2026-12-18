@@ -123,8 +123,9 @@ plain stone base plus `mossLayer()` clump quads standing proud of the face
 get a dense coat (64 tufts/face, dark green) over ×0.72-darkened stone; the 13% "mossy" wall variant
 gets a sparse one (≈29 tufts/face) over plain stone — no tint anywhere. **Reward roll:** 50% treasure chest (`secret:true`),
 25% hidden rift (`secretPortals`, a secret exit), 25% golem nest (spawns a golem
-at base stats, level = the golem's minFloor). **Nests need golem minFloor−4
-(floor 6)** — below that a rolled nest becomes a
+ at base stats, level = the golem's minFloor — a **stone golem**, or a **steel golem**
+ from floor 18 on). **Nests need stone golem minFloor−4
+ (floor 6)** — below that a rolled nest becomes a
 treasure chest instead (early-floor protection; so 1–5 roll chest 75% / rift
 25%). `runStats.secretsMade++`.
 
@@ -143,17 +144,18 @@ position tilted by `TORCH_ANG`.
 - Weighted mix by floor, each type gated by its own `minFloor`: grunt (always
   w10), imp (w5), archer (w5, f≥3), hobgoblin (w6, f≥4), orc (w5, f≥5),
   shaman (w5, f≥6), captain (w5, f≥8), assassin (w5, f≥9), wraith (w6, f≥7),
-  golem (w 3+min(fl−minFloor,5), f≥10), demon (w5, f≥12).
-- **Undead replacements:** from f10 skeleton takes the grunt's slot, f12 skeleton
+  stone-golem (w 3+min(fl−minFloor,5), f≥10), demon (w5, f≥12).
+- **Roster replacements:** from f10 skeleton takes the grunt's slot, f12 skeleton
   archer the archer's, f13 skeleton warrior the hobgoblin's, f15 necromancer the
   shaman's, f16 death knight the combined orc+captain weight, f17 phantom the
-  assassin's — the replaced goblin/orc types stop spawning on those floors
-  (`replaces` field on the ETYPES entry, filtered in `genLevel`).
+  assassin's, f18 **steel golem** the stone golem's — the replaced types stop
+  spawning on those floors (`replaces` field on the ETYPES entry, filtered in
+  `genLevel`).
 - Spawned in rooms **1..n** (never the start room), >=9 tiles from start.
-  Placement clears the enemy's **own half-width** (`free(x,z,w/2)` — golem 0.75,
-  captain 0.525, death-knight 0.525, demon 0.5, orc 0.5, grunt 0.425,
-  skeleton 0.425, skeleton-archer 0.4, skeleton-warrior 0.475, necromancer 0.4,
-  phantom 0.4), resampling up to 60 times and relaxing to 0.5 then
+  Placement clears the enemy's **own half-width** (`free(x,z,w/2)` —
+  captain 0.525, death-knight 0.525, steel-golem 0.8, stone-golem 0.75, demon 0.5,
+  orc 0.5, grunt 0.425, skeleton 0.425, skeleton-archer 0.4, skeleton-warrior
+  0.475, necromancer 0.4, phantom 0.4), resampling up to 60 times and relaxing to 0.5 then
   0.35 only if nothing fits, so wide bodies never spawn half-buried in rock.
   The resample consumes extra rng, so a pinned `?seed=` reproduces only from the
   fix onward; floors that need no resample are bit-identical to before.

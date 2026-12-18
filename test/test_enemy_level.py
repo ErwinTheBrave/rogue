@@ -45,14 +45,14 @@ with sync_playwright() as pw:
       enemies.length = 0;
       spawnEnemy('grunt', 2.5, 2.5);
       out.lvParam = enemies[0].lv === (ETYPES.grunt.minFloor||1) && enemies[0].hp === ETYPES.grunt.hp;
-      spawnEnemy('golem', 3.5, 2.5);       // golem carries its own minFloor 10
-      out.lvFallback = enemies[enemies.length-1].lv === ETYPES.golem.minFloor;
+      spawnEnemy('stone-golem', 3.5, 2.5); // stone golem carries its own minFloor 10
+      out.lvFallback = enemies[enemies.length-1].lv === ETYPES['stone-golem'].minFloor;
       enemies.length = 0;
 
       // --- 3) name+level label texture: cached, drawn, contains ink ---
-      const t1 = enemyLabelTex('golem', 6);
-      out.labelCached = enemyLabelTex('golem', 6) === t1;
-      out.labelDistinct = enemyLabelTex('golem', 7) !== t1;
+      const t1 = enemyLabelTex('stone-golem', 6);
+      out.labelCached = enemyLabelTex('stone-golem', 6) === t1;
+      out.labelDistinct = enemyLabelTex('stone-golem', 7) !== t1;
       const cv = t1._cv;
       out.labelCanvas = !!cv && cv.width > 40 && cv.height > 16;
       let ink = 0;

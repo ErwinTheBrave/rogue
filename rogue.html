@@ -1586,7 +1586,7 @@ function genLevel(fl,seedOverride){
         secretPortals.push({x:cx,z:cz,door});
       }else if(fl>=3){
         door.reward='golem';
-        spawnEnemy('golem',cx,cz,fl);
+        spawnEnemy('golem',cx,cz);
       }else{
         // no golem nests on floors 1-2 (early-floor protection): a rolled
         // nest becomes a treasure chest instead
@@ -1648,7 +1648,7 @@ function genLevel(fl,seedOverride){
       if(Math.hypot(nx-startPos.x,nz-startPos.z)>=9&&free(nx,nz,need)){x=nx;z=nz;}
     }
     if(!free(x,z,0.35))continue;
-    spawnEnemy(type,x,z,fl);
+    spawnEnemy(type,x,z);
   }
   // treasure chests — two per floor, each in its OWN room (never two chests
   // sharing a room), in non-start rooms and NEVER in the exit room (the
@@ -1778,18 +1778,18 @@ function roomAt(x,z){
   for(const r of rooms)if(i>=r.x&&i<r.x+r.w&&j>=r.y&&j<r.y+r.h)return r;
   return null;
 }
-/* no floor scaling: every enemy spawns at its base stats. It carries a LEVEL —
-   the floor it spawned on — shown above its HP bar as "NAME LV n" */
-function spawnEnemy(type,x,z,lv){
+/* no floor scaling: every enemy spawns at its base stats. Its LEVEL is the type's
+   minFloor (the floor it can first appear on) — shown above its HP bar as "NAME LV n" */
+function spawnEnemy(type,x,z){
   const t=ETYPES[type];
   const hp=Math.max(1,t.hp);
   // hx/hz = home position (spawn spot / guarded chest / nest); room = its home room.
   // Enemies leash back here when the player runs too far.
-  enemies.push({type,x,z,hx:x,hz:z,room:roomAt(x,z),lv:lv||floorNum,hp,maxhp:hp,dmg:t.dmg,dmg2:t.dmg2||0,state:'idle',flash:0,wt:0,atkCd:0.5+rng(),
+  enemies.push({type,x,z,hx:x,hz:z,room:roomAt(x,z),lv:t.minFloor||1,hp,maxhp:hp,dmg:t.dmg,dmg2:t.dmg2||0,state:'idle',flash:0,wt:0,atkCd:0.5+rng(),
     kx:0,kz:0,deadT:0,ph:rng()*6.28,w:t.w,h:t.h,hover:t.hover||0,alpha:t.alpha||1,tx:t.tex(),xp:enemyXp(type)});
 }
 /* name+level billboard label: cached per (type, level) — small canvas with the
-   enemy name and its spawn-floor level, drawn above the HP bar in the sprite pass */
+   enemy name and its level (the type's minFloor), drawn above the HP bar in the sprite pass */
 const ENEMY_LABELS={};
 function enemyLabelTex(type,lv){
   const key=type+'_'+lv;
@@ -1851,7 +1851,7 @@ function breakContainer(c){
     pickups.push({kind:'gold',amt,x:c.x,z:c.z,ph:rng()*6});
     toast('The '+what+' bursts — gold inside!','gold');
   }else{
-    spawnEnemy('imp',c.x,c.z,floorNum); // ambush imps: base stats, level = this floor
+    spawnEnemy('imp',c.x,c.z); // ambush imps: base stats, level = type's minFloor
     sfx('growl');
     sparkBurst(c.x,0.6,c.z,16,[0.75,0.5,1.0],3,1);
     toast('An imp bursts out of the '+what+'!','');
@@ -3806,7 +3806,7 @@ function revealMimic(c){
       0.5+rng()*0.5,0.05+rng()*0.06,gold?0.95:0.42,gold?0.72:0.27,gold?0.22:0.11,0.95,5,gold);
   }
   sfx('growl');sfx('secret');
-  spawnEnemy('mimic',c.x,c.z,floorNum); // no ambush bonus — base stats like normal spawns
+  spawnEnemy('mimic',c.x,c.z); // no ambush bonus — base stats like normal spawns
   const e=enemies[enemies.length-1];
   e.state='chase';e.atkCd=0.3; // no windup grace — it ambushed you
   toast('A MIMIC!','red');
@@ -5726,9 +5726,9 @@ function render(){
       }
       // body is drawn as lit 3D boxes in the world pass; sprite body removed
       const by=h+0.3+bob+(e.hover||0); // HP bar / label anchor above the head
-      // name + level label (LV = the floor it spawned on), above the HP bar
+      // name + level label (LV = the type's minFloor), above the HP bar
       if(e.state!=='dead'){
-        const lt=enemyLabelTex(e.type,e.lv||floorNum);
+        const lt=enemyLabelTex(e.type,e.lv);
         const lh=0.22,lw=lt._lw/lt._lh*lh;
         addS(lt,e.x,by+0.20,e.z,lw,lh,[1,1,1],0.95*k);
       }

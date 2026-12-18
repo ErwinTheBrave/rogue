@@ -19,14 +19,14 @@ with sync_playwright() as pw:
       const out = {};
       paused = true;                       // freeze simulation
 
-      // --- 1) no floor scaling: same type = same stats on every floor, lv = floor ---
+      // --- 1) no floor scaling: same type = same stats on every floor, lv = type minFloor ---
       out.floors = [];
       for(const fl of [1,3,6,10,12]){
         window.reproFloor(42, fl);
         floorNum = fl;
         let n = enemies.length, okLv = true, okStats = true;
         for(const e of enemies){
-          if(e.lv !== fl) okLv = false;
+          if(e.lv !== (ETYPES[e.type].minFloor||1)) okLv = false;
           const t = ETYPES[e.type];
           if(e.hp !== t.hp || e.dmg !== t.dmg || e.dmg2 !== (t.dmg2||0)) okStats = false;
         }
@@ -41,12 +41,12 @@ with sync_playwright() as pw:
       out.bruteHp10 = br ? br.hp : -1;
       out.bruteHpIsBase = br ? br.hp === ETYPES.brute.hp : false;
 
-      // --- 2) spawnEnemy signature: lv argument ---
+      // --- 2) spawnEnemy: level = the type's minFloor ---
       enemies.length = 0;
-      spawnEnemy('grunt', 2.5, 2.5, 7);
-      out.lvParam = enemies[0].lv === 7 && enemies[0].hp === ETYPES.grunt.hp;
-      spawnEnemy('grunt', 3.5, 2.5);       // no lv -> falls back to floorNum
-      out.lvFallback = enemies[enemies.length-1].lv === floorNum;
+      spawnEnemy('grunt', 2.5, 2.5);
+      out.lvParam = enemies[0].lv === (ETYPES.grunt.minFloor||1) && enemies[0].hp === ETYPES.grunt.hp;
+      spawnEnemy('golem', 3.5, 2.5);       // golem carries its own minFloor 6
+      out.lvFallback = enemies[enemies.length-1].lv === ETYPES.golem.minFloor;
       enemies.length = 0;
 
       // --- 3) name+level label texture: cached, drawn, contains ink ---
@@ -82,11 +82,11 @@ with sync_playwright() as pw:
     }""")
 
     chk('enemies spawned across floors', res.get('spawned', 0) > 0)
-    chk('every enemy lv == its spawn floor', res.get('allLevels'))
+    chk('every enemy lv == type minFloor', res.get('allLevels'))
     chk('every enemy at base stats (no floor scaling)', res.get('allBaseStats'))
     chk('brute on floor 10 has base HP', res.get('bruteHpIsBase'))
-    chk('spawnEnemy(type,x,z,lv) sets lv', res.get('lvParam'))
-    chk('spawnEnemy lv falls back to floorNum', res.get('lvFallback'))
+    chk('spawnEnemy sets lv = type minFloor', res.get('lvParam'))
+    chk('lv is per-type (golem = minFloor 6)', res.get('lvFallback'))
     chk('label texture cached per type+level', res.get('labelCached'))
     chk('different level = different texture', res.get('labelDistinct'))
     chk('label canvas sized', res.get('labelCanvas'))

@@ -123,7 +123,7 @@ plain stone base plus `mossLayer()` clump quads standing proud of the face
 get a dense coat (64 tufts/face, dark green) over ×0.72-darkened stone; the 13% "mossy" wall variant
 gets a sparse one (≈29 tufts/face) over plain stone — no tint anywhere. **Reward roll:** 50% treasure chest (`secret:true`),
 25% hidden rift (`secretPortals`, a secret exit), 25% golem nest (spawns a golem
-at base stats, level = this floor). **Floors 1–2 never get a nest** — a rolled nest becomes a
+at base stats, level = the golem's minFloor). **Floors 1–2 never get a nest** — a rolled nest becomes a
 treasure chest instead (early-floor protection; so 1–2 roll chest 75% / rift
 25%). `runStats.secretsMade++`.
 
@@ -138,7 +138,7 @@ position tilted by `TORCH_ANG`.
 ## Enemies
 
 - Count: `min(4 + fl*2, 18)`. No stat scaling: every enemy spawns at base stats and
-  carries a level (`e.lv` = its spawn floor), shown above its HP bar as `NAME LV n`.
+  carries a level (`e.lv` = its type's minFloor), shown above its HP bar as `NAME LV n`.
 - Weighted mix by floor: grunt (always w10), imp (fl>=4, w5), brute (fl>=3, w5),
   wraith (fl>=4, w6), golem (fl>=6, w 3+min(fl-6,5)).
 - Spawned in rooms **1..n** (never the start room), >=9 tiles from start.

@@ -3548,8 +3548,11 @@ function openChest(c){
   body.appendChild(row);
   $('lootOv').classList.remove('hidden');
 }
-/* slot already has an item: ask whether to swap */
-function showSwap(newId){
+/* slot already has an item: ask whether to swap.
+   `buy` = {i, price} when the item came from the trader: nothing is charged and
+   nothing is sold until the player picks EQUIP — KEEP sends the item back to the
+   shop with the gold untouched. Omitted for free chest loot. */
+function showSwap(newId,buy){
   /* re-pause: the caller (chest loot handler) unpauses before handing over */
   chestOpen=true;paused=true;
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
@@ -3573,6 +3576,10 @@ function showSwap(newId){
   keep.className='obtn';keep.textContent='KEEP '+cur.name.toUpperCase();keep.style.gridColumn='1';
   keep.addEventListener('click',()=>{
     $('lootOv2').classList.add('hidden');
+    if(buy){ // cancelled purchase: gold untouched, the stock item never left the shop
+      toast('Kept '+cur.name+' — '+it.name+' stays in the shop','');
+      chestOpen=true;paused=true;return; // the shop stays open behind this prompt
+    }
     toast('Kept '+cur.name,'');
     if(tradeOpen){chestOpen=true;paused=true;return;} // the shop stays open behind this prompt
     chestOpen=false;paused=false;
@@ -3583,9 +3590,16 @@ function showSwap(newId){
   swap.className='obtn gold';swap.textContent='EQUIP '+it.name.toUpperCase();swap.style.gridColumn='3';
   swap.addEventListener('click',()=>{
     $('lootOv2').classList.add('hidden');
+    if(buy){ // the choice is made — only now spend the gold and sell the stock item
+      const s=shop.stock[buy.i];
+      player.gold-=buy.price;s.sold=true;
+      runStats.trades++;
+      sfx('gem');
+    }
     equipItem(newId);
-    toast(it.name+' equipped \u2014 '+cur.name+' stowed','gold');
-    if(tradeOpen){chestOpen=true;paused=true;return;} // the shop stays open behind this prompt
+    toast(buy?'Bought '+it.name+' for '+buy.price+' gold — '+cur.name+' stowed'
+             :it.name+' equipped — '+cur.name+' stowed','gold');
+    if(tradeOpen){renderTrade();lastStatsKey='';updateStats();chestOpen=true;paused=true;return;} // the shop stays open behind this prompt
     chestOpen=false;paused=false;
     lastStatsKey='';updateStats();
     lockPointer();
@@ -3807,14 +3821,20 @@ function buyTraderItem(i){
     return;
   }
   const it=ITEMS[s.id];
+  if(inventory[it.slot]){
+    // slot occupied — swap prompt opens on top of the shop FIRST: the gold is
+    // only spent when the player picks EQUIP, and KEEP sends the item back to
+    // the shop untouched (never marked sold)
+    showSwap(s.id,{i,price:tp});
+    return;
+  }
   player.gold-=tp;s.sold=true;
   runStats.trades++;
   sfx('gem');
   toast('Bought '+it.name+' for '+tp+' gold','gold');
   renderTrade(); // refresh stock, gold display and affordability
   lastStatsKey='';updateStats();
-  if(inventory[it.slot])showSwap(s.id); // slot occupied — swap prompt opens on top of the shop
-  else equipItem(s.id);
+  equipItem(s.id);
 }
 function tryOpenChest(){
   if(mode!=='play'||paused||chestOpen||transition)return;

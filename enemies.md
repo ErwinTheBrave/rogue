@@ -13,10 +13,10 @@ as-is; prose sections are documentation, not synced).
 | `grunt` | Goblin | **70** | **30** | 0 | 4 | 2 | 0 | 2.5 | 1.25 | 0.3 | 0.7 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
 | `imp` | Imp | **50** | **15** | **10**| 2 | 4 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
 | `archer` | Goblin Archer | **55** | **25** | 0 | 2 | 3 | 0.15 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 3 | `35 + floor×1.5` | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 15% evasion |
-| `hobgoblin` | Hobgoblin | **130** | **45** | 0 | 12 | 5 | 0 | 2.4 | 1.3 | 0.4 | 0.95 | 4 | `40 + floor×2` | 0.95×1.05 | 0.75 | Armored goblin — heavy plate, solid melee bruiser |
-| `brute` | Brute | **180** | **80** | 0 | 8 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
+| `hobgoblin` | Hobgoblin | **130** | **55** | 0 | 8 | 5 | 0 | 2.4 | 1.3 | 0.4 | 0.95 | 4 | `40 + floor×2` | 0.95×1.05 | 0.75 | Armored goblin — heavy plate, solid melee bruiser |
+| `brute` | Brute | **180** | **80** | 0 | 10 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
 | `wraith` | Wraith | **100** | **50** | 0 | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magical (dtype) |
-| `golem` | Golem | **400** | **160** | 0 | 15 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
+| `golem` | Golem | **400** | **160** | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
 | `mimic` | Mimic | **300** | **70** | **50** | 10 | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 5 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 70 physical + 50 magical hit |
 
 ### Armor
@@ -26,7 +26,7 @@ remaining damage, rounded, minimum 1). Applied in `damageEnemy` before HP subtra
 damage number and thorns reflection reflect the mitigated damage. Armor does **not** scale with floor
 depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 as a bare number —
 the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%` · Goblin Archer `−10%` ·
-Hobgoblin `−46%` · Brute `−34%` · Mimic `−40%` · Golem `−54%`; Imp and Wraith show none — the wraith is incorporeal).
+Hobgoblin `−34%` · Brute `−40%` · Mimic `−40%` · Golem `−64%`; Imp and Wraith show none — the wraith is incorporeal).
 
 Every type also has its **own `marmor` (magic armor), independent of armor** (Goblin 2 · Imp 4 ·
 Goblin Archer 3 · Hobgoblin 5 · Brute 3 · Wraith 2 · Golem 15 · Mimic 10 — armored brutes stay soft

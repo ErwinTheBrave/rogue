@@ -67,7 +67,7 @@ with sync_playwright() as pw:
       const ar = ETYPES.archer, hb = ETYPES.hobgoblin;
       out.archerRanged = ar.ranged === true && !ar.dtype && ar.range > 4 && ar.minRange > 0 && ar.projSpeed > 0;
       out.archerLv = ar.minFloor === 3;
-      out.hobMelee = !hb.ranged && hb.armor >= 10;
+      out.hobMelee = !hb.ranged && hb.armor >= 8;
       out.hobLv = hb.minFloor === 4;
       floorNum = 3;
       out.xpArch = enemyXp('archer') === 35 + 3 * 1.5;

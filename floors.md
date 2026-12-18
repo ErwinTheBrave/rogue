@@ -110,7 +110,13 @@ the check sees the final level shape:
 - Candidates are shuffled; the first passable one is used.
 
 Chamber cells get `secretCells=1` (masked off the minimap until opened, and
-adjacent bedrock is hidden too so border passes can't leak). The door cell is
+adjacent bedrock is hidden too so border passes can't leak). The mask holds
+even while the player looks straight at the closed door: `drawMinimap`'s
+reveal loop only lets chamber **floor** cells trigger the reveal (door + shell
+walls are skipped), so a sealed room never leaks onto the map — and once
+`openSecretDoor` runs it marks the whole masked blob seen (the bedrock that
+stays masked keeps drawing as wall around the new floor) and unmasks the
+chamber, the doorway cell itself and its four neighbours. The door cell is
 marked by **moss**: `buildWorld` renders it as a moss *layer*, not a tint —
 plain stone base plus `mossLayer()` clump quads standing proud of the face
 (random size/tilt, per-tuft hue + normal jitter, denser at the base). Doors

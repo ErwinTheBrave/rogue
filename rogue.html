@@ -3802,7 +3802,21 @@ function openSecretDoor(d){
   if(d.reward==='golem')golemNestSeenFloor=true; // bestiary: nest golem now known on this floor
   grid[d.j*GW+d.i]=0;
   homeFields.clear(); // grid changed — cached home flow fields are stale
+  // the opened chamber reads correctly on the minimap: mark the whole masked
+  // blob seen so the bedrock shell that stays masked still draws as wall
+  // around the new floor (the reveal loop only triggers on floor cells)
+  const blob=[d.j*GW+d.i,...d.cells];
+  for(const c of blob)secretSeen[c]=1;
+  while(blob.length){
+    const c=blob.pop(),ci=c%GW,cj=(c/GW)|0;
+    for(const[ni,nj]of[[ci+1,cj],[ci-1,cj],[ci,cj+1],[ci,cj-1]]){
+      if(ni<0||nj<0||ni>=GW||nj>=GH)continue;
+      const k=nj*GW+ni;
+      if(secretCells[k]&&!secretSeen[k]){secretSeen[k]=1;blob.push(k);}
+    }
+  }
   for(const c of d.cells)secretCells[c]=0;
+  secretCells[d.j*GW+d.i]=0; // the doorway itself is open floor now
   // also unmask the bedrock ring so the opened chamber reads correctly
   for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){
     const ni=d.i+di,nj=d.j+dj;
@@ -5986,11 +6000,14 @@ function drawMinimap(){
   const S=mapCv.width/GW;
   mapCtx.fillStyle='#050508';
   mapCtx.fillRect(0,0,mapCv.width,mapCv.height);
-  // a sealed chamber stays hidden until the player genuinely sees part of it;
-  // one visible cell (or standing right against the wall) reveals the whole blob,
-  // and it stays on the map like explored terrain
+  // a sealed chamber stays hidden: only chamber FLOOR cells can trigger the
+  // reveal — the door and its bedrock shell never do, so merely seeing (or
+  // standing against) the closed door keeps the room off the minimap until
+  // it is actually opened. One genuinely visible chamber cell reveals the
+  // whole blob, and it stays on the map like explored terrain.
   for(let idx=0;idx<secretCells.length;idx++){
     if(!secretCells[idx]||secretSeen[idx])continue;
+    if(grid[idx]===1)continue; // door + shell walls: seeing them is not seeing inside
     const i=idx%GW,j=(idx/GW)|0;
     const ddx=i+0.5-player.x,ddz=j+0.5-player.z;
     const wallHug=ddx*ddx+ddz*ddz<2.6; // standing right against it still reveals

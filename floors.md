@@ -144,9 +144,16 @@ position tilted by `TORCH_ANG`.
   w10), imp (w5), archer (w5, f≥3), hobgoblin (w6, f≥4), orc (w5, f≥5),
   shaman (w5, f≥6), captain (w5, f≥8), assassin (w5, f≥9), wraith (w6, f≥7),
   golem (w 3+min(fl−minFloor,5), f≥10), demon (w5, f≥12).
+- **Undead replacements:** from f10 skeleton takes the grunt's slot, f12 skeleton
+  archer the archer's, f13 skeleton warrior the hobgoblin's, f15 necromancer the
+  shaman's, f16 death knight the combined orc+captain weight, f17 phantom the
+  assassin's — the replaced goblin/orc types stop spawning on those floors
+  (`replaces` field on the ETYPES entry, filtered in `genLevel`).
 - Spawned in rooms **1..n** (never the start room), >=9 tiles from start.
   Placement clears the enemy's **own half-width** (`free(x,z,w/2)` — golem 0.75,
-  captain 0.525, demon 0.5, orc 0.5, grunt 0.425), resampling up to 60 times and relaxing to 0.5 then
+  captain 0.525, death-knight 0.525, demon 0.5, orc 0.5, grunt 0.425,
+  skeleton 0.425, skeleton-archer 0.4, skeleton-warrior 0.475, necromancer 0.4,
+  phantom 0.4), resampling up to 60 times and relaxing to 0.5 then
   0.35 only if nothing fits, so wide bodies never spawn half-buried in rock.
   The resample consumes extra rng, so a pinned `?seed=` reproduces only from the
   fix onward; floors that need no resample are bit-identical to before.
@@ -180,8 +187,9 @@ table). Invulnerable — lives outside `enemies[]`.
 **7** breakables per floor, 50/50 crate/urn, scattered in **any** room
 (including the start room), >=0.3 clearance, >=1.2 from chests, >=0.9 from other
 containers, 30 tries. Loot table lives in `breakContainer` — equal 1/4 each:
-potion · gem · gold · ambush monster; the ambush is an **imp below floor 9**
-and a **Goblin Assassin from floor 9** on (its own minFloor).
+potion · gem · gold · ambush monster; the ambush is an **imp below floor 9**,
+a **Goblin Assassin from floor 9** and a **Phantom from floor 17** (their own
+minFloors).
 
 ## Verification recipe
 

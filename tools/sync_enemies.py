@@ -10,8 +10,9 @@ Parses the base-stats table in enemies.md and patches rogue.html in place:
     a bare number is flat XP, 'N + floor×M' still works (the static xp: field
     inside ETYPES is a code-only fallback, left untouched)
   * the derived 'Attack speed' table (full cycle = wd+atkCd, attacks/s = 1/cycle)
-Code-only fields (tex, col, tip, ranged, projSpeed, hover, alpha)
-are left untouched. After editing enemies.md run:  python tools/sync_enemies.py
+Code-only fields (tex, col, tip, ranged, projSpeed, hover, alpha, replaces,
+summonEvery/summonMax/summonType) are left untouched. After editing enemies.md
+run:  python tools/sync_enemies.py
 """
 import re, sys, math, pathlib
 
@@ -19,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent  # repo root — this scri
 DOC = ROOT / "enemies.md"
 GAME = ROOT / "rogue.html"
 
-ROW = re.compile(r"^\|\s*`(\w+)`\s*\|\s*([^|]+?)\s*\|(.+?)\|\s*$")
+ROW = re.compile(r"^\|\s*`([\w-]+)`\s*\|\s*([^|]+?)\s*\|(.+?)\|\s*$")
 NUM = r"([+-]?[\d.]+)"
 
 def fmt(v):
@@ -138,13 +139,13 @@ def main():
     b1 = src.index("\n};", b0) + 3
     block = src[b0:b1]
 
-    keys_in_code = set(re.findall(r"^  (\w+):\s*\{", block, re.M))
+    keys_in_code = set(re.findall(r"^  '?([\w-]+)'?:\s*\{", block, re.M))
     if keys_in_code != set(stats):
         print("ETYPES/doc key mismatch. code:", sorted(keys_in_code), "doc:", sorted(stats)); sys.exit(1)
 
     n = 0
     for key, st in stats.items():
-        m = re.search(r"^  " + key + r":\s*\{.*$", block, re.M)
+        m = re.search(r"^  '?" + re.escape(key) + r"'?:\s*\{.*$", block, re.M)
         if not m: print("no ETYPES line for", key); sys.exit(1)
         line, ln0 = m.group(0), 0
         for f, v in st.items():

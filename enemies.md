@@ -102,7 +102,8 @@ count + mix, and XP rewards still scale with floor depth.
 floors 1–4 are mimic-free; the roll is still consumed to keep seed determinism). On reveal (`revealMimic`) it spawns at
 **base stats like normal spawns** (level = the mimic's minFloor 5; the former ×1.4 HP / ×1.15 DMG
 ambush bonus was removed), instantly in `chase` state with no windup grace (`atkCd` 0.3) — it ambushed you.
-- **Golem nests** in secret chambers (30% of chambers roll chest / portal / golem nest).
+- **Golem nests** in secret chambers (25% of chambers roll chest / portal / golem nest);
+nests only from **golem minFloor−4 (floor 6)** — below that a rolled nest becomes a chest.
 
 ## Gold drops (on kill, from `damageEnemy`)
 

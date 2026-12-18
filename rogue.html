@@ -1584,12 +1584,12 @@ function genLevel(fl,seedOverride){
       }else if(roll<0.75){
         door.reward='portal';
         secretPortals.push({x:cx,z:cz,door});
-      }else if(fl>=3){
+      }else if(fl>=ETYPES.golem.minFloor-4){
         door.reward='golem';
         spawnEnemy('golem',cx,cz);
       }else{
-        // no golem nests on floors 1-2 (early-floor protection): a rolled
-        // nest becomes a treasure chest instead
+        // no golem nests until golem minFloor-4 (early-floor protection):
+        // a rolled nest becomes a treasure chest instead
         door.reward='chest';
         chests.push({x:cx,z:cz,opened:false,ph:rng()*6,secret:true});
       }

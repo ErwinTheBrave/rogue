@@ -4432,13 +4432,14 @@ const MANA_REGEN=0.1;
 /* skill level: +20% effect per level (damage / heal amount), cast time & radius unchanged */
 function skLvl(id){return player.skillLv[id]||1;}
 /* magic power stat: player.magicPower multiplies the damage AND healing of magic skills;
-   the weapon-based physical skills (whirl/omnislash) are exempt */
+   the weapon-based physical skills (whirl/omnislash) are exempt. Magic skills scale ONLY
+   with magic power — player.dmgMul is a weapon stat and never touches them (2026-12-18) */
 const PHYS_SKILLS=new Set(['whirl','omnislash']);
 function skPow(id){return PHYS_SKILLS.has(id)?1:player.magicPower;}
 const SKILLS={
   firanova:{glyph:'✹',col:'#ff9a4a',
     cast(){
-      const P=SKPARAMS.firanova,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('firanova')*skPow('firanova');
+      const P=SKPARAMS.firanova,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*skLvl('firanova')*skPow('firanova');
       sparkBurst(player.x,0.7,player.z,26,[1,0.55,0.15],5,1.2);
       let any=false;
       for(const e of enemies){
@@ -4454,7 +4455,7 @@ const SKILLS={
     }},
   frostnova:{glyph:'❆',col:'#7cd4ff',
     cast(){
-      const P=SKPARAMS.frostnova,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('frostnova')*skPow('frostnova');
+      const P=SKPARAMS.frostnova,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*skLvl('frostnova')*skPow('frostnova');
       sparkBurst(player.x,0.7,player.z,30,[0.5,0.85,1],4,0.6);
       let any=false;
       for(const e of enemies){
@@ -4508,7 +4509,7 @@ const SKILLS={
         if(d<best){best=d;cur=e;}
       }
       if(!cur)return false; // no target — don't burn the cooldown
-      const hit=new Set();let dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('chain')*skPow('chain');
+      const hit=new Set();let dmg=(P.dmg+player.level*P.dmgPerLv)*skLvl('chain')*skPow('chain');
       for(let k=0;k<P.maxTargets&&cur;k++){
         hit.add(cur);
         damageEnemy(cur,dmg,false,0,0,0,'magical',1);
@@ -4533,7 +4534,7 @@ const SKILLS={
         if(d<best){best=d;cur=e;}
       }
       if(!cur)return false; // no target — don't burn cd/mana
-      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('magicbolt')*skPow('magicbolt');
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*skLvl('magicbolt')*skPow('magicbolt');
       damageEnemy(cur,dmg,false,(cur.x-player.x)/Math.max(best,0.001),(cur.z-player.z)/Math.max(best,0.001),0,'magical',1);
       for(let k=0;k<8;k++){ // tracer sparks along the bolt path
         const t=k/8;
@@ -4548,7 +4549,7 @@ const SKILLS={
       const P=SKPARAMS.twinfang;
       const live=enemies.filter(e=>e.state!=='dead').map(e=>({e,d:Math.hypot(e.x-player.x,e.z-player.z)})).filter(o=>o.d<=P.range).sort((a,b)=>a.d-b.d).slice(0,P.maxTargets);
       if(!live.length)return false; // no target — don't burn cd/mana
-      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('twinfang')*skPow('twinfang');
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*skLvl('twinfang')*skPow('twinfang');
       for(const o of live){
         damageEnemy(o.e,dmg,false,(o.e.x-player.x)/o.d,(o.e.z-player.z)/o.d,0,'magical',1);
         sparkBurst(o.e.x,o.e.h*0.6,o.e.z,8,[0.6,0.9,0.4],3,0.4);
@@ -4559,7 +4560,7 @@ const SKILLS={
     cast(){
       const P=SKPARAMS.impale;
       const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw);let any=false;
-      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('impale')*skPow('impale');
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*skLvl('impale')*skPow('impale');
       for(const e of enemies){
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z;
@@ -4580,7 +4581,7 @@ const SKILLS={
   soulharvest:{glyph:'☾',col:'#ff7a6a',
     cast(){
       const P=SKPARAMS.soulharvest;let n=0;
-      const dmg=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('soulharvest')*skPow('soulharvest');
+      const dmg=(P.dmg+player.level*P.dmgPerLv)*skLvl('soulharvest')*skPow('soulharvest');
       for(const e of enemies){
         if(e.state==='dead')continue;
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
@@ -4596,7 +4597,7 @@ const SKILLS={
     }},
   blizzard:{glyph:'❅',col:'#aee6ff',
     cast(){
-      const P=SKPARAMS.blizzard,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('blizzard')*skPow('blizzard');
+      const P=SKPARAMS.blizzard,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*skLvl('blizzard')*skPow('blizzard');
       sparkBurst(player.x,0.7,player.z,34,[0.7,0.9,1],5,0.9);
       let any=false;
       for(const e of enemies){
@@ -4611,7 +4612,7 @@ const SKILLS={
     }},
   timewarp:{glyph:'◷',col:'#7affd4',
     cast(){
-      const P=SKPARAMS.timewarp,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('timewarp')*skPow('timewarp');
+      const P=SKPARAMS.timewarp,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*skLvl('timewarp')*skPow('timewarp');
       let any=false;
       for(const e of enemies){
         if(e.state==='dead')continue;
@@ -4629,7 +4630,7 @@ const SKILLS={
     }},
   meteor:{glyph:'✸',col:'#ff7a1a',
     cast(){
-      const P=SKPARAMS.meteor,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*player.dmgMul*skLvl('meteor')*skPow('meteor');
+      const P=SKPARAMS.meteor,R=P.r,d=(P.dmg+player.level*P.dmgPerLv)*skLvl('meteor')*skPow('meteor');
       sparkBurst(player.x,0.7,player.z,50,[1,0.45,0.1],7,1.6);
       let any=false;
       for(const e of enemies){

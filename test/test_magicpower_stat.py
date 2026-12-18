@@ -1,4 +1,5 @@
-# headless test for the player stat "magic power" (player.magicPower)
+# headless test for the player stat "magic power" (player.magicPower) — magic skills scale
+# ONLY with it; player.dmgMul is a weapon stat and must not touch them (physical skills do)
 import pathlib, json
 from playwright.sync_api import sync_playwright
 
@@ -56,6 +57,28 @@ with sync_playwright() as pw:
       g.marmor=oldM;
       out.dmgRatio = d15/d1;
       out.dmgScaled = Math.abs(out.dmgRatio-1.5)<0.01 && d1>0;
+
+      // --- dmgMul must NOT scale magic skills (it's a weapon stat; magicPower is the only scaler) ---
+      player.skillOrder=['magicbolt']; player.magicPower=1; player.dmgMul=1;
+      e.hp=1e9; player.mana=100; player.skillCd={};
+      useSkill(0); const dm1=1e9-e.hp;
+      player.mana=100; player.skillCd={}; e.hp=1e9; player.dmgMul=2.0;
+      useSkill(0); const dm2=1e9-e.hp;
+      player.dmgMul=1;
+      out.dmgMulNoMagic = dm1===dm2 && dm1>0; // identical damage at dmgMul 1 vs 2
+
+      // --- physical skills (whirl/omnislash) DO scale with dmgMul ---
+      enemies.length=0; spawnEnemy('grunt', player.x+1, player.z, 1, 1);
+      const e2=enemies[0];
+      const g2=ETYPES.grunt,oldAr=g2.armor; g2.armor=0; /* isolate: no armor rounding */
+      player.skillOrder=['whirl']; player.skillLv={whirl:1};
+      player.baseDmg=25; player.dmgAdd=0; player.dmgMul=1; player.atkSpdMul=1;
+      e2.hp=1e9; player.mana=100; player.skillCd={};
+      useSkill(0); const w1=1e9-e2.hp;               // 25 × 1.8 mult × 1 = 45
+      e2.hp=1e9; player.mana=100; player.skillCd={}; player.dmgMul=2;
+      useSkill(0); const w2=1e9-e2.hp;               // 90
+      g2.armor=oldAr; player.baseDmg=22; player.dmgAdd=8;
+      out.whirlScalesWithDmgMul = w1===45 && w2===90;
       enemies.length=0;
 
       // --- pause card row: hidden at baseline, ±% when modified ---
@@ -88,6 +111,7 @@ print(json.dumps(results, indent=1))
 ok = (results['baseMul']==1 and results['inPlayerLiteral'] and results['afterReset']==1
       and results['powEveryMagic'] and abs(results['healAt1']-10)<1e-9 and abs(results['healAt15']-15)<1e-9
       and results['dmgScaled']
+      and results['dmgMulNoMagic'] and results['whirlScalesWithDmgMul']
       and results['cardHiddenAtBase'] and results['cardHasRow'] and results['cardShowsPct']
       and results['hudShown'] and results['hudHiddenAtBase']
       and results['hudMagicRange'] and results['hudNoMagicAtStart']

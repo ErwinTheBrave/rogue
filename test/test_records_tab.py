@@ -19,6 +19,12 @@ with sync_playwright() as pw:
     gv = pg.evaluate("GAME_VERSION")
     assert recs and recs[0].get('v')==gv, 'record must store the game version'
     print('record version:', recs[0]['v'], '== GAME_VERSION', gv)
+    # snapshot of player state at death
+    snap = recs[0].get('snap') or {}
+    print('snap keys:', sorted(snap.keys()))
+    assert snap.get('maxhp',0) > 0 and snap.get('equip',{}).get('rhand') == 'oldsword', 'snap must capture stats + equipment'
+    assert any(sk[0]=='magicbolt' for sk in snap.get('skills',[])), 'snap must capture starting skill'
+    print('snap maxhp:', snap.get('maxhp'), '| equip rhand:', snap.get('equip',{}).get('rhand'), '| skills:', snap.get('skills'))
     # back to title via a REAL click on the death overlay (must NOT restart the run)
     pg.wait_for_selector('#deathOv:not(.hidden)', timeout=3000)
     pg.click('#deathOv'); pg.wait_for_timeout(300)
@@ -44,6 +50,11 @@ with sync_playwright() as pw:
     print('detail rows:')
     for x in rows: print('  ', x)
     print('mode after card click (must stay title):', pg.evaluate("mode"))
+    heads = pg.evaluate("[...document.querySelectorAll('.rec-detail .sw-name')].map(x=>x.textContent).filter(t=>/AT DEATH|EQUIPMENT|SKILLS|POWER-UPS/.test(t))")
+    print('snapshot sections:', heads)
+    for h in ('FINAL STATS AT DEATH','EQUIPMENT','SKILLS','POWER-UPS'):
+        assert h in heads, 'detail must show '+h+' section'
+    print('equip row:', pg.evaluate("[...document.querySelectorAll('.rec-detail .sw-row')].map(x=>x.innerText.replace(/\\n/g,':')).filter(t=>t.startsWith('WEAPON')||t.startsWith('SKILL')||/LV /.test(t)).join(' || ')"))
     pg.screenshot(path='test/records_detail.png')
     # 4) rows area scrolls internally (gold scrollbar), BACK is visible WITHOUT any scrolling
     print('panel scroll mode (must be hidden):', pg.evaluate("getComputedStyle(document.getElementById('titleRecords')).overflowY"))
@@ -58,6 +69,11 @@ with sync_playwright() as pw:
     # 5) empty state
     pg.evaluate("localStorage.removeItem('rogueRecords');records=[];renderRecords()"); pg.wait_for_timeout(200)
     print('empty state:', pg.evaluate("document.querySelector('.rec-empty').textContent"))
+    # legacy record without snapshot -> detail renders without the snapshot sections
+    pg.evaluate("records=[{t:Date.now(),v:'0.4',floor:1,lvl:1,kills:0,time:0,gold:0}];renderRecords();document.querySelector('.rec-card').click()"); pg.wait_for_timeout(200)
+    print('legacy detail has snapshot sections (must be empty):', pg.evaluate("[...document.querySelectorAll('.rec-detail .sw-name')].map(x=>x.textContent).filter(t=>/AT DEATH|POWER-UPS/.test(t))"))
+    assert pg.evaluate("!document.querySelector('.rec-detail .sw-name')") is False  # rows still render
+    pg.evaluate("document.getElementById('recBack').click()"); pg.wait_for_timeout(200)
     # legacy record without cause/version -> THE DUNGEON fallback + LEGACY tag
     pg.evaluate("records=[{t:Date.now(),floor:1,lvl:1,kills:0,time:1,gold:0}];renderRecords()"); pg.wait_for_timeout(200)
     print('legacy card cause:', pg.evaluate("document.querySelector('.rec-card .rec-cause').textContent"))

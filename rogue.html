@@ -3805,12 +3805,28 @@ function recVerTag(r){
   if(r.v===GAME_VERSION)return '';
   return ' · '+(r.v==null?'LEGACY':'v'+r.v);
 }
+/* snapshot of the player AT DEATH: effective stats + equipped item ids + skill levels + power-up counts.
+   IDs only (no derived values) so records stay small; rendered in the record detail view. */
+function recSnap(){
+  return {
+    maxhp:player.maxhp,maxmana:player.maxmana,
+    dmg:[player.baseDmg,player.baseDmg+player.dmgAdd],dmgMul:player.dmgMul,
+    crit:0.10+player.critBonus,critDmg:player.critDmg,
+    spd:3.0*player.speedMul,aspd:player.baseAtkSpd/player.atkSpdMul,
+    armor:player.armor,marmor:player.marmor,dr:player.dr,thorns:player.thorns,
+    evasion:player.evasion,pierce:player.armorPiercing,luck:player.luck,aoe:player.aoe,
+    ls:player.lifesteal,mp:player.magicPower,hregen:player.hpRegen,regen:player.manaRegen,vision:player.vision,
+    equip:Object.assign({},inventory),
+    skills:player.skillOrder.map(id=>[id,player.skillLv[id]||1]),
+    powers:Object.assign({},owned)
+  };
+}
 function recordRun(){
   records.unshift({t:Date.now(),v:GAME_VERSION,seed:runSeed,floor:floorNum,lvl:player.level,xp:Math.floor(player.xp),
     kills,time:Math.floor(runTime),gold:player.gold,looted:runStats.gold,cause:deathCause,
     chests:runStats.chests,mimics:runStats.mimics,potions:runStats.potions,crystals:runStats.crystals,smashed:runStats.smashed,
     trades:runStats.trades,secretsFound:runStats.secretsFound,secretsMade:runStats.secretsMade,
-    killsBy:Object.assign({},runStats.kills)});
+    killsBy:Object.assign({},runStats.kills),snap:recSnap()});
   if(records.length>REC_MAX)records.length=REC_MAX;
   saveRecords();
 }
@@ -3866,6 +3882,37 @@ function recDetailHtml(r,i){
     kb+=row('<span style="color:'+col+'">'+ETYPES[key].name.toUpperCase()+'</span>',n);
   }
   if(any)html+='<div class="sw-head" style="margin-top:calc(10px*var(--us))"><span class="sw-name">KILLS BY ENEMY</span><span class="sw-num">COUNT</span><span class="sw-tip"></span></div>'+kb;
+  /* player state at the moment of death (records before 0.6 have no snapshot) */
+  const s=r.snap;
+  if(s){
+    const sec=h=>'<div class="sw-head" style="margin-top:calc(10px*var(--us))"><span class="sw-name">'+h+'</span><span class="sw-num"></span><span class="sw-tip"></span></div>';
+    const rc=rr=>(RARITIES.find(x=>x[0]===rr)||['','#888'])[1];
+    html+=sec('FINAL STATS AT DEATH')+row('MAX HP',s.maxhp)+row('MAX MANA',s.maxmana)+
+      row('DMG',Math.round(s.dmg[0]*s.dmgMul)+'\u2013'+Math.round(s.dmg[1]*s.dmgMul)+' (\u00d7'+s.dmgMul.toFixed(2)+')')+row('CRIT',Math.round(s.crit*100)+'% \u00b7 \u00d7'+s.critDmg.toFixed(2)+' dmg')+row('SPD',s.spd.toFixed(2))+row('ATK SPD',s.aspd.toFixed(2))+
+      row('ARMOR',s.armor)+(s.marmor?row('MAGIC ARMOR',s.marmor):'')+(s.dr?row('BLOCK','\u2212'+Math.round(s.dr)+' dmg/hit'):'')+
+      (s.thorns?row('THORNS',Math.round(s.thorns*100)+'% reflect'):'')+(s.evasion?row('EVASION',Math.round(s.evasion*100)+'%'):'')+(s.pierce?row('ARMOR PIERCING',s.pierce+' pts'):'')+row('LUCK',s.luck)+
+      (s.aoe?row('AOE',Math.round(s.aoe*100)+'% splash'):'')+(s.ls?row('LIFESTEAL','+'+Math.round(s.ls*100)+'%'):'')+(s.mp!==1?row('MAGIC PWR',Math.round(Math.abs(s.mp-1)*100)+'%'):'')+(s.hregen?row('HP REGEN','+'+s.hregen.toFixed(1)+'/s'):'')+(s.regen?row('MANA REGEN','+'+s.regen.toFixed(1)+'/s'):'')+row('VISION',s.vision.toFixed(1));
+    html+=sec('EQUIPMENT');
+    let eqAny=false;
+    for(const sl of INV_SLOTS){
+      const id=s.equip[sl];if(!id)continue;eqAny=true;
+      const it=ITEMS[id];
+      html+=row((SLOT_LABEL[sl]||sl.toUpperCase()),it?'<span style="color:'+rc(it.rarity)+'">'+it.name+'</span>':id);
+    }
+    if(!eqAny)html+=row('EQUIPMENT','\u2014','nothing equipped');
+    html+=sec('SKILLS');
+    if(s.skills.length)s.skills.forEach(([id,lv])=>{
+      const p=SKPARAMS[id];
+      html+=row(p?'<span style="color:'+rc(p.rar)+'">'+p.name+'</span>':id,'LV '+lv);
+    });else html+=row('SKILLS','\u2014');
+    html+=sec('POWER-UPS');
+    let pwAny=false;
+    for(const id in s.powers){
+      const p=POWERUPS.find(q=>q.id===id);if(!p)continue;pwAny=true;
+      html+=row('<span style="color:'+rc(p.r)+'">'+p.name+'</span>','\u00d7'+s.powers[id]);
+    }
+    if(!pwAny)html+=row('POWER-UPS','\u2014','none drafted this run');
+  }
   html+='</div><div class="pbtn rec-back" id="recBack">BACK</div></div>';
   return html;
 }

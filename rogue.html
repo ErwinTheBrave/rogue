@@ -3177,6 +3177,19 @@ function puIcon(id){
       c.fillStyle='#ff7a2e';c.beginPath();c.ellipse(0,0,10,26,0,0,6.29);c.fill();
       c.fillStyle='#ffd54d';c.beginPath();c.ellipse(-3,-6,4,16,0,0,6.29);c.fill();
       c.strokeStyle='#c9481e';c.lineWidth=2.5;c.beginPath();c.moveTo(0,-24);c.lineTo(0,26);c.stroke();c.restore();break;
+    case 'tome': // open spellbook — the magic power power-up
+      R(8,14,22,38,'#2e5f9e');R(34,14,22,38,'#2e5f9e'); /* covers */
+      R(10,16,19,34,'#d8dce8');R(35,16,19,34,'#d8dce8'); /* pages */
+      R(29,13,6,40,'#1c3a63'); /* spine */
+      L(14,24,25,24,2,'#8fa8ff');L(14,30,25,30,2,'#8fa8ff');L(14,36,21,36,2,'#8fa8ff');
+      L(39,24,50,24,2,'#8fa8ff');L(39,30,50,30,2,'#8fa8ff');L(43,36,50,36,2,'#8fa8ff');
+      C(32,8,3.5,'#cfa9ff');C(46,10,2,'#cfa9ff');C(18,8,2,'#cfa9ff');break; /* sparkles */
+    case 'sunder': // arrow punching through a shield — the armor piercing power-up
+      c.fillStyle='#5a6272';c.beginPath();c.moveTo(10,12);c.lineTo(42,12);c.lineTo(42,34);c.lineTo(26,52);c.lineTo(10,34);c.closePath();c.fill();
+      R(18,16,5,26,'#3d4452');R(14,22,24,5,'#3d4452'); /* shield boss + band */
+      L(52,6,24,44,4,'#cfd6e6'); /* shaft */
+      P([58,2,44,5,53,14],'#e8c66a'); /* arrowhead */
+      L(28,40,20,38,2,'#cfd6e6');L(30,36,26,30,2,'#cfd6e6');break; /* fletching */
     case 'reap': // scythe
       L(42,8,24,58,5,'#7a4a22');
       c.strokeStyle='#cfd6e6';c.lineWidth=6;c.lineCap='round';
@@ -3222,7 +3235,7 @@ const SI={
 };
 /* Stat hover descriptions — kept in sync with the description column in stats.md */
 const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',mpwr:'Multiplies damage and healing of magic skills',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',aoe:'Part of your hit damage splashes to enemies near the target',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:()=> 'Each point cuts PHYSICAL damage taken 5% — total \u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'% right now',
- marmor:()=> 'Each point cuts MAGIC damage taken 5% — total \u2212'+Math.round((1-Math.pow(0.95,player.marmor))*100)+'% right now',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+2% damage per kill this run',revive:'Cheat death once per floor'};
+ marmor:()=> 'Each point cuts MAGIC damage taken 5% — total \u2212'+Math.round((1-Math.pow(0.95,player.marmor))*100)+'% right now',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+1% damage per kill this run',revive:'Cheat death once per floor'};
 function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
 /* global hover handler for .stt — positions #stTip above the label, flips below near the top edge */
 (function(){
@@ -3263,12 +3276,14 @@ const POWERUPS=[
   {id:'heavy', r:'magic', name:'Heavy Blade', desc:'+35% {kb}knockback and +10% {dmg}damage', f:()=>{player.kbMul*=1.35;player.dmgMul+=0.10;}},
   {id:'farsee', r:'magic', name:'Farsight', desc:'+1.5 {vis}vision distance', f:()=>{player.vision+=1.5;}},
   {id:'shade', r:'magic', name:'Umbral Shroud', desc:'+10% {eva}evasion', f:()=>{player.evasion+=0.10;}},
+  {id:'tome', r:'magic', name:'Arcane Tome', desc:'+25% {book}magic power', f:()=>{player.magicPower+=0.25;}},
   {id:'vamp', r:'rare', name:'Vampire Lord', desc:'+13% {ls}lifesteal', f:()=>{player.lifesteal+=0.13;}},
   {id:'wind', r:'rare', name:'Wind Dancer', desc:'{dash}Dash cooldown -25%', f:()=>{player.dashCdMul*=0.75;}},
   {id:'chrono', r:'rare', name:'Chrono Sigil', desc:'Skill cooldowns -15%', f:()=>{player.skillCdMul*=0.85;}},
   {id:'spine', r:'rare', name:'Retaliation Spines', desc:'Reflect 30% of {dr}damage taken', f:()=>{player.thorns+=0.3;}},
   {id:'storm', r:'rare', name:'Storm Brand', desc:'Hits splash +20% {aoe}damage nearby', f:()=>{player.aoe+=0.2;}},
   {id:'fort', r:'rare', name:'Fortune Coin', desc:'+3 {luck}luck', f:()=>{player.luck+=3;}},
+  {id:'sunder', r:'rare', name:'Sundering Tip', desc:'+3 {dmg}armor piercing', f:()=>{player.armorPiercing+=3;}},
   {id:'whirl', r:'epic', name:'Whirlwind Style', desc:'Attacks strike everything around you', f:()=>{player.omni=true;}},
   {id:'rage', r:'epic', name:'Berserker God', desc:'Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed', f:()=>{player.berserk=true;}},
   {id:'ghost', r:'epic', name:'Ghost Walk', desc:'+15% {eva}evasion and +15% {spd}move speed', f:()=>{player.evasion+=0.15;player.speedMul+=0.15;}},

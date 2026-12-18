@@ -5,7 +5,7 @@ After editing the table, run `python tools/sync_powers.py` — it regenerates th
 `POWERUPS` array in `rogue.html` (id order and the set of ids are checked;
 unknown ids abort without writing). The **effect** column is plain player-stat
 JS, executed on pick; `{tok}` in the description is a colored inline tag rendered
-in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash luck eva aoe).
+in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash luck eva aoe book — armor piercing borrows `{dmg}`, per stats.md).
 Rarity determines draft weight via `rollRarity` (common → legendary).
 **Epic and legendary powers are one-copy**: once owned, they are excluded from
 level-up drafts (`openDraft` filters on the `owned` map); all other rarities stack freely.
@@ -34,12 +34,14 @@ via `rarCol`), so a common power never renders with epic styling.
 | `heavy` | magic | Heavy Blade | +35% {kb}knockback and +10% {dmg}damage | `player.kbMul*=1.35;player.dmgMul+=0.10;` |
 | `farsee` | magic | Farsight | +1.5 {vis}vision distance | `player.vision+=1.5;` |
 | `shade` | magic | Umbral Shroud | +10% {eva}evasion | `player.evasion+=0.10;` |
+| `tome` | magic | Arcane Tome | +25% {book}magic power | `player.magicPower+=0.25;` |
 | `vamp` | rare | Vampire Lord | +13% {ls}lifesteal | `player.lifesteal+=0.13;` |
 | `wind` | rare | Wind Dancer | {dash}Dash cooldown -25% | `player.dashCdMul*=0.75;` |
 | `chrono` | rare | Chrono Sigil | Skill cooldowns -15% | `player.skillCdMul*=0.85;` |
 | `spine` | rare | Retaliation Spines | Reflect 30% of {dr}damage taken | `player.thorns+=0.3;` |
 | `storm` | rare | Storm Brand | Hits splash +20% {aoe}damage nearby | `player.aoe+=0.2;` |
 | `fort` | rare | Fortune Coin | +3 {luck}luck | `player.luck+=3;` |
+| `sunder` | rare | Sundering Tip | +3 {dmg}armor piercing | `player.armorPiercing+=3;` |
 | `whirl` | epic | Whirlwind Style | Attacks strike everything around you | `player.omni=true;` |
 | `rage` | epic | Berserker God | Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed | `player.berserk=true;` |
 | `ghost` | epic | Ghost Walk | +15% {eva}evasion and +15% {spd}move speed | `player.evasion+=0.15;player.speedMul+=0.15;` |

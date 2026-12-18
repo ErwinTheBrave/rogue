@@ -41,7 +41,7 @@ this doc explains it. Single-file game — no build step, one inline `<script>`.
 5. Secret chamber.
 6. Torches.
 7. Enemies.
-8. Treasure chests (+ mimic, fl≥3).
+8. Treasure chests (+ mimic, fl≥mimic minFloor).
 9. Trader (every 3rd floor).
 10. Breakable containers.
 11. `buildWorld()` (renders geometry/VBOs) + `computeField()` (pathfinding /
@@ -139,8 +139,8 @@ position tilted by `TORCH_ANG`.
 
 - Count: `min(4 + fl*2, 18)`. No stat scaling: every enemy spawns at base stats and
   carries a level (`e.lv` = its type's minFloor), shown above its HP bar as `NAME LV n`.
-- Weighted mix by floor: grunt (always w10), imp (fl>=4, w5), brute (fl>=3, w5),
-  wraith (fl>=4, w6), golem (fl>=6, w 3+min(fl-6,5)).
+- Weighted mix by floor, each type gated by its own `minFloor`: grunt (always
+  w10), imp (w5), brute (w5, f≥5), wraith (w6, f≥7), golem (w 3+min(fl−minFloor,5), f≥10).
 - Spawned in rooms **1..n** (never the start room), >=9 tiles from start.
   Placement clears the enemy's **own half-width** (`free(x,z,w/2)` — golem 0.75,
   brute 0.5, grunt 0.425), resampling up to 60 times and relaxing to 0.5 then
@@ -161,9 +161,9 @@ position tilted by `TORCH_ANG`.
   2.5-distance check only spaced them within it). Verified over 600 generated
   floors: zero shared rooms.
 - **20% chance** of one extra **mimic** chest (disguised, `mimic:true`), >=1.2
-  tiles from existing chests and in a room of its own too — **floor 3+ only**
-  (the roll is still consumed on floors 1–2 to keep seed determinism intact,
-  it just never places).
+  tiles from existing chests and in a room of its own too — **only from the
+  mimic's minFloor (floor 5)**; the roll is still consumed below that to keep
+  seed determinism intact, it just never places.
 
 ## Trader
 

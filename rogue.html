@@ -146,6 +146,12 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
 .rec-rows::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:calc(3px*var(--us))}
 .rec-rows::-webkit-scrollbar-thumb{background:rgba(232,198,106,.5);border-radius:calc(3px*var(--us))}
 .rec-rows::-webkit-scrollbar-thumb:hover{background:rgba(232,198,106,.75)}
+/* bestiary/run-stat window scrolls with the same thin gold scrollbar as the other lists */
+#statsWin,.swin{scrollbar-width:thin;scrollbar-color:rgba(232,198,106,.5) rgba(255,255,255,.05)}
+#statsWin::-webkit-scrollbar,.swin::-webkit-scrollbar{width:calc(6px*var(--us))}
+#statsWin::-webkit-scrollbar-track,.swin::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:calc(3px*var(--us))}
+#statsWin::-webkit-scrollbar-thumb,.swin::-webkit-scrollbar-thumb{background:rgba(232,198,106,.5);border-radius:calc(3px*var(--us))}
+#statsWin::-webkit-scrollbar-thumb:hover,.swin::-webkit-scrollbar-thumb:hover{background:rgba(232,198,106,.75)}
 .rec-back{margin-top:calc(14px*var(--us));width:100%;text-align:center;flex:0 0 auto}
 .skglyph{font-size:calc(30px*var(--us));line-height:1.2;text-shadow:0 0 10px currentColor}
 .sw-cards{display:flex;flex-wrap:wrap;gap:calc(12px*var(--us));justify-content:center}

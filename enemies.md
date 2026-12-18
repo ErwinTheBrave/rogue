@@ -17,6 +17,7 @@ as-is; prose sections are documentation, not synced).
 | `shaman` | Goblin Shaman | **100** | **0** | **35** | 0 | 3 | 8 | 0 | 2.5 | 6.0 (min 3.0) | 0.5 | 1.4 | 6 | `60 + floor×2` | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **heal pulse**: every 1s heals every enemy within 5 (itself included) by 10 |
 | `orc` | Orc | **180** | **80** | 0 | 0 | 10 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
 | `captain` | Orc Captain | **250** | **100** | 0 | 0 | 12 | 5 | 0 | 2.3 | 1.55 | 0.4 | 0.9 | 8 | `70 + floor×2.5` | 1.05×1.4 | 0.6 | Melee: orc warleader bruiser; **damage aura**: +10% attack damage to every enemy within 5 (itself included) — multiple captains do not stack |
+| `assassin` | Goblin Assassin | **90** | **35** | 0 | 0 | 4 | 2 | 0.2 | 3.0 | 1.25 | 0.25 | 0.6 | 9 | `45 + floor×2` | 0.80×0.95 | 1.1 | Melee: fast stalker; every landed hit **poisons**: 5 magic dmg/s for 5s, stackable; replaces the container imp from its minFloor |
 | `demon` | Demon | **366** | **60** | 0 | **60** | 12 | 18 | 0 | 2.8 | 1.6 | 0.35 | 0.85 | 12 | `90 + floor×3` | 1.00×1.45 | 0.5 | Melee: abyssal bruiser — 60 physical + 60 chaos (chaos ignores armor and marmor) |
 | `wraith` | Wraith | **100** | **0** | **50** | 0 | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magic damage |
 | `golem` | Golem | **400** | **160** | 0 | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
@@ -29,10 +30,10 @@ remaining damage, rounded, minimum 1). Applied in `damageEnemy` before HP subtra
 damage number and thorns reflection reflect the mitigated damage. Armor does **not** scale with floor
 depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 as a bare number —
 the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%` · Goblin Archer `−10%` ·
-Goblin Shaman `−14%` · Hobgoblin `−34%` · Orc Captain `−46%` · Demon `−46%` · Orc `−40%` · Mimic `−40%` · Golem `−64%`; Imp and Wraith show none — the wraith is incorporeal).
+Goblin Assassin `−19%` · Goblin Shaman `−14%` · Hobgoblin `−34%` · Orc Captain `−46%` · Demon `−46%` · Orc `−40%` · Mimic `−40%` · Golem `−64%`; Imp and Wraith show none — the wraith is incorporeal).
 
 Every type also has its **own `marmor` (magic armor), independent of armor** (Goblin 2 · Imp 4 ·
-Goblin Archer 3 · Goblin Shaman 8 · Hobgoblin 5 · Orc Captain 5 · Orc 3 · Demon 18 · Wraith 2 · Golem 15 · Mimic 10 — armored orcs stay soft
+Goblin Archer 3 · Goblin Assassin 2 · Goblin Shaman 8 · Hobgoblin 5 · Orc Captain 5 · Orc 3 · Demon 18 · Wraith 2 · Golem 15 · Mimic 10 — armored orcs stay soft
 to magic, the magical imp/wraith resist it): same ×0.95/pt curve but it mitigates **magical**
 damage only — the two curves are mutually exclusive per damage part type in `hurtPlayer`/`damageEnemy` (armor
 piercing and `DIFF.arm` shift physical armor only, marmor is untouched by both). The bestiary shows
@@ -66,8 +67,20 @@ like a melee hit; only the projectile's glow is warm instead of the wraith's cya
 `rng() < eva` first — on a miss there is no damage, no armor roll, no knockback, no wake-up, no flash,
 just a blue italic MISS float and the dodge sfx. It gates **every** `damageEnemy` call (melee, skill
 AoEs, phoenix burst, thorns reflect); the burn DoT subtracts HP directly in the enemy update and is
-unaffected. The **Wraith** (`eva: 0.4` = 40%) and the **Goblin Archer** (`eva: 0.15` = 15%)
-have it. Bestiary shows an EVASION row when `eva > 0`.
+unaffected. The **Wraith** (`eva: 0.4` = 40%), the **Goblin Assassin** (`eva: 0.2` = 20%) and
+the **Goblin Archer** (`eva: 0.15` = 15%) have it. Bestiary shows an EVASION row when `eva > 0`.
+
+### Poison (Goblin Assassin)
+
+Every melee hit the **Goblin Assassin** lands pushes one **poison stack** onto the player:
+each stack deals **5 magic damage per second for 5 seconds**, mitigated by **marmor** like any
+magical hit (no armor/dr, no thorns, **no i-frames** — the DoT ticks continuously in
+`updatePlayer`, green wisps mark a poisoned player). Stacks are **independent timers** and fully
+**stackable**: three hits inside 5 seconds = 15 dmg/s. A poison kill has no specific killer
+("THE DUNGEON" on the death screen). The poison never triggers thorns and never counts as a
+hit — it can finish you while i-frames from a direct hit are still up.
+The assassin also **replaces the imp in crates/urns** from its own minFloor (9) on — the
+destruction loot roll is unchanged (1/4 ambush slot), only the ambush type is swapped.
 
 ### XP
 
@@ -110,7 +123,7 @@ Other timing values:
 ## Enemy level & floor spawns (`genLevel`)
 
 - Enemy count per floor: `min(4 + floor*2, 18)`.
-- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `archer` 5 (f≥3) · `hobgoblin` 6 (f≥4) · `orc` 5 (f≥5) · `shaman` 5 (f≥6) · `captain` 5 (f≥8) · `wraith` 6 (f≥7) · `golem` `3+min(f−minFloor,5)` (f≥10) · `demon` 5 (f≥12).
+- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `archer` 5 (f≥3) · `hobgoblin` 6 (f≥4) · `orc` 5 (f≥5) · `shaman` 5 (f≥6) · `captain` 5 (f≥8) · `assassin` 5 (f≥9) · `wraith` 6 (f≥7) · `golem` `3+min(f−minFloor,5)` (f≥10) · `demon` 5 (f≥12).
 - **No floor scaling** — every enemy spawns at its base stats (the old per-type `scaleFor()`
 hp/dmg multipliers are gone). Each enemy instead carries a **level**: its type's **minFloor** —
 the floor it can first appear on (`e.lv`, set by `spawnEnemy`; so a goblin is always LV 1 and a
@@ -134,6 +147,9 @@ stack. Applied at attack time to the `dmg`/`dmg2`/`dmg3` parts (melee windup hit
 caster itself included — capped at max HP; dead enemies are skipped. The timer is a per-enemy
 `healT` accumulating in `updateEnemies`; each heal sparks a small green burst on the patient and
 a blue pulse ring on the shaman.
+- **Container ambush swap:** crates/urns roll their 1/4 ambush slot as usual, but the ambush is
+an **imp below floor 9** and a **Goblin Assassin from the assassin's minFloor (9)** on — same
+burst sfx/sparks, green burst + toast for the assassin.
 
 ## Gold drops (on kill, from `damageEnemy`)
 

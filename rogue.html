@@ -847,6 +847,18 @@ function enemyIcon(key){
     c.strokeStyle='#2a0810';c.lineWidth=7;c.beginPath();c.arc(64,94,15,0.25,Math.PI-0.25);c.stroke();
     tri(52,98,57,112,62,98,'#fff');tri(66,98,71,112,76,98,'#fff');
     B(44,124,14,8,'#3a0a12');B(84,124,14,8,'#3a0a12');
+  }else if(key==='assassin'){ /* goblin assassin: dark hood, green eyes, poisoned dagger */
+    tri(30,60,8,26,46,44,'#3f7a2e');tri(98,60,120,26,82,44,'#3f7a2e');
+    let g=c.createRadialGradient(64,70,8,64,80,52);g.addColorStop(0,'#5a9a3a');g.addColorStop(1,'#28481a');
+    B(64,80,36,40,g);B(64,96,20,20,'#7fae5a');
+    c.fillStyle='#1c2a1c';c.beginPath();c.moveTo(24,64);c.quadraticCurveTo(64,16,104,64);c.quadraticCurveTo(64,42,24,64);c.closePath();c.fill();
+    B(50,74,10,10,'#b0ffc0');B(78,74,10,10,'#b0ffc0');B(52,76,5,5,'#0a5020');B(80,76,5,5,'#0a5020');
+    c.strokeStyle='#12280c';c.lineWidth=5;c.beginPath();c.arc(64,90,13,0.3,Math.PI-0.3);c.stroke();
+    c.strokeStyle='#c8d4dc';c.lineWidth=6;c.lineCap='round';
+    c.beginPath();c.moveTo(104,110);c.lineTo(118,78);c.stroke();
+    c.strokeStyle='#3aa050';c.lineWidth=3;
+    c.beginPath();c.moveTo(106,106);c.lineTo(116,82);c.stroke();
+    B(48,120,12,8,'#2c521a');B(80,120,12,8,'#2c521a');
   }else if(key==='wraith'){ /* wraith: hooded shroud, glowing eyes, tattered hem */
     let g=c.createLinearGradient(0,8,0,124);
     g.addColorStop(0,'rgba(195,255,250,0.95)');g.addColorStop(0.55,'rgba(90,200,210,0.72)');g.addColorStop(1,'rgba(20,80,110,0)');
@@ -1704,6 +1716,7 @@ function genLevel(fl,seedOverride){
     ['shaman',fl>=ETYPES.shaman.minFloor?5:0],
     ['orc',fl>=ETYPES.orc.minFloor?5:0],
     ['captain',fl>=ETYPES.captain.minFloor?5:0],
+    ['assassin',fl>=ETYPES.assassin.minFloor?5:0],
     ['demon',fl>=ETYPES.demon.minFloor?5:0],
     ['wraith',fl>=ETYPES.wraith.minFloor?6:0],
     ['golem',fl>=ETYPES.golem.minFloor?3+Math.min(fl-ETYPES.golem.minFloor,5):0]];
@@ -1831,6 +1844,7 @@ const ETYPES={
   hobgoblin:{tex:()=>texGoblin, w:0.95,h:1.05, hp:130, speed:2.4, dmg:55,dmg2:0,armor:8,marmor:5, eva:0, range:1.3, xp:25,name:'Hobgoblin',col:[0.62,0.75,0.42],wd:0.4,atkCd:0.95,kb:0.75,minFloor:4,tip:'Armored goblin — plate over green hide'},
   orc:   {tex:()=>texOrc,    w:1, h:1.35, hp:180, speed:2, dmg:80,dmg2:0,armor:10,marmor:3, eva:0, range:1.55,xp:25,name:'Orc',   col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:5,tip:'Heavy hitter, long slow windup'},
   captain:{tex:()=>texOrc,  w:1.05,h:1.4, hp:250,speed:2.3,dmg:100,dmg2:0,armor:12,marmor:5,eva:0,range:1.55,xp:30,name:'Orc Captain',col:[0.85,0.30,0.22],wd:0.4,atkCd:0.9,kb:0.6,minFloor:8,auraDmg:0.1,auraR:5,tip:'Orc warleader — melee bruiser; +10% damage aura (non-stacking)'},
+  assassin:{tex:()=>texGoblin, w:0.8, h:0.95, hp:90, speed:3,dmg:35,dmg2:0,armor:4,marmor:2,eva:0.2,range:1.25,xp:20,name:'Goblin Assassin',col:[0.30,0.75,0.45],wd:0.25,atkCd:0.6,kb:1.1,minFloor:9,poisonDps:5,poisonDur:5,tip:'Fast melee stalker — poisons: 5 magic dmg/s for 5s, stacks'},
   demon: {tex:()=>texDemon,  w:1, h:1.45, hp:366,speed:2.8,dmg:60,dmg2:0,dmg3:60,armor:12,marmor:18,eva:0,range:1.6,xp:30,name:'Demon', col:[0.78,0.22,0.30],wd:0.35,atkCd:0.85,kb:0.5,minFloor:12,tip:'Abyssal bruiser — 60 physical + 60 chaos'},
   wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:0, dmg2:50,armor:8,marmor:2,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:7,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
   shaman:{tex:()=>texGoblin, w:0.8, h:0.95, hp:100, speed:2.5,dmg:0, dmg2:35,armor:3,marmor:8,eva:0,range:6,minRange:3,projSpeed:5.0,ranged:true, xp:22,name:'Goblin Shaman',col:[0.45,0.55,0.95],wd:0.5,atkCd:1.4,healEvery:1,healAmt:10,healR:5,kb:1,minFloor:6,tip:'Hurls magic bolts; every 1s heals every enemy within 5 by 10'},
@@ -1895,7 +1909,7 @@ function enemyLabelTex(type,lv){
 }
 
 /* ---- enemy XP rewards: per-type formula that scales with floor depth ----
-   Goblin 19+f · Imp 24+f · Archer 35+1.5f · Hobgoblin 40+2f · Shaman 60+2f · Orc 50+2f · Captain 70+2.5f · Demon 90+3f · Wraith 60+3f · Golem 100+4f · Mimic 125+5f */
+   Goblin 19+f · Imp 24+f · Archer 35+1.5f · Hobgoblin 40+2f · Shaman 60+2f · Orc 50+2f · Captain 70+2.5f · Assassin 45+2f · Demon 90+3f · Wraith 60+3f · Golem 100+4f · Mimic 125+5f */
 function enemyXp(type){
   const f=floorNum;
   switch(type){
@@ -1906,6 +1920,7 @@ function enemyXp(type){
     case 'shaman'  :return 60+f*2;   // Goblin Shaman
     case 'orc'   :return 50+f*2;   // Orc
     case 'captain':return 70+f*2.5; // Orc Captain
+    case 'assassin':return 45+f*2; // Goblin Assassin
     case 'demon'  :return 90+f*3;   // Demon
     case 'wraith':return 60+f*3;
     case 'golem' :return 100+f*4;
@@ -1915,7 +1930,8 @@ function enemyXp(type){
 }
 
 /* ---- crates & urns: breakable 1-hit scenery. Destruction loot table,
-   equal 1/4 each: potion · ancient gem · gold (15–20 + 3×floor) · imp ---- */
+   equal 1/4 each: potion · ancient gem · gold (15–20 + 3×floor) · imp —
+   the goblin assassin replaces the imp from its own minFloor (9) on ---- */
 function breakContainer(c){
   const i=containers.indexOf(c);if(i<0)return;
   containers.splice(i,1);
@@ -1940,10 +1956,13 @@ function breakContainer(c){
     pickups.push({kind:'gold',amt,x:c.x,z:c.z,ph:rng()*6});
     toast('The '+what+' bursts — gold inside!','gold');
   }else{
-    spawnEnemy('imp',c.x,c.z); // ambush imps: base stats, level = type's minFloor
+    /* ambush monster: base stats, level = type's minFloor. From the goblin
+       assassin's own minFloor on, it replaces the imp in containers */
+    const mob=floorNum>=ETYPES.assassin.minFloor?'assassin':'imp';
+    spawnEnemy(mob,c.x,c.z);
     sfx('growl');
-    sparkBurst(c.x,0.6,c.z,16,[0.75,0.5,1.0],3,1);
-    toast('An imp bursts out of the '+what+'!','');
+    sparkBurst(c.x,0.6,c.z,16,mob==='assassin'?[0.3,0.9,0.45]:[0.75,0.5,1.0],3,1);
+    toast((mob==='assassin'?'A goblin assassin':'An imp')+' bursts out of the '+what+'!','');
   }
 }
 function breakContainersAt(x,z,r){
@@ -2072,7 +2091,7 @@ function makePlayer(){return {x:0,z:0,yaw:0,pitch:0,hp:BASE_MAXHP,maxhp:BASE_MAX
   vision:BASE_VISION,
   invulnBonus:0,kbMul:1,dashCdMul:1,skillCdMul:1,magicPower:1,slowOnHit:false,
   burnOnHit:false,omni:false,berserk:false,killStack:false,revive:false,reviveUsed:false,
-  skillOrder:['magicbolt'],skillCd:{},skillLv:{}};} /* STARTING SKILL: magic bolt (common) in slot 1; chests hide the rest */
+  skillOrder:['magicbolt'],skillCd:{},skillLv:{},poison:[]};} /* STARTING SKILL: magic bolt (common) in slot 1; chests hide the rest */
 let player=makePlayer();
 function resetPlayerStats(){ /* new run: fresh player, fresh inventory, powers cleared */
   player=makePlayer();
@@ -5075,29 +5094,32 @@ function hurtPlayer(parts,src){
   vigEl.style.opacity=1;
   setTimeout(()=>{vigEl.style.opacity=0;},120);
   spawnDmgScreen(dmg,'hurt');
-  if(player.hp<=0){
-    if(player.revive&&!player.reviveUsed){
-      player.reviveUsed=true;player.hp=player.maxhp;player.invuln=2;
-      sfx('rift');
-      toast('THE PHOENIX PLUME BURNS AGAIN','gold');
-      for(let i=0;i<44;i++){const a=rng()*6.28;
-        addP(player.x,0.6,player.z,Math.cos(a)*(3+rng()*4),1+rng()*2.4,Math.sin(a)*(3+rng()*4),
-          0.55+rng()*0.3,0.07,1.0,0.62,0.18,1,2,true);}
-      for(const e of enemies){
-        if(e.state==='dead')continue;
-        const dx=e.x-player.x,dz=e.z-player.z,d=Math.hypot(dx,dz);
-        if(d<5)damageEnemy(e,120,false,dx/Math.max(d,0.001),dz/Math.max(d,0.001));
-      }
-      return;
+  if(player.hp<=0)playerDeath(src);
+}
+/* shared death path — direct hits (hurtPlayer) AND poison DoT both funnel here:
+   one revive check, one death screen. src=null (poison) -> "THE DUNGEON" */
+function playerDeath(src){
+  if(player.revive&&!player.reviveUsed){
+    player.reviveUsed=true;player.hp=player.maxhp;player.invuln=2;
+    sfx('rift');
+    toast('THE PHOENIX PLUME BURNS AGAIN','gold');
+    for(let i=0;i<44;i++){const a=rng()*6.28;
+      addP(player.x,0.6,player.z,Math.cos(a)*(3+rng()*4),1+rng()*2.4,Math.sin(a)*(3+rng()*4),
+        0.55+rng()*0.3,0.07,1.0,0.62,0.18,1,2,true);}
+    for(const e of enemies){
+      if(e.state==='dead')continue;
+      const dx=e.x-player.x,dz=e.z-player.z,d=Math.hypot(dx,dz);
+      if(d<5)damageEnemy(e,120,false,dx/Math.max(d,0.001),dz/Math.max(d,0.001));
     }
-    player.hp=0;mode='dead';
-    deathCause=(src&&ETYPES[src.type])?src.type:null; /* remember the killer for the death screen + RECORDS card */
-    recordRun(); /* archive the final run stats for the title-screen RECORDS tab */
-    document.exitPointerLock&&document.exitPointerLock();
-    sfx('die');
-      $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b> · slain by '+recCauseLabel(deathCause)+'<br>kills <b>'+kills+'</b> · gold <b>'+player.gold+'</b> · time <b>'+fmtTime(runTime)+'</b>';
-    setTimeout(()=>$('deathOv').classList.remove('hidden'),450);
+    return;
   }
+  player.hp=0;mode='dead';
+  deathCause=(src&&ETYPES[src.type])?src.type:null; /* remember the killer for the death screen + RECORDS card */
+  recordRun(); /* archive the final run stats for the title-screen RECORDS tab */
+  document.exitPointerLock&&document.exitPointerLock();
+  sfx('die');
+    $('deathStats').innerHTML='You reached <b>floor '+floorNum+'</b> · level <b>'+player.level+'</b> · slain by '+recCauseLabel(deathCause)+'<br>kills <b>'+kills+'</b> · gold <b>'+player.gold+'</b> · time <b>'+fmtTime(runTime)+'</b>';
+  setTimeout(()=>$('deathOv').classList.remove('hidden'),450);
 }
 
 /* =========================== UPDATES ============================= */
@@ -5112,6 +5134,25 @@ function updatePlayer(dt){
   if(player.mana<player.maxmana)player.mana=Math.min(player.maxmana,player.mana+(MANA_REGEN+player.manaRegen)*dt);
   if(player.hpRegen>0&&player.hp>0&&player.hp<player.maxhp)player.hp=Math.min(player.maxhp,player.hp+player.hpRegen*dt); /* HP regen gear */
   player.invuln=Math.max(0,player.invuln-dt);
+  /* goblin assassin poison: each stack is an independent 5s timer ticking 5 magic
+     dmg/s, mitigated by marmor like any magical hit — no armor/dr, no thorns,
+     no i-frames (DoT). Stacks fully stack; kills funnel through playerDeath */
+  if(player.poison.length&&player.hp>0){
+    let tick=0;
+    for(let i=player.poison.length-1;i>=0;i--){
+      /* a stack ticks for the full dt even when it expires mid-tick — a 5s
+         stack always deals its full 5s of damage */
+      tick+=5*dt*Math.pow(0.95,player.marmor);
+      player.poison[i]-=dt;
+      if(player.poison[i]<=0)player.poison.splice(i,1);
+    }
+    if(tick>0){
+      player.hp=Math.max(0,player.hp-tick);
+      if(rng()<dt*6)addP(player.x+(rng()-0.5)*0.4,0.3+rng()*0.5,player.z+(rng()-0.5)*0.4,
+        0,0.5+rng()*0.6,0,0.5,0.05,0.45,0.9,0.3,0.9,0,true); /* green wisp */
+      if(player.hp<=0)playerDeath(null);
+    }
+  }
   if(inRock(player)){ /* safety net: never let the player stay inside geometry */
     const o=nearestOpenCell(player.x,player.z);if(o){player.x=o.x;player.z=o.z;}
   }
@@ -5406,6 +5447,8 @@ function updateEnemies(dt){
           if(e.dmg2>0)parts.push([e.dmg2*am,'magical']);
           if(e.dmg3>0)parts.push([e.dmg3*am,'chaos']);
           hurtPlayer(parts,e);
+          /* goblin assassin: every landed hit pushes one poison stack */
+          if(t.poisonDps)player.poison.push(t.poisonDur);
         }
       }
     }
@@ -5608,8 +5651,8 @@ function render(){
   gl.uniform1f(worldProg.u.uTexMode,0); // brick pattern is for the level mesh only
   {
     const ev=[];
-    const EC={grunt:[0.30,0.68,0.28],archer:[0.34,0.58,0.26],hobgoblin:[0.28,0.48,0.24],orc:[0.78,0.34,0.20],captain:[0.72,0.22,0.16],demon:[0.72,0.18,0.22],imp:[0.62,0.34,0.82],wraith:[0.66,0.86,0.96],golem:[0.50,0.50,0.56],mimic:[0.40,0.27,0.12]};
-    const ECORE={grunt:[1.4,0.35,0.2],archer:[1.5,1.0,0.3],hobgoblin:[1.5,0.5,0.2],orc:[1.5,0.3,0.15],captain:[1.6,0.4,0.2],demon:[1.7,0.45,0.5],imp:[1.6,1.3,0.3],wraith:[0.35,1.3,1.6],golem:[1.7,0.75,0.15],mimic:[1.7,1.25,0.3]};
+    const EC={grunt:[0.30,0.68,0.28],archer:[0.34,0.58,0.26],hobgoblin:[0.28,0.48,0.24],orc:[0.78,0.34,0.20],captain:[0.72,0.22,0.16],assassin:[0.30,0.75,0.45],demon:[0.72,0.18,0.22],imp:[0.62,0.34,0.82],wraith:[0.66,0.86,0.96],golem:[0.50,0.50,0.56],mimic:[0.40,0.27,0.12]};
+    const ECORE={grunt:[1.4,0.35,0.2],archer:[1.5,1.0,0.3],hobgoblin:[1.5,0.5,0.2],orc:[1.5,0.3,0.15],captain:[1.6,0.4,0.2],assassin:[1.4,1.7,0.5],demon:[1.7,0.45,0.5],imp:[1.6,1.3,0.3],wraith:[0.35,1.3,1.6],golem:[1.7,0.75,0.15],mimic:[1.7,1.25,0.3]};
     const FACES=[ // corners span [-1,1] on every axis (matches pushBox); part() scales by 0.5*size
       [[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],
       [[0,0,-1],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]],
@@ -5722,6 +5765,11 @@ function render(){
         part(-w*0.28,h*1.02,0,w*0.06,h*0.20,w*0.06, [0.16,0.10,0.18]);
         part(w*0.10,h*0.92,w*0.14, w*0.07,w*0.07,w*0.06, [1.0,0.82,0.25]);
         part(-w*0.10,h*0.92,w*0.14,w*0.07,w*0.07,w*0.06, [1.0,0.82,0.25]);
+      }
+      if(ty==='assassin'){ // dark hood + poisoned dagger
+        part(0,h*0.92,0, w*0.20,h*0.14,w*0.20, C(col,0.7));
+        part(w*0.32,h*0.55,w*0.08, w*0.04,h*0.30,w*0.06, [0.75,0.80,0.85]);
+        part(w*0.32,h*0.38,w*0.08, w*0.07,w*0.07,w*0.07, [0.3,0.8,0.35]);
       }
       if(ty==='orc'||ty==='captain')part(0,h*0.9,0, w*0.16,h*0.1,w*0.16, C(col,0.9)); // heavy brow
     }
@@ -6297,7 +6345,7 @@ function drawMinimap(){
     // minimap radar respects the vision cone: enemies outside the 90° view —
     // or behind a wall inside it — get no dot until the player looks at them
     if(!inPlayerVision(e.x,e.z)||!losToCell(i,j))continue;
-    mapCtx.fillStyle=e.type==='golem'?'#ff9020':e.type==='wraith'?'#50e8ff':e.type==='orc'?'#ff6030':e.type==='captain'?'#b01818':e.type==='demon'?'#e02050':e.type==='mimic'?'#d09030':e.type==='archer'?'#f0c840':e.type==='hobgoblin'?'#98c058':e.type==='shaman'?'#8060ff':'#e03030';
+    mapCtx.fillStyle=e.type==='golem'?'#ff9020':e.type==='wraith'?'#50e8ff':e.type==='orc'?'#ff6030':e.type==='captain'?'#b01818':e.type==='demon'?'#e02050':e.type==='assassin'?'#30c060':e.type==='mimic'?'#d09030':e.type==='archer'?'#f0c840':e.type==='hobgoblin'?'#98c058':e.type==='shaman'?'#8060ff':'#e03030';
     mapCtx.beginPath();mapCtx.arc((i+0.5)*S,(j+0.5)*S,e.type==='golem'?S*0.55:S*0.42,0,6.29);mapCtx.fill();
   }
   for(const c of chests){

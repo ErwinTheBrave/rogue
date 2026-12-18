@@ -142,8 +142,8 @@ position tilted by `TORCH_ANG`.
   carries a level (`e.lv` = its type's minFloor), shown above its HP bar as `NAME LV n`.
 - Weighted mix by floor, each type gated by its own `minFloor`: grunt (always
   w10), imp (w5), archer (w5, f≥3), hobgoblin (w6, f≥4), orc (w5, f≥5),
-  shaman (w5, f≥6), captain (w5, f≥8), wraith (w6, f≥7), golem
-  (w 3+min(fl−minFloor,5), f≥10), demon (w5, f≥12).
+  shaman (w5, f≥6), captain (w5, f≥8), assassin (w5, f≥9), wraith (w6, f≥7),
+  golem (w 3+min(fl−minFloor,5), f≥10), demon (w5, f≥12).
 - Spawned in rooms **1..n** (never the start room), >=9 tiles from start.
   Placement clears the enemy's **own half-width** (`free(x,z,w/2)` — golem 0.75,
   captain 0.525, demon 0.5, orc 0.5, grunt 0.425), resampling up to 60 times and relaxing to 0.5 then
@@ -179,7 +179,9 @@ table). Invulnerable — lives outside `enemies[]`.
 
 **7** breakables per floor, 50/50 crate/urn, scattered in **any** room
 (including the start room), >=0.3 clearance, >=1.2 from chests, >=0.9 from other
-containers, 30 tries. Loot table lives in `breakContainer`.
+containers, 30 tries. Loot table lives in `breakContainer` — equal 1/4 each:
+potion · gem · gold · ambush monster; the ambush is an **imp below floor 9**
+and a **Goblin Assassin from floor 9** on (its own minFloor).
 
 ## Verification recipe
 

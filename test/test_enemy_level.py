@@ -153,6 +153,38 @@ with sync_playwright() as pw:
       }
       out.dmEarly = dmEarly; out.dmSeen = dmSeen;
 
+      // --- 5d) goblin assassin: melee LV 9, poison config, container swap ---
+      const as = ETYPES.assassin;
+      out.assassinStats = as.dmg === 35 && !as.ranged && as.minFloor === 9 && as.eva === 0.2 &&
+        as.poisonDps === 5 && as.poisonDur === 5 && as.hp === 90;
+      floorNum = 9;
+      out.xpAssassin = enemyXp('assassin') === 45 + 18;
+      // spawn gate: no assassin below f9, some appear by f11
+      let asEarly = 0, asSeen = 0;
+      for(const fl of [1,5,8,9,10,11]){
+        for(let s=1;s<=4;s++){
+          window.reproFloor(s*23+fl, fl); floorNum = fl;
+          for(const e of enemies){ if(e.type==='assassin'){ asSeen++; if(fl<9) asEarly++; } }
+        }
+      }
+      out.asEarly = asEarly; out.asSeen = asSeen;
+      // container ambush swap: imp below f9, assassin from f9.
+      // NB: the 1/4 ambush roll must be re-rolled with a DIFFERENT seed per try —
+      // reproFloor re-seeds rng, so retrying the same seed just repeats one roll
+      const mobOn = (seed, fl) => {
+        for(let n=0;n<20;n++){
+          window.reproFloor(seed+n, fl); floorNum = fl;
+          containers.length = 0;
+          containers.push({kind:'crate', x:player.x+2, z:player.z});
+          enemies.length = 0;
+          breakContainer(containers[0]);
+          if(enemies.length === 1) return enemies[0].type;
+        }
+        return null;
+      };
+      out.lowMob = mobOn(777, 5);
+      out.highMob = mobOn(777, 9);
+
       // --- 6) the sprite pass actually requests labels while enemies are on screen ---
       window.reproFloor(42, 1); floorNum = 1;
       // put the player next to the first enemy, facing it
@@ -165,6 +197,7 @@ with sync_playwright() as pw:
       spawnEnemy('shaman', e0.x, e0.z + 0.8);
       spawnEnemy('captain', e0.x - 0.4, e0.z + 1.0);
       spawnEnemy('demon', e0.x + 0.6, e0.z + 1.4);
+      spawnEnemy('assassin', e0.x - 0.6, e0.z + 1.6);
       const orig = enemyLabelTex;
       let calls = 0;
       enemyLabelTex = (...a) => { calls++; return orig(...a); };
@@ -204,6 +237,35 @@ with sync_playwright() as pw:
     chk('demon: 366 HP, 60+60, armor 12/marmor 18, LV 12', res.get('demonStats'))
     chk('demon XP formula 90+3f', res.get('xpDemon'))
     chk('no demon below floor 12, some seen by f13', res.get('dmEarly')==0 and res.get('dmSeen',0)>0)
+    chk('assassin: melee, LV 9, poison config', res.get('assassinStats'))
+    chk('assassin XP formula 45+2f', res.get('xpAssassin'))
+    chk('no assassin below floor 9, some seen by f11', res.get('asEarly')==0 and res.get('asSeen',0)>0)
+    chk('container ambush: imp below f9', res.get('lowMob') == 'imp')
+    chk('container ambush: assassin from f9', res.get('highMob') == 'assassin')
+
+    # --- poison behaviour: driven through updatePlayer directly ---
+    poi = pg.evaluate("""() => {
+      paused = true;
+      player.maxhp = 1000; player.hp = 1000; player.marmor = 0; player.invuln = 0;
+      player.poison.length = 0;
+      player.poison.push(5); // one stack
+      for(let k = 0; k < 10; k++) updatePlayer(0.5); // 5 simulated s -> 25 total
+      const one = Math.round(1000 - player.hp);
+      const expired = player.poison.length === 0;
+      player.hp = 1000; player.poison.push(5); player.poison.push(5); // two stacks
+      for(let k = 0; k < 10; k++) updatePlayer(0.5);
+      const two = Math.round(1000 - player.hp); // 50 — stackable
+      player.hp = 1000; player.poison.length = 0; player.marmor = 10;
+      player.poison.push(5);
+      for(let k = 0; k < 10; k++) updatePlayer(0.5);
+      const mitigated = Math.round(1000 - player.hp); // 25 * 0.95^10 = 15.36
+      player.poison.length = 0; player.marmor = 0;
+      return {one, two, mitigated, expired};
+    }""")
+    chk('poison: one stack = 25 over 5s', poi.get('one') == 25)
+    chk('poison: stacks are stackable (2x = 50)', poi.get('two') == 50)
+    chk('poison: stacks expire after 5s', poi.get('expired'))
+    chk('poison: marmor mitigates like magic (~15 of 25)', 14 <= poi.get('mitigated', 0) <= 16)
 
     # --- shaman heal pulse behaviour: driven through updateEnemies directly ---
     heal = pg.evaluate("""() => {

@@ -155,8 +155,8 @@ with sync_playwright() as pw:
 
       // --- 5d) goblin assassin: melee LV 9, poison config, container swap ---
       const as = ETYPES.assassin;
-      out.assassinStats = as.dmg === 35 && !as.ranged && as.minFloor === 9 && as.eva === 0.2 &&
-        as.poisonDps === 5 && as.poisonDur === 5 && as.hp === 90;
+      out.assassinStats = as.dmg === 80 && !as.ranged && as.minFloor === 9 && as.eva === 0.3 &&
+        as.poisonDps === 5 && as.poisonDur === 5 && as.hp === 120 && as.armor === 6 && as.marmor === 4 && as.speed === 3.3;
       floorNum = 9;
       out.xpAssassin = enemyXp('assassin') === 45 + 18;
       // spawn gate: no assassin below f9, some appear by f11
@@ -237,7 +237,7 @@ with sync_playwright() as pw:
     chk('demon: 366 HP, 60+60, armor 12/marmor 18, LV 12', res.get('demonStats'))
     chk('demon XP formula 90+3f', res.get('xpDemon'))
     chk('no demon below floor 12, some seen by f13', res.get('dmEarly')==0 and res.get('dmSeen',0)>0)
-    chk('assassin: melee, LV 9, poison config', res.get('assassinStats'))
+    chk('assassin: 120 HP, 80 dmg, eva 0.3, LV 9, poison config', res.get('assassinStats'))
     chk('assassin XP formula 45+2f', res.get('xpAssassin'))
     chk('no assassin below floor 9, some seen by f11', res.get('asEarly')==0 and res.get('asSeen',0)>0)
     chk('container ambush: imp below f9', res.get('lowMob') == 'imp')

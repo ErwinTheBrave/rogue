@@ -1909,23 +1909,23 @@ function enemyLabelTex(type,lv){
 }
 
 /* ---- enemy XP rewards: flat per-type values (no floor scaling) ----
-   Goblin 20 · Imp 25 · Archer 40 · Hobgoblin 48 · Shaman 72 · Orc 60 · Captain 90 · Assassin 63 · Demon 126 · Wraith 81 · Golem 140 · Mimic 150
-   (was 'N + floor×M' scaling until 2026-12-18; values = what each type paid at its own minFloor, rounded) */
+   Goblin 25 · Imp 25 · Archer 40 · Hobgoblin 60 · Shaman 80 · Orc 90 · Captain 140 · Assassin 100 · Demon 220 · Wraith 120 · Golem 200 · Mimic 175
+   (was 'N + floor×M' scaling until 2026-12-18; values retuned by the user the same day) */
 function enemyXp(type){
   const f=floorNum;
   switch(type){
-    case 'grunt' :return 20;     // Goblin
+    case 'grunt' :return 25;     // Goblin
     case 'imp'   :return 25;
     case 'archer'  :return 40; // Goblin Archer
-    case 'hobgoblin':return 48;   // Hobgoblin
-    case 'shaman'  :return 72;   // Goblin Shaman
-    case 'orc'   :return 60;   // Orc
-    case 'captain':return 90; // Orc Captain
-    case 'assassin':return 63; // Goblin Assassin
-    case 'demon'  :return 126;   // Demon
-    case 'wraith':return 81;
-    case 'golem' :return 140;
-    case 'mimic' :return 150;
+    case 'hobgoblin':return 60;   // Hobgoblin
+    case 'shaman'  :return 80;   // Goblin Shaman
+    case 'orc'   :return 90;   // Orc
+    case 'captain':return 140; // Orc Captain
+    case 'assassin':return 100; // Goblin Assassin
+    case 'demon'  :return 220;   // Demon
+    case 'wraith':return 120;
+    case 'golem' :return 200;
+    case 'mimic' :return 175;
   }
   return 10+f;
 }

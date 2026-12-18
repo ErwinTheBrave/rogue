@@ -38,10 +38,10 @@ under ARMOR whenever `marmor > 0`, bare number + whole-row hover tip with the en
 Attacks carry a `dtype` — the **Wraith's** whole bolt is `magical` (`dtype:'magical'` in `ETYPES`), so armor/dr and
 thorns never touch it; **marmor** does (player side `player.marmor`, enemy side the type's own `marmor`).
 The **Mimic** is different: `dmg2:40` adds a second magical part to every bite, so one hit is
-**60 physical + 40 magical** (`dmg2` scales with floor like `dmg`). On the player side `hurtPlayer(parts)` resolves each
+**60 physical + 40 magical**. On the player side `hurtPlayer(parts)` resolves each
 part separately — armor/`dr` reduce only the physical part, **marmor only the magical part**, thorns reflect only the physical part — while evasion rolls
 **once** for the whole attack and one i-frame window covers it (the damage float shows the summed total). The bestiary DMG row
-shows mixed hits as two coloured numbers — physical in green, magical in purple (`66 + 44` for the mimic on floor 5), single-type hits stay plain green. All other types have `dmg2:0`.
+shows mixed hits as two coloured numbers — physical in green, magical in purple (`60 + 40` for the mimic), single-type hits stay plain green. All other types have `dmg2:0`.
 
 ### Evasion
 
@@ -84,21 +84,24 @@ Other timing values:
 - Mimic ambush reveal: `atkCd = 0.3` — its first bite comes almost instantly.
 - The wraith backs away (`speed × 0.75`) when the player crowds inside its `minRange` 3.2.
 
-## Per-floor scaling (`genLevel`)
+## Enemy level & floor spawns (`genLevel`)
 
 - Enemy count per floor: `min(4 + floor*2, 18)`.
 - Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `brute` 5 (f≥3) · `wraith` 6 (f≥4) · `golem` `3+min(f−6,5)` (f≥6).
-- HP multiplier: `1 + 0.07×(floor−minFloor)` · DMG multiplier: `1 + 0.05×(floor−minFloor)` —
-each type scales from the floor it can first appear on (`scaleFor()` in `genLevel`), clamped at
-base stats (a secret-nest golem on floors 3–5 spawns unbuffed). The bestiary and mimic ambush use the same helper.
+- **No floor scaling** — every enemy spawns at its base stats (the old per-type `scaleFor()`
+hp/dmg multipliers are gone). Each enemy instead carries a **level**: the floor it spawned on
+(`e.lv`, set by `spawnEnemy(type,x,z,lv)`; nest golems / ambush imps / revealed mimics all carry
+the current floor). The level is drawn above the HP bar as a `NAME LV n` billboard label
+(`enemyLabelTex`, cached per type+level). Difficulty still ramps via count + mix, and XP rewards
+still scale with floor depth.
 - Spawn positions: random free cells in non-start rooms, ≥9 cells from the player start.
 
 ## Bonus / ambush spawns
 
 - **Mimics** hide in chests (20% chance of one extra chest per floor is a mimic, gated to `fl >= minFloor` = 3 —
-floors 1–2 are mimic-free; the roll is still consumed to keep seed determinism). On reveal (`revealMimic`) it spawns with the
-**same per-type floor scaling as normal spawns** (`scaleFor('mimic', fl)`, from its minFloor 3 — the former ×1.4 HP / ×1.15 DMG
-ambush bonus was removed), instantly in `chase` state with no windup grace (`atkCd` 0.3) — it ambushed you.
+floors 1–2 are mimic-free; the roll is still consumed to keep seed determinism). On reveal (`revealMimic`) it spawns at
+**base stats like normal spawns** (level = the current floor; the former ×1.4 HP / ×1.15 DMG ambush
+bonus was removed), instantly in `chase` state with no windup grace (`atkCd` 0.3) — it ambushed you.
 - **Golem nests** in secret chambers (30% of chambers roll chest / portal / golem nest).
 
 ## Gold drops (on kill, from `damageEnemy`)
@@ -120,3 +123,4 @@ ambush bonus was removed), instantly in `chase` state with no windup grace (`atk
 - Golem card hidden below minFloor 6 until the floor's secret golem nest is found (`golemNestSeenFloor`); from floor 6 always shown.
 - Both flags reset per floor in `genLevel`.
 - Each card shows a dedicated 128px portrait from `enemyIcon(key)` (cached in `ENEMY_ICONS`), not the 64px world sprite — the mimic gets its own chest-with-teeth art instead of borrowing the goblin's. Exported as `assets/enemy_<key>.png` by `export_icons.py`.
+- Cards always show **base stats** — enemies no longer scale with floor, and each world enemy's level (= its spawn floor) is visible above its HP bar.

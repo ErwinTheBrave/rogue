@@ -4,7 +4,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 
 **Data documents — source of truth, never duplicate their contents here:**
 - `items.md` → item catalog, per-item-type bonus pools, damage/block formula (`python tools/sync_items.py`)
-- `enemies.md` → enemy base stats, XP formulas, gold drops, scaling, AI tuning (`python tools/sync_enemies.py`)
+- `enemies.md` → enemy base stats, XP formulas, gold drops, enemy levels (no floor scaling), AI tuning (`python tools/sync_enemies.py`)
 - `powers.md` → power-up draft pool, rarities, effects (`python tools/sync_powers.py`)
 - `stats.md` → player stats catalog: keys, short names (icons), types, baselines, exact mechanics, sources (item tokens + powers) — doc-only, no sync script yet
 - `floors.md` → floor generation explained: genLevel pipeline order, seeding/determinism, room placement, the ≤15-tile corridor rule (jogs + skip), secret chamber, torch/enemy/chest/trader/container placement — doc-only, code is the source of truth

@@ -1586,8 +1586,7 @@ function genLevel(fl,seedOverride){
         secretPortals.push({x:cx,z:cz,door});
       }else if(fl>=3){
         door.reward='golem';
-        const[gh,gd]=scaleFor('golem',fl);
-        spawnEnemy('golem',cx,cz,gh,gd);
+        spawnEnemy('golem',cx,cz,fl);
       }else{
         // no golem nests on floors 1-2 (early-floor protection): a rolled
         // nest becomes a treasure chest instead
@@ -1622,7 +1621,7 @@ function genLevel(fl,seedOverride){
       bx:cd.i+0.5+cd.dx*(0.52+0.30*tsa),by:1.52-0.32+0.30*tca,
       bz:cd.j+0.5+cd.dz*(0.52+0.30*tsa)});
   }
-  // enemies — deeper floors get nastier mixes; each type scales from its own minFloor
+  // enemies — deeper floors get nastier mixes; stats never scale with floor
   const count=Math.min(4+fl*2,18);
   const mix=[['grunt',10],
     ['imp',fl>=ETYPES.imp.minFloor?5:0],
@@ -1649,8 +1648,7 @@ function genLevel(fl,seedOverride){
       if(Math.hypot(nx-startPos.x,nz-startPos.z)>=9&&free(nx,nz,need)){x=nx;z=nz;}
     }
     if(!free(x,z,0.35))continue;
-    const[eh,ed]=scaleFor(type,fl);
-    spawnEnemy(type,x,z,eh,ed);
+    spawnEnemy(type,x,z,fl);
   }
   // treasure chests — two per floor, each in its OWN room (never two chests
   // sharing a room), in non-start rooms and NEVER in the exit room (the
@@ -1780,16 +1778,36 @@ function roomAt(x,z){
   for(const r of rooms)if(i>=r.x&&i<r.x+r.w&&j>=r.y&&j<r.y+r.h)return r;
   return null;
 }
-/* per-type floor scaling: each enemy scales from the floor it can first appear on
-   (its minFloor) — offset clamped at 0 so early nest golems never fall below base stats */
-function scaleFor(type,fl){const d=Math.max(0,fl-(ETYPES[type].minFloor||1));return[1+0.07*d,1+0.05*d];}
-function spawnEnemy(type,x,z,hpMul,dmgMul){
+/* no floor scaling: every enemy spawns at its base stats. It carries a LEVEL —
+   the floor it spawned on — shown above its HP bar as "NAME LV n" */
+function spawnEnemy(type,x,z,lv){
   const t=ETYPES[type];
-  const hp=Math.max(1,Math.round(t.hp*(hpMul||1)));
+  const hp=Math.max(1,t.hp);
   // hx/hz = home position (spawn spot / guarded chest / nest); room = its home room.
   // Enemies leash back here when the player runs too far.
-  enemies.push({type,x,z,hx:x,hz:z,room:roomAt(x,z),hp,maxhp:hp,dmg:t.dmg*(dmgMul||1),dmg2:(t.dmg2||0)*(dmgMul||1),state:'idle',flash:0,wt:0,atkCd:0.5+rng(),
+  enemies.push({type,x,z,hx:x,hz:z,room:roomAt(x,z),lv:lv||floorNum,hp,maxhp:hp,dmg:t.dmg,dmg2:t.dmg2||0,state:'idle',flash:0,wt:0,atkCd:0.5+rng(),
     kx:0,kz:0,deadT:0,ph:rng()*6.28,w:t.w,h:t.h,hover:t.hover||0,alpha:t.alpha||1,tx:t.tex(),xp:enemyXp(type)});
+}
+/* name+level billboard label: cached per (type, level) — small canvas with the
+   enemy name and its spawn-floor level, drawn above the HP bar in the sprite pass */
+const ENEMY_LABELS={};
+function enemyLabelTex(type,lv){
+  const key=type+'_'+lv;
+  if(ENEMY_LABELS[key])return ENEMY_LABELS[key];
+  const txt=ETYPES[type].name.toUpperCase()+'  LV '+lv;
+  const fs=40,pad=12,font='bold '+fs+'px "Courier New",monospace';
+  const m=document.createElement('canvas').getContext('2d');m.font=font;
+  const w=Math.ceil(m.measureText(txt).width)+pad*2,h=fs+pad*2;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const c=cv.getContext('2d');
+  c.font=font;c.textAlign='center';c.textBaseline='middle';
+  c.lineJoin='round';c.lineWidth=6;c.strokeStyle='rgba(0,0,0,0.85)';
+  c.strokeText(txt,w/2,h/2+2); // dark outline keeps it readable over any backdrop
+  c.fillStyle='#f0f0f0';c.fillText(txt,w/2,h/2+2);
+  const t=makeTex(cv);
+  t._lw=w;t._lh=h;
+  ENEMY_LABELS[key]=t;
+  return t;
 }
 
 /* ---- enemy XP rewards: per-type formula that scales with floor depth ----
@@ -1833,8 +1851,7 @@ function breakContainer(c){
     pickups.push({kind:'gold',amt,x:c.x,z:c.z,ph:rng()*6});
     toast('The '+what+' bursts — gold inside!','gold');
   }else{
-    const[ih,idm]=scaleFor('imp',floorNum); // ambush imps scale like normal spawns
-    spawnEnemy('imp',c.x,c.z,ih,idm);
+    spawnEnemy('imp',c.x,c.z,floorNum); // ambush imps: base stats, level = this floor
     sfx('growl');
     sparkBurst(c.x,0.6,c.z,16,[0.75,0.5,1.0],3,1);
     toast('An imp bursts out of the '+what+'!','');
@@ -3789,8 +3806,7 @@ function revealMimic(c){
       0.5+rng()*0.5,0.05+rng()*0.06,gold?0.95:0.42,gold?0.72:0.27,gold?0.22:0.11,0.95,5,gold);
   }
   sfx('growl');sfx('secret');
-  const[mh,md]=scaleFor('mimic',floorNum); // no ambush bonus — same floor scaling as normal spawns
-  spawnEnemy('mimic',c.x,c.z,mh,md);
+  spawnEnemy('mimic',c.x,c.z,floorNum); // no ambush bonus — base stats like normal spawns
   const e=enemies[enemies.length-1];
   e.state='chase';e.atkCd=0.3; // no windup grace — it ambushed you
   toast('A MIMIC!','red');
@@ -4264,15 +4280,14 @@ function showEnemyStats(){
     const t=ETYPES[key];
     // below the type's natural minFloor it only shows if a secret-room golem nest was found
     if(fl<t.minFloor){if(!(key==='golem'&&golemNestSeenFloor))continue;}
-    const[hpM,dmgM]=scaleFor(key,fl);
     if(key==='mimic'&&!mimicSeenFloor)continue; // mimic stays hidden until revealed this floor
     any=true;
     const n=alive[key]||0;
     const col='rgb('+t.col.map(c=>Math.round(c*255)).join(',')+')';
     html+='<div class="bcard"><div class="bc-name" style="color:'+col+'">'+t.name+'</div>'+
       '<img class="bc-img" src="'+enemyIcon(key)+'">'+
-      '<div class="bc-row"><span>'+SI.hp+'HP</span><b>'+Math.max(1,Math.round(t.hp*hpM))+'</b></div>'+
-      '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b style="color:#4ade80">'+(t.dmg2?'<span style="color:#4ade80">'+Math.round(t.dmg*dmgM)+'</span> <span style="color:#e8c66a">+</span> <span style="color:#cfa9ff">'+Math.round(t.dmg2*dmgM)+'</span>':Math.round(t.dmg*dmgM))+'</b></div>'+
+      '<div class="bc-row"><span>'+SI.hp+'HP</span><b>'+t.hp+'</b></div>'+
+      '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b style="color:#4ade80">'+(t.dmg2?'<span style="color:#4ade80">'+t.dmg+'</span> <span style="color:#e8c66a">+</span> <span style="color:#cfa9ff">'+t.dmg2+'</span>':t.dmg)+'</b></div>'+
       (t.armor>0?'<div class="bc-row stt" data-title="ARMOR" data-tip="Each point cuts PHYSICAL damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% physical damage"><span>'+SI.armor+'ARMOR</span><b>'+t.armor+'</b></div>':'')+ /* whole row hovers; bare number, this enemy's % lives in the tip */
       (t.marmor>0?'<div class="bc-row stt" data-title="MAGIC ARMOR" data-tip="Each point cuts MAGIC damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic damage"><span>'+SI.marmor+'MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+'</b></div>':'')+
       (t.eva>0?'<div class="bc-row"><span>'+SI.spd+'EVASION</span><b style="color:#9fd8ff">'+Math.round(t.eva*100)+'%</b></div>':'')+
@@ -5710,11 +5725,17 @@ function render(){
         tint=[1+1.4*p,1-0.55*p,1-0.55*p];
       }
       // body is drawn as lit 3D boxes in the world pass; sprite body removed
+      const by=h+0.3+bob+(e.hover||0); // HP bar / label anchor above the head
+      // name + level label (LV = the floor it spawned on), above the HP bar
+      if(e.state!=='dead'){
+        const lt=enemyLabelTex(e.type,e.lv||floorNum);
+        const lh=0.22,lw=lt._lw/lt._lh*lh;
+        addS(lt,e.x,by+0.20,e.z,lw,lh,[1,1,1],0.95*k);
+      }
       // health bar (only once damaged)
       if(e.state!=='dead'&&e.hp<e.maxhp){
         const frac=Math.max(0,Math.min(1,e.hp/e.maxhp));
         const bw=Math.max(0.5,Math.min(1.3,e.w*1.15))*k,bh=0.08;
-        const by=h+0.3+bob+(e.hover||0);
         addS(texWhite,e.x,by,e.z,bw,bh,[0.03,0.03,0.05],0.85*k);
         const rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
         const off=(frac-1)*bw/2;

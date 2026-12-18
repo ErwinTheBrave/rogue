@@ -53,7 +53,7 @@ with sync_playwright() as pw:
         if(grid[j*GW+i]!==1)continue;
         if(grid[j*GW+i+1]===0||grid[j*GW+i-1]===0||grid[(j+1)*GW+i]===0||grid[(j-1)*GW+i]===0)return {x:i+0.5,z:j+0.5};}
         return null;}""")
-    pg.evaluate("(c)=>{enemies.length=0; spawnEnemy('golem',c.x,c.z,1,1); enemies[0].state='chase';}", cell)
+    pg.evaluate("(c)=>{enemies.length=0; spawnEnemy('golem',c.x,c.z,floorNum); enemies[0].state='chase';}", cell)
     pg.wait_for_timeout(300)
     st = pg.evaluate("()=>{const e=enemies[0]; return {inRock:inRock(e), free:free(e.x,e.z,0.3), canMove:[...Array(8).keys()].some(k=>free(e.x+Math.cos(k*0.785)*0.25,e.z+Math.sin(k*0.785)*0.25,0.3))};}")
     check('enemy buried in rock is rescued to open ground and can move again',

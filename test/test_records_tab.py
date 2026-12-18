@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     # 1) real death path records the run
     pg.evaluate("startGame()"); pg.wait_for_timeout(600)
     # die to a real enemy source (golem) so the record captures a cause of death
-    pg.evaluate("kills=7;floorNum=3;runTime=95;player.gold=42;player.level=4;player.xp=33;player.revive=false;player.hp=1;spawnEnemy('golem',player.x+1,player.z,1,1);damagePlayer(99999,enemies[enemies.length-1])")
+    pg.evaluate("kills=7;floorNum=3;runTime=95;player.gold=42;player.level=4;player.xp=33;player.revive=false;player.hp=1;spawnEnemy('golem',player.x+1,player.z,3);damagePlayer(99999,enemies[enemies.length-1])")
     pg.wait_for_timeout(800)
     print('mode:', pg.evaluate("mode"), '| deathCause:', pg.evaluate("deathCause"))
     print('death screen text:', pg.evaluate("document.getElementById('deathStats').innerText.replace(/\\n/g,' | ')"))

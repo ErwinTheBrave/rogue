@@ -2,7 +2,8 @@
 """sync_enemies.py - enemies.md is the SOURCE OF TRUTH for enemy stats.
 
 Parses the base-stats table in enemies.md and patches rogue.html in place:
-  * ETYPES[key]: name, hp, dmg, dmg2 (extra magical damage, e.g. mimic), armor, marmor (magic armor,
+  * ETYPES[key]: name, hp, dmg, dmg2 (extra magical damage, e.g. mimic), dmg3 (extra chaos
+    damage, e.g. demon — only patched when nonzero), armor, marmor (magic armor,
     independent of armor), evasion, speed, range (+ wraith's minRange),
     w, h, kb, minFloor, wd (windup), atkCd (cooldown)
   * enemyXp(): the per-type formula from the base table's 'XP formula' column
@@ -38,6 +39,7 @@ def parse_base(lines):
         num = lambda s: float(s.replace("**", ""))
         st = {"name": disp, "hp": int(num(d["HP"])), "dmg": int(num(d["DMG"])),
               "dmg2": int(num(d["magic DMG"])),
+              "dmg3": int(num(d.get("chaos DMG", "0"))),
               "armor": int(num(d["armor"])), "marmor": int(num(d["magic armor"])),
               "eva": num(d["evasion"]),
               "speed": num(d["speed"]), "minFloor": int(num(d["minFloor"])),
@@ -72,6 +74,7 @@ FIELD_RE = {  # field -> regex applied inside the one ETYPES line for the key
     "hp":       re.compile(r"(hp:\s*)" + NUM),
     "dmg":      re.compile(r"(?<![A-Za-z])(dmg:\s*)" + NUM),
     "dmg2":     re.compile(r"(?<![A-Za-z0-9])(dmg2:\s*)" + NUM),
+    "dmg3":     re.compile(r"(?<![A-Za-z0-9])(dmg3:\s*)" + NUM),
     "armor":    re.compile(r"(?<![A-Za-z])(armor:\s*)" + NUM),
     "marmor":   re.compile(r"(?<![A-Za-z])(marmor:\s*)" + NUM),
     "eva":      re.compile(r"(?<![A-Za-z])(eva:\s*)" + NUM),
@@ -141,6 +144,7 @@ def main():
         line, ln0 = m.group(0), 0
         for f, v in st.items():
             if f == "xpExpr": continue  # patched into enemyXp(), not ETYPES
+            if f == "dmg3" and v == 0: continue  # chaos field only exists for demons
             pat = FIELD_RE[f]
             rep = (r"\g<1>" + str(v) + r"\g<2>") if f == "name" else r"\g<1>" + fmt(v)
             line, cnt = pat.subn(rep, line, count=1)
@@ -149,6 +153,11 @@ def main():
                 if f == "minRange":
                     line2, cnt = re.subn(r"((?<![A-Za-z])range:\s*" + NUM + r")",
                                          r"\g<1>,minRange:" + fmt(v), line, count=1)
+                    if cnt == 1: line = line2; n += 1; continue
+                # dmg3 may be absent (only the demon row has chaos) -> append after dmg2
+                if f == "dmg3":
+                    line2, cnt = re.subn(r"((?<![A-Za-z0-9])dmg2:\s*" + NUM + r")",
+                                         r"\g<1>,dmg3:" + fmt(v), line, count=1)
                     if cnt == 1: line = line2; n += 1; continue
                 print(f"field {f} not patchable for {key}: {line}"); sys.exit(1)
             n += 1

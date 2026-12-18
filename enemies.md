@@ -8,18 +8,19 @@ as-is; prose sections are documentation, not synced).
 
 ## Base stats (`ETYPES`)
 
-| key | display | HP | DMG | magic DMG | armor | magic armor | evasion | speed | attack range | windup (s) | cooldown (s) | minFloor | XP formula | size (w×h) | kb resist | notes |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `grunt` | Goblin | **70** | **30** | 0 | 4 | 2 | 0 | 2.5 | 1.25 | 0.3 | 0.7 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
-| `imp` | Imp | **50** | **15** | **10**| 2 | 4 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
-| `archer` | Goblin Archer | **55** | **25** | 0 | 2 | 3 | 0.15 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 3 | `35 + floor×1.5` | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 15% evasion |
-| `hobgoblin` | Hobgoblin | **130** | **55** | 0 | 8 | 5 | 0 | 2.4 | 1.3 | 0.4 | 0.95 | 4 | `40 + floor×2` | 0.95×1.05 | 0.75 | Armored goblin — heavy plate, solid melee bruiser |
-| `shaman` | Goblin Shaman | **100** | **0** | **35** | 3 | 8 | 0.1 | 2.5 | 6.0 (min 3.0) | 0.5 | 1.4 | 6 | `60 + floor×2` | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **heal pulse**: every 1s heals every enemy within 5 (itself included) by 10 |
-| `orc` | Orc | **180** | **80** | 0 | 10 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
-| `captain` | Orc Captain | **220** | **70** | 0 | 8 | 4 | 0.1 | 2.3 | 1.55 | 0.4 | 0.9 | 8 | `70 + floor×2.5` | 1.05×1.4 | 0.6 | Melee: orc warleader bruiser; **damage aura**: +10% attack damage to every enemy within 5 (itself included) — multiple captains do not stack |
-| `wraith` | Wraith | **100** | **0** | **50** | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magic damage |
-| `golem` | Golem | **400** | **160** | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
-| `mimic` | Mimic | **300** | **70** | **50** | 10 | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 5 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 70 physical + 50 magical hit |
+| key | display | HP | DMG | magic DMG | chaos DMG | armor | magic armor | evasion | speed | attack range | windup (s) | cooldown (s) | minFloor | XP formula | size (w×h) | kb resist | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `grunt` | Goblin | **70** | **30** | 0 | 0 | 4 | 2 | 0 | 2.5 | 1.25 | 0.3 | 0.7 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
+| `imp` | Imp | **50** | **15** | **10**| 0 | 2 | 4 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
+| `archer` | Goblin Archer | **55** | **25** | 0 | 0 | 2 | 3 | 0.15 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 3 | `35 + floor×1.5` | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 15% evasion |
+| `hobgoblin` | Hobgoblin | **130** | **55** | 0 | 0 | 8 | 5 | 0 | 2.4 | 1.3 | 0.4 | 0.95 | 4 | `40 + floor×2` | 0.95×1.05 | 0.75 | Armored goblin — heavy plate, solid melee bruiser |
+| `shaman` | Goblin Shaman | **100** | **0** | **35** | 0 | 3 | 8 | 0 | 2.5 | 6.0 (min 3.0) | 0.5 | 1.4 | 6 | `60 + floor×2` | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **heal pulse**: every 1s heals every enemy within 5 (itself included) by 10 |
+| `orc` | Orc | **180** | **80** | 0 | 0 | 10 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
+| `captain` | Orc Captain | **250** | **100** | 0 | 0 | 12 | 5 | 0 | 2.3 | 1.55 | 0.4 | 0.9 | 8 | `70 + floor×2.5` | 1.05×1.4 | 0.6 | Melee: orc warleader bruiser; **damage aura**: +10% attack damage to every enemy within 5 (itself included) — multiple captains do not stack |
+| `demon` | Demon | **280** | **60** | 0 | **60** | 10 | 10 | 0.15 | 2.6 | 1.6 | 0.35 | 0.85 | 12 | `90 + floor×3` | 1.00×1.45 | 0.5 | Melee: abyssal bruiser — 60 physical + 60 chaos (chaos ignores armor and marmor) |
+| `wraith` | Wraith | **100** | **0** | **50** | 0 | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magic damage |
+| `golem` | Golem | **400** | **160** | 0 | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
+| `mimic` | Mimic | **300** | **70** | **50** | 0 | 10 | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 5 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 70 physical + 50 magical hit |
 
 ### Armor
 
@@ -28,10 +29,10 @@ remaining damage, rounded, minimum 1). Applied in `damageEnemy` before HP subtra
 damage number and thorns reflection reflect the mitigated damage. Armor does **not** scale with floor
 depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 as a bare number —
 the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%` · Goblin Archer `−10%` ·
-Goblin Shaman `−14%` · Hobgoblin `−34%` · Orc Captain `−34%` · Orc `−40%` · Mimic `−40%` · Golem `−64%`; Imp and Wraith show none — the wraith is incorporeal).
+Goblin Shaman `−14%` · Hobgoblin `−34%` · Orc Captain `−46%` · Orc `−40%` · Demon `−40%` · Mimic `−40%` · Golem `−64%`; Imp and Wraith show none — the wraith is incorporeal).
 
 Every type also has its **own `marmor` (magic armor), independent of armor** (Goblin 2 · Imp 4 ·
-Goblin Archer 3 · Goblin Shaman 8 · Hobgoblin 5 · Orc Captain 4 · Orc 3 · Wraith 2 · Golem 15 · Mimic 10 — armored orcs stay soft
+Goblin Archer 3 · Goblin Shaman 8 · Hobgoblin 5 · Orc Captain 5 · Orc 3 · Demon 10 · Wraith 2 · Golem 15 · Mimic 10 — armored orcs stay soft
 to magic, the magical imp/wraith resist it): same ×0.95/pt curve but it mitigates **magical**
 damage only — the two curves are mutually exclusive per damage part type in `hurtPlayer`/`damageEnemy` (armor
 piercing and `DIFF.arm` shift physical armor only, marmor is untouched by both). The bestiary shows
@@ -40,19 +41,23 @@ enemy's magic reduction.
 
 ### Damage types
 
-Enemy damage lives in **two fields** — `dmg` (physical) and `dmg2` (magic) — resolved by
-`hurtPlayer` as separate parts: armor/`dr` mitigate only the physical part, **marmor only the
-magical part** (player side `player.marmor`), thorns reflect only the physical part — while evasion
+Enemy damage lives in **three fields** — `dmg` (physical), `dmg2` (magic) and `dmg3` (chaos) —
+resolved by `hurtPlayer` as separate parts: armor/`dr` mitigate only the physical part, **marmor
+only the magical part** (player side `player.marmor`), **chaos is raw damage** (neither curve
+touches it), thorns reflect only the physical part — while evasion
 rolls **once** for the whole attack and one i-frame window covers it (the damage float shows the
 summed total).
 The **Wraith** and the **Goblin Shaman** put everything into the magic field (`dmg:0` with
 `dmg2:50` / `dmg2:35`) — their bolts are pure magic damage.
-The **Mimic** mixes both: `dmg2:50` adds a magic part to every bite, so one hit is
-**70 physical + 50 magical**. Everyone else is plain physical (`dmg2:0`).
-The bestiary DMG row shows the parts — physical green, magic purple (`70 + 50` for the mimic,
-bare purple `50`/`35` for the wraith/shaman). Projectiles carry the caster's
-`[[dmg,'physical'],[dmg2,'magical']]` parts (zero parts omitted) and resolve them at hit the same
-way — the **Goblin Archer's** arrows are plain physical, so armor/dr/thorns mitigate them exactly
+The **Mimic** mixes two: `dmg2:50` adds a magic part to every bite, so one hit is
+**70 physical + 50 magical**.
+The **Demon** mixes physical and chaos: `dmg3:60` rides along with `dmg:60` — one hit is
+**60 physical + 60 chaos** (chaos ignores armor and marmor).
+Everyone else is plain physical (`dmg2:0`, `dmg3:0`).
+The bestiary DMG row shows the parts — physical green, magic purple, chaos red (`70 + 50` for the
+mimic, `60 + 60` for the demon, bare purple `50`/`35` for the wraith/shaman). Projectiles carry the
+caster's `[[dmg,'physical'],[dmg2,'magical'],[dmg3,'chaos']]` parts (zero parts omitted) and
+resolve them at hit the same way — the **Goblin Archer's** arrows are plain physical, so armor/dr/thorns mitigate them exactly
 like a melee hit; only the projectile's glow is warm instead of the wraith's cyan.
 
 ### Evasion
@@ -61,8 +66,8 @@ like a melee hit; only the projectile's glow is warm instead of the wraith's cya
 `rng() < eva` first — on a miss there is no damage, no armor roll, no knockback, no wake-up, no flash,
 just a blue italic MISS float and the dodge sfx. It gates **every** `damageEnemy` call (melee, skill
 AoEs, phoenix burst, thorns reflect); the burn DoT subtracts HP directly in the enemy update and is
-unaffected. The **Wraith** (`eva: 0.4` = 40%), the **Goblin Archer** (`eva: 0.15` = 15%), the
-**Goblin Shaman** and the **Orc Captain** (`eva: 0.1` = 10%) have it. Bestiary shows an EVASION row when `eva > 0`.
+unaffected. The **Wraith** (`eva: 0.4` = 40%), the **Goblin Archer** and the **Demon**
+(`eva: 0.15` = 15%) have it. Bestiary shows an EVASION row when `eva > 0`.
 
 ### XP
 
@@ -89,7 +94,10 @@ and regenerated by `sync_enemies.py` — don't edit it by hand:
 | Imp | 0.7 | ~1.43 |
 | Goblin Archer | 1.65 | ~0.61 |
 | Hobgoblin | 1.35 | ~0.74 |
-| enemy | full cycle (s) | attacks / s |
+| Goblin Shaman | 1.9 | ~0.53 |
+| Orc | 1.35 | ~0.74 |
+| Orc Captain | 1.3 | ~0.77 |
+| Demon | 1.2 | ~0.83 |
 | Wraith | 2.0 | 0.50 |
 | Golem | 1.6 | ~0.63 |
 | Mimic | 1.2 | ~0.83 |
@@ -102,7 +110,7 @@ Other timing values:
 ## Enemy level & floor spawns (`genLevel`)
 
 - Enemy count per floor: `min(4 + floor*2, 18)`.
-- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `archer` 5 (f≥3) · `hobgoblin` 6 (f≥4) · `orc` 5 (f≥5) · `shaman` 5 (f≥6) · `captain` 5 (f≥8) · `wraith` 6 (f≥7) · `golem` `3+min(f−minFloor,5)` (f≥10).
+- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `archer` 5 (f≥3) · `hobgoblin` 6 (f≥4) · `orc` 5 (f≥5) · `shaman` 5 (f≥6) · `captain` 5 (f≥8) · `wraith` 6 (f≥7) · `golem` `3+min(f−minFloor,5)` (f≥10) · `demon` 5 (f≥12).
 - **No floor scaling** — every enemy spawns at its base stats (the old per-type `scaleFor()`
 hp/dmg multipliers are gone). Each enemy instead carries a **level**: its type's **minFloor** —
 the floor it can first appear on (`e.lv`, set by `spawnEnemy`; so a goblin is always LV 1 and a
@@ -121,7 +129,7 @@ ambush bonus was removed), instantly in `chase` state with no windup grace (`atk
 nests only from **golem minFloor−4 (floor 6)** — below that a rolled nest becomes a chest.
 - **Orc Captain damage aura:** every enemy within **5 tiles** (the captain itself included) attacks
 for **+10%** damage — `captainAura()` takes the **max** aura value, so multiple captains never
-stack. Applied at attack time to both `dmg`/`dmg2` parts (melee windup hits and projectile parts).
+stack. Applied at attack time to the `dmg`/`dmg2`/`dmg3` parts (melee windup hits and projectile parts).
 - **Goblin Shaman heal pulse:** every **1 s** it heals **every enemy within 5 tiles by 10** — the
 caster itself included — capped at max HP; dead enemies are skipped. The timer is a per-enemy
 `healT` accumulating in `updateEnemies`; each heal sparks a small green burst on the patient and

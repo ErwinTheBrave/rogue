@@ -53,6 +53,52 @@ with sync_playwright() as pw:
       out.tradeCounted = runStats.trades === tradesBefore + 1;
       out.promptHiddenAfterEquip = !promptShown();
 
+      // --- wizard: full skill bar — gold only spent after choosing a replacement ---
+      const skKeys = Object.keys(SKILLS);
+      const bar = skKeys.slice(0, 5);                 // fill the skill bar
+      player.skillOrder = [...bar];
+      player.skillCd = {}; player.skillLv = {};
+      for(const k of bar){ player.skillCd[k] = 0; player.skillLv[k] = 1; }
+      const newSk = skKeys.find(k => !bar.includes(k)); // an unknown spell to buy
+      player.gold = 1000;
+      const trades2 = runStats.trades;
+      shop = {stock: [{kind: 'skill', id: newSk, price: 200, sale: 0, sold: false}]};
+      tradeOpen = true;
+
+      buyTraderItem(0);
+      out.skillPromptOnBuy = promptShown();
+      out.skillGoldUntouched = player.gold === 1000;
+      out.skillNotSold = shop.stock[0].sold === false;
+      out.skillBarUntouched = player.skillOrder.join(',') === bar.join(',');
+
+      // KEEP ALL FIVE -> spell returns to the shop, no gold spent
+      btn('KEEP ALL FIVE').click();
+      out.skillPromptHiddenAfterKeep = !promptShown();
+      out.skillGoldAfterKeep = player.gold;
+      out.skillStillUnsold = shop.stock[0].sold === false;
+      out.skillBarAfterKeep = player.skillOrder.join(',') === bar.join(',');
+
+      // REPLACE (first card) -> gold spent exactly then
+      buyTraderItem(0);
+      document.querySelector('#lootBody2 .skswap-row .lootcard').click();
+      out.skillGoldAfterReplace = player.gold;
+      out.skillSoldAfterReplace = shop.stock[0].sold === true;
+      out.skillReplaced = player.skillOrder[0] === newSk;
+      out.skillTradeCounted = runStats.trades === trades2 + 1;
+      out.skillPromptHiddenAfterReplace = !promptShown();
+
+      // --- known spell: levels up immediately, charge unchanged ---
+      const known = player.skillOrder[0];
+      const lvBefore = player.skillLv[known] || 1;
+      const g1 = player.gold;
+      shop = {stock: [{kind: 'skill', id: known, price: 90, sale: 0, sold: false}]};
+      tradeOpen = true;
+      buyTraderItem(0);
+      out.knownSkillCharged = player.gold === g1 - 90;
+      out.knownSkillLv = (player.skillLv[known] || 1) === lvBefore + 1;
+      out.knownSkillSold = shop.stock[0].sold === true;
+      out.knownSkillNoPrompt = !promptShown();
+
       // --- empty-slot purchase: charged immediately, no prompt ---
       const emptySlot = Object.keys(inventory).find(k => !inventory[k]);
       const fitId = emptySlot ? Object.keys(ITEMS).find(id => ITEMS[id].slot === emptySlot && id !== 'oldsword') : null;
@@ -84,6 +130,23 @@ with sync_playwright() as pw:
     chk('EQUIP equips the item', res.get('equippedAfterEquip'))
     chk('EQUIP counts the trade', res.get('tradeCounted'))
     chk('EQUIP hides the prompt', res.get('promptHiddenAfterEquip'))
+    chk('wizard: buy opens the replacement prompt', res.get('skillPromptOnBuy'))
+    chk('wizard: gold untouched before the choice', res.get('skillGoldUntouched'))
+    chk('wizard: spell not sold before the choice', res.get('skillNotSold'))
+    chk('wizard: bar untouched before the choice', res.get('skillBarUntouched'))
+    chk('wizard: KEEP ALL FIVE hides the prompt', res.get('skillPromptHiddenAfterKeep'))
+    chk('wizard: KEEP ALL FIVE spends no gold', res.get('skillGoldAfterKeep') == 1000)
+    chk('wizard: KEEP ALL FIVE leaves the spell in the shop', res.get('skillStillUnsold'))
+    chk('wizard: KEEP ALL FIVE leaves the bar unchanged', res.get('skillBarAfterKeep'))
+    chk('wizard: replace spends the gold', res.get('skillGoldAfterReplace') == 800)
+    chk('wizard: replace marks the spell sold', res.get('skillSoldAfterReplace'))
+    chk('wizard: replace swaps the skill', res.get('skillReplaced'))
+    chk('wizard: replace counts the trade', res.get('skillTradeCounted'))
+    chk('wizard: replace hides the prompt', res.get('skillPromptHiddenAfterReplace'))
+    chk('known spell: charged immediately', res.get('knownSkillCharged'))
+    chk('known spell: levels up', res.get('knownSkillLv'))
+    chk('known spell: sold', res.get('knownSkillSold'))
+    chk('known spell: no prompt', res.get('knownSkillNoPrompt'))
     chk('empty-slot item has a test target', res.get('hasEmptySlot'))
     chk('empty-slot purchase charged immediately', res.get('emptySlotCharged'))
     chk('empty-slot purchase equipped', res.get('emptySlotEquipped'))

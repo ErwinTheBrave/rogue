@@ -60,7 +60,7 @@ with sync_playwright() as p:
     check('chest keep: prompt closed and game unpaused',
           pg.evaluate("$('lootOv2').classList.contains('hidden') && !paused && !chestOpen"))
 
-    # --- wizard: full bar + unknown spell buy -> charged, prompt opens, shop stays behind ---
+    # --- wizard: full bar + unknown spell buy -> prompt first, charged only on replace ---
     pg.evaluate("""() => {
       player.skillOrder = ['magicbolt','mend','firanova','whirl','twinfang'];
       player.gold = 1000;
@@ -69,14 +69,16 @@ with sync_playwright() as p:
       buyTraderItem(0);
     }""")
     pg.wait_for_timeout(200)
-    check('wizard: gold charged up front', pg.evaluate("player.gold===900"))
-    check('wizard: stock marked sold', pg.evaluate("shop.stock[0].sold===true"))
+    check('wizard: gold untouched before the choice', pg.evaluate("player.gold===1000"))
+    check('wizard: stock unsold before the choice', pg.evaluate("shop.stock[0].sold===false"))
     check('wizard: replacement prompt opens above the shop',
           pg.evaluate("!$('lootOv2').classList.contains('hidden') && $('lootTitle2').textContent==='SKILL BAR FULL' && tradeOpen"))
     pg.evaluate("document.querySelectorAll('#lootBody2 .skswap-row .lootcard')[1].click()")
     pg.wait_for_timeout(200)
     check('wizard: impale replaces slot 2',
           pg.evaluate("player.skillOrder[1]==='impale' && player.skillOrder.length===5"))
+    check('wizard: gold charged on replace', pg.evaluate("player.gold===900"))
+    check('wizard: stock marked sold on replace', pg.evaluate("shop.stock[0].sold===true"))
     check('wizard: prompt closed, shop stays open behind (re-paused)',
           pg.evaluate("$('lootOv2').classList.contains('hidden') && tradeOpen && paused && chestOpen"))
 

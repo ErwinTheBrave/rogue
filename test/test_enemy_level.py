@@ -89,7 +89,7 @@ with sync_playwright() as pw:
 
       // --- 5) goblin shaman: magic ranged LV 6 + heal pulse config ---
       const sm = ETYPES.shaman;
-      out.shamanMagic = sm.ranged === true && !sm.dtype && sm.dmg === 0 && sm.dmg2 === 35 && sm.projSpeed > 0;
+      out.shamanMagic = sm.ranged === true && !sm.dtype && sm.dmg === 0 && sm.dmg2 === 35 && sm.projSpeed > 0 && sm.eva === 0;
       out.wraithMagic = ETYPES.wraith.dmg === 0 && ETYPES.wraith.dmg2 === 50 && !ETYPES.wraith.dtype;
       out.shamanLv = sm.minFloor === 6;
       out.shamanHealCfg = sm.healEvery === 1 && sm.healAmt === 10 && sm.healR === 5;
@@ -107,7 +107,8 @@ with sync_playwright() as pw:
 
       // --- 5b) orc captain: melee LV 8 + non-stacking damage aura ---
       const cap = ETYPES.captain;
-      out.capMelee = !cap.ranged && cap.auraDmg === 0.1 && cap.auraR === 5;
+      out.capMelee = !cap.ranged && cap.auraDmg === 0.1 && cap.auraR === 5 &&
+        cap.hp === 250 && cap.dmg === 100 && cap.armor === 12 && cap.eva === 0;
       out.capLv = cap.minFloor === 8;
       floorNum = 8;
       out.xpCap = enemyXp('captain') === 70 + 8 * 2.5;
@@ -136,6 +137,21 @@ with sync_playwright() as pw:
       out.auraDead = captainAura(orcE) === 0;
       enemies.length = 0;
 
+      // --- 5c) demon: melee LV 12, 60 physical + 60 chaos ---
+      const dm = ETYPES.demon;
+      out.demonStats = dm.dmg === 60 && dm.dmg3 === 60 && !dm.dmg2 && dm.minFloor === 12 && dm.eva === 0.15 && !dm.ranged;
+      floorNum = 12;
+      out.xpDemon = enemyXp('demon') === 90 + 12 * 3;
+      // spawn gate: no demon below f12, some appear by f13
+      let dmEarly = 0, dmSeen = 0;
+      for(const fl of [5,10,11,12,13]){
+        for(let s=1;s<=4;s++){
+          window.reproFloor(s*19+fl, fl); floorNum = fl;
+          for(const e of enemies){ if(e.type==='demon'){ dmSeen++; if(fl<12) dmEarly++; } }
+        }
+      }
+      out.dmEarly = dmEarly; out.dmSeen = dmSeen;
+
       // --- 6) the sprite pass actually requests labels while enemies are on screen ---
       window.reproFloor(42, 1); floorNum = 1;
       // put the player next to the first enemy, facing it
@@ -147,6 +163,7 @@ with sync_playwright() as pw:
       spawnEnemy('hobgoblin', e0.x - 1.2, e0.z + 0.4);
       spawnEnemy('shaman', e0.x, e0.z + 0.8);
       spawnEnemy('captain', e0.x - 0.4, e0.z + 1.0);
+      spawnEnemy('demon', e0.x + 0.6, e0.z + 1.4);
       const orig = enemyLabelTex;
       let calls = 0;
       enemyLabelTex = (...a) => { calls++; return orig(...a); };
@@ -183,6 +200,9 @@ with sync_playwright() as pw:
     chk('aura: +10% in range, self included', res.get('auraOne') and res.get('auraSelf'))
     chk('aura: does not stack with two captains', res.get('auraNonStack'))
     chk('aura: dead captains excluded', res.get('auraDead'))
+    chk('demon: 60 phys + 60 chaos, LV 12', res.get('demonStats'))
+    chk('demon XP formula 90+3f', res.get('xpDemon'))
+    chk('no demon below floor 12, some seen by f13', res.get('dmEarly')==0 and res.get('dmSeen',0)>0)
 
     # --- shaman heal pulse behaviour: driven through updateEnemies directly ---
     heal = pg.evaluate("""() => {
@@ -238,11 +258,14 @@ with sync_playwright() as pw:
       const afterMarmor = hit(parts);       // marmor MUST mitigate magic
       player.armor = 50; player.marmor = 0;
       const afterArmor = hit([[25, 'physical']]); // armor mitigates physical
-      return {afterMagic, afterMarmor, afterArmor};
+      player.armor = 50; player.marmor = 50;
+      const afterChaos = hit([[60, 'chaos']]);    // chaos bypasses BOTH
+      return {afterMagic, afterMarmor, afterArmor, afterChaos};
     }""")
     chk('magic bolt ignores player armor', proj.get('afterMagic', 0) > 40)
     chk('magic bolt mitigated by marmor', 0 <= proj.get('afterMarmor', 99) < 20)
     chk('physical arrow mitigated by armor', 0 <= proj.get('afterArmor', 99) < 15)
+    chk('chaos ignores armor AND marmor', proj.get('afterChaos') == 60)
     chk('label texture cached per type+level', res.get('labelCached'))
     chk('different level = different texture', res.get('labelDistinct'))
     chk('label canvas sized', res.get('labelCanvas'))

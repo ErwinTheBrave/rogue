@@ -63,12 +63,39 @@ with sync_playwright() as pw:
       out.labelHasInk = ink > 200;         // real glyphs, not a blank canvas
       out.labelAspect = t1._lw / t1._lh;   // wide billboard
 
-      // --- 4) the sprite pass actually requests labels while enemies are on screen ---
+      // --- 4) new types: goblin archer (physical ranged, LV 3) + hobgoblin (armored melee, LV 4) ---
+      const ar = ETYPES.archer, hb = ETYPES.hobgoblin;
+      out.archerRanged = ar.ranged === true && !ar.dtype && ar.range > 4 && ar.minRange > 0 && ar.projSpeed > 0;
+      out.archerLv = ar.minFloor === 3;
+      out.hobMelee = !hb.ranged && hb.armor >= 10;
+      out.hobLv = hb.minFloor === 4;
+      floorNum = 3;
+      out.xpArch = enemyXp('archer') === 35 + 3 * 1.5;
+      floorNum = 4;
+      out.xpHob = enemyXp('hobgoblin') === 40 + 4 * 2;
+      // spawn gates: no archer below f3 / hobgoblin below f4; both appear by f5/f6
+      let arEarly = 0, hbEarly = 0, arSeen = 0, hbSeen = 0;
+      for(const fl of [1,2,3,4,5,6]){
+        for(let s=1;s<=4;s++){
+          window.reproFloor(s*11+fl, fl); floorNum = fl;
+          for(const e of enemies){
+            if(e.type==='archer'){ arSeen++; if(fl<3) arEarly++; }
+            if(e.type==='hobgoblin'){ hbSeen++; if(fl<4) hbEarly++; }
+          }
+        }
+      }
+      out.arEarly = arEarly; out.hbEarly = hbEarly;
+      out.arSeen = arSeen; out.hbSeen = hbSeen;
+
+      // --- 5) the sprite pass actually requests labels while enemies are on screen ---
       window.reproFloor(42, 1); floorNum = 1;
       // put the player next to the first enemy, facing it
       const e0 = enemies[0];
       player.x = e0.x + 1.5; player.z = e0.z;
       player.yaw = Math.atan2(-(e0.x - player.x), -(e0.z - player.z));
+      // both new types beside the player so their 3D bodies + labels render
+      spawnEnemy('archer', e0.x + 1.2, e0.z + 0.4);
+      spawnEnemy('hobgoblin', e0.x - 1.2, e0.z + 0.4);
       const orig = enemyLabelTex;
       let calls = 0;
       enemyLabelTex = (...a) => { calls++; return orig(...a); };
@@ -86,7 +113,13 @@ with sync_playwright() as pw:
     chk('every enemy at base stats (no floor scaling)', res.get('allBaseStats'))
     chk('brute on floor 10 has base HP', res.get('bruteHpIsBase'))
     chk('spawnEnemy sets lv = type minFloor', res.get('lvParam'))
-    chk('lv is per-type (golem = minFloor 6)', res.get('lvFallback'))
+    chk('lv is per-type (golem = minFloor)', res.get('lvFallback'))
+    chk('archer: physical ranged, LV 3', res.get('archerRanged') and res.get('archerLv'))
+    chk('hobgoblin: armored melee, LV 4', res.get('hobMelee') and res.get('hobLv'))
+    chk('archer XP formula 35+1.5f', res.get('xpArch'))
+    chk('hobgoblin XP formula 40+2f', res.get('xpHob'))
+    chk('no archer below floor 3, some seen by f6', res.get('arEarly')==0 and res.get('arSeen',0)>0)
+    chk('no hobgoblin below floor 4, some seen by f6', res.get('hbEarly')==0 and res.get('hbSeen',0)>0)
     chk('label texture cached per type+level', res.get('labelCached'))
     chk('different level = different texture', res.get('labelDistinct'))
     chk('label canvas sized', res.get('labelCanvas'))

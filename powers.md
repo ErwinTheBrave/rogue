@@ -42,8 +42,8 @@ via `rarCol`), so a common power never renders with epic styling.
 | `fort` | rare | Fortune Coin | +3 {luck}luck | `player.luck+=3;` |
 | `whirl` | epic | Whirlwind Style | Attacks strike everything around you | `player.omni=true;` |
 | `rage` | epic | Berserker God | Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed | `player.berserk=true;` |
-| `soul` | epic | Soulfeast | Every kill grants +2% {dmg}damage for the run | `player.killStack=true;` |
 | `ghost` | epic | Ghost Walk | +15% {eva}evasion and +15% {spd}move speed | `player.evasion+=0.15;player.speedMul+=0.15;` |
+| `soul` | legendary | Soulfeast | Every kill grants +1% {dmg}damage for the run | `player.killStack=true;` |
 | `drac` | legendary | Dragonfang | +50% {dmg}damage and hits ignite enemies | `player.dmgMul+=0.6;player.burnOnHit=true;` |
 | `phx` | legendary | Phoenix Plume | Cheat death once per floor: revive at full {hp}HP | `player.revive=true;` |
 | `reap` | legendary | Reaper Pact | +50% {critDmg}critical damage, +12% {ls}lifesteal, +20% {crit}crit | `player.critDmg+=0.5;player.lifesteal+=0.12;player.critBonus+=0.20;` |

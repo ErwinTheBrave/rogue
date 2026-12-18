@@ -3271,8 +3271,8 @@ const POWERUPS=[
   {id:'fort', r:'rare', name:'Fortune Coin', desc:'+3 {luck}luck', f:()=>{player.luck+=3;}},
   {id:'whirl', r:'epic', name:'Whirlwind Style', desc:'Attacks strike everything around you', f:()=>{player.omni=true;}},
   {id:'rage', r:'epic', name:'Berserker God', desc:'Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed', f:()=>{player.berserk=true;}},
-  {id:'soul', r:'epic', name:'Soulfeast', desc:'Every kill grants +2% {dmg}damage for the run', f:()=>{player.killStack=true;}},
   {id:'ghost', r:'epic', name:'Ghost Walk', desc:'+15% {eva}evasion and +15% {spd}move speed', f:()=>{player.evasion+=0.15;player.speedMul+=0.15;}},
+  {id:'soul', r:'legendary', name:'Soulfeast', desc:'Every kill grants +1% {dmg}damage for the run', f:()=>{player.killStack=true;}},
   {id:'drac', r:'legendary', name:'Dragonfang', desc:'+50% {dmg}damage and hits ignite enemies', f:()=>{player.dmgMul+=0.6;player.burnOnHit=true;}},
   {id:'phx', r:'legendary', name:'Phoenix Plume', desc:'Cheat death once per floor: revive at full {hp}HP', f:()=>{player.revive=true;}},
   {id:'reap', r:'legendary', name:'Reaper Pact', desc:'+50% {critDmg}critical damage, +12% {ls}lifesteal, +20% {crit}crit', f:()=>{player.critDmg+=0.5;player.lifesteal+=0.12;player.critBonus+=0.20;}},
@@ -4828,7 +4828,7 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
     sfx('kill');
     kills++;
     runStats.kills[e.type]=(runStats.kills[e.type]||0)+1;
-    if(player.killStack)player.dmgMul+=0.02;
+    if(player.killStack)player.dmgMul+=0.01; // Soulfeast: +1% dmg per kill, for the run
     const xpGain=e.xp||t.xp||0;
     gainXp(xpGain);
     toast(t.name+' slain  ·  +'+xpGain+' XP','gold');

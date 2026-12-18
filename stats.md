@@ -79,7 +79,7 @@ Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) �
 | `burnOnHit` | BURN | hits ignite enemies | power: Dragonfang | Hits ignite enemies |
 | `omni` | 360° WHIRLWIND | attacks strike everything around | power: Whirlwind Style | Attacks strike everything around you |
 | `berserk` | BERSERK | below 35% HP: +50% dmg, +25% speed, +25% atk speed | power: Berserker God | Below 35% HP: +50% damage, +25% speed, +25% attack speed |
-| `killStack` | KILL STACK | +2% dmg per kill for the run | power: Soulfeast | +2% damage per kill this run |
+| `killStack` | KILL STACK | +1% dmg per kill for the run | power: Soulfeast (legendary) | +1% damage per kill this run |
 | `revive` | REVIVE | cheat death once per floor | power: Phoenix Plume (`reviveUsed` tracks it) | Cheat death once per floor |
 
 ## Icon / short-name registry (`SI`)

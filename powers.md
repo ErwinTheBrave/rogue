@@ -5,7 +5,7 @@ After editing the table, run `python tools/sync_powers.py` — it regenerates th
 `POWERUPS` array in `rogue.html` (id order and the set of ids are checked;
 unknown ids abort without writing). The **effect** column is plain player-stat
 JS, executed on pick; `{tok}` in the description is a colored inline tag rendered
-in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash luck eva aoe book — armor piercing borrows `{dmg}`, per stats.md).
+in the draft card and pause list (tokens: dmg spd hp ls crit critDmg as vis dr kb dash luck eva aoe book thorns — armor piercing borrows `{dmg}`, per stats.md).
 Rarity determines draft weight via `rollRarity` (common → legendary).
 **Epic and legendary powers are one-copy**: once owned, they are excluded from
 level-up drafts (`openDraft` filters on the `owned` map); all other rarities stack freely.
@@ -45,6 +45,9 @@ via `rarCol`), so a common power never renders with epic styling.
 | `whirl` | epic | Whirlwind Style | Attacks strike everything around you | `player.omni=true;` |
 | `rage` | epic | Berserker God | Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed | `player.berserk=true;` |
 | `ghost` | epic | Ghost Walk | +15% {eva}evasion and +15% {spd}move speed | `player.evasion+=0.15;player.speedMul+=0.15;` |
+| `gale` | epic | Gale Stride | +15% {spd}move speed, {dash}dash cooldown -20% and +10% {eva}evasion | `player.speedMul+=0.15;player.dashCdMul*=0.8;player.evasion+=0.10;` |
+| `eye` | epic | Deadeye Eye | +15% {crit}crit, +40% {critDmg}crit damage and +10% {as}attack speed | `player.critBonus+=0.15;player.critDmg+=0.4;player.atkSpdMul*=1/1.10;` |
+| `ward` | epic | Iron Ward | +3 {dr}block, +30 max {hp}HP and reflect 25% of {dr}damage taken | `player.dr+=3;player.maxhp+=30;player.hp=Math.min(player.maxhp,player.hp+30);player.thorns+=0.25;` |
 | `soul` | legendary | Soulfeast | Every kill grants +1% {dmg}damage for the run | `player.killStack=true;` |
 | `drac` | legendary | Dragonfang | +50% {dmg}damage and hits ignite enemies | `player.dmgMul+=0.6;player.burnOnHit=true;` |
 | `phx` | legendary | Phoenix Plume | Cheat death once per floor: revive at full {hp}HP | `player.revive=true;` |

@@ -3190,6 +3190,20 @@ function puIcon(id){
       L(52,6,24,44,4,'#cfd6e6'); /* shaft */
       P([58,2,44,5,53,14],'#e8c66a'); /* arrowhead */
       L(28,40,20,38,2,'#cfd6e6');L(30,36,26,30,2,'#cfd6e6');break; /* fletching */
+    case 'gale': // swept wings + speed lines — the mobility trio
+      P([30,12,6,20,26,26],'#eef2fa');P([30,26,8,36,28,34],'#cfd6e6');
+      P([34,12,58,20,38,26],'#eef2fa');P([34,26,56,36,36,34],'#cfd6e6');
+      R(10,46,22,4,'#7ce8ff');R(16,54,18,4,'#7ce8ff');break;
+    case 'eye': // golden crosshair — the crit trio
+      c.strokeStyle='#ffd54d';c.lineWidth=4;c.beginPath();c.arc(32,32,17,0,6.29);c.stroke();
+      L(32,4,32,15,4,'#ffd54d');L(32,49,32,60,4,'#ffd54d');L(4,32,15,32,4,'#ffd54d');L(49,32,60,32,4,'#ffd54d');
+      C(32,32,6,'#ff9d2e');C(32,32,2.5,'#fff3d6');break;
+    case 'ward': // brick bastion with a red gem — the defensive trio
+      R(8,12,48,42,'#5a6272');
+      R(10,14,14,11,'#8b93a8');R(26,14,14,11,'#8b93a8');R(42,14,12,11,'#8b93a8');
+      R(10,27,10,11,'#8b93a8');R(22,27,14,11,'#8b93a8');R(38,27,14,11,'#8b93a8');
+      R(10,40,14,11,'#8b93a8');R(26,40,14,11,'#8b93a8');R(42,40,12,11,'#8b93a8');
+      P([32,22,40,32,32,42,24,32],'#e8352e');C(29,29,2.5,'#ff9d94');break;
     case 'reap': // scythe
       L(42,8,24,58,5,'#7a4a22');
       c.strokeStyle='#cfd6e6';c.lineWidth=6;c.lineCap='round';
@@ -3287,6 +3301,9 @@ const POWERUPS=[
   {id:'whirl', r:'epic', name:'Whirlwind Style', desc:'Attacks strike everything around you', f:()=>{player.omni=true;}},
   {id:'rage', r:'epic', name:'Berserker God', desc:'Below 35% {hp}HP: +50% {dmg}damage, +25% {spd}speed, +25% {as}attack speed', f:()=>{player.berserk=true;}},
   {id:'ghost', r:'epic', name:'Ghost Walk', desc:'+15% {eva}evasion and +15% {spd}move speed', f:()=>{player.evasion+=0.15;player.speedMul+=0.15;}},
+  {id:'gale', r:'epic', name:'Gale Stride', desc:'+15% {spd}move speed, {dash}dash cooldown -20% and +10% {eva}evasion', f:()=>{player.speedMul+=0.15;player.dashCdMul*=0.8;player.evasion+=0.10;}},
+  {id:'eye', r:'epic', name:'Deadeye Eye', desc:'+15% {crit}crit, +40% {critDmg}crit damage and +10% {as}attack speed', f:()=>{player.critBonus+=0.15;player.critDmg+=0.4;player.atkSpdMul*=1/1.10;}},
+  {id:'ward', r:'epic', name:'Iron Ward', desc:'+3 {dr}block, +30 max {hp}HP and reflect 25% of {dr}damage taken', f:()=>{player.dr+=3;player.maxhp+=30;player.hp=Math.min(player.maxhp,player.hp+30);player.thorns+=0.25;}},
   {id:'soul', r:'legendary', name:'Soulfeast', desc:'Every kill grants +1% {dmg}damage for the run', f:()=>{player.killStack=true;}},
   {id:'drac', r:'legendary', name:'Dragonfang', desc:'+50% {dmg}damage and hits ignite enemies', f:()=>{player.dmgMul+=0.6;player.burnOnHit=true;}},
   {id:'phx', r:'legendary', name:'Phoenix Plume', desc:'Cheat death once per floor: revive at full {hp}HP', f:()=>{player.revive=true;}},

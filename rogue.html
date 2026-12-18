@@ -3327,7 +3327,10 @@ function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
     el.style.setProperty('--ax',Math.min(Math.max(r.left+r.width/2-x,10),w-10)+'px');
   }
   document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.stt');if(t&&t!==cur){cur=t;show(t);}});
-  document.addEventListener('mouseout',e=>{if(cur&&(!e.relatedTarget||!cur.contains(e.relatedTarget))&&e.target===cur){cur=null;el.style.display='none';}});
+  /* hide whenever the pointer truly leaves cur — NOT just when e.target===cur:
+     bestiary rows have <span>/<b> children, and leaving the row via a child
+     (target=child) used to skip the hide branch, sticking the tooltip on screen */
+  document.addEventListener('mouseout',e=>{if(cur&&(!e.relatedTarget||!cur.contains(e.relatedTarget))){cur=null;el.style.display='none';}});
   document.addEventListener('scroll',()=>{cur=null;el.style.display='none';},true);
 })()
 function dico(d){return d.replace(/\{(\w+)\}/g,(m,k)=>SI[k]||m);}

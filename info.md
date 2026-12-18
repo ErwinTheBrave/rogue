@@ -16,7 +16,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 
 ## Working rules (how this repo is managed)
 - **Canonical file:** `F:\unsloth projects\rogue\rogue.html` (git repo, branch `main`). Edit THIS copy — the chat sandbox (`C:\Users\Stanislav\.unsloth\studio\sandbox\__LOCALID_6WHeWRz\rogue.html`) holds an old duplicate; ignore it. `C:\Users\Stanislav\Downloads\rogue.html` is a stale pre-XP version.
-- **Commit after every round of changes** with a message describing the change. `git add rogue.html` (+ new files if any).
+- **Commit after every round of changes** with a message describing the change. `git add rogue.html` (+ new files if any). **Version bumps are the only exception**: update the version (`GAME_VERSION` + `changelog.md` entry) only when the user explicitly asks.
 - **`changelog.md` is OFF-LIMITS until the user says to bump the version**: do NOT add changelog entries for individual changes, and do not touch `GAME_VERSION` — only when the user explicitly asks to up the version (then write the release entry + bump `GAME_VERSION` in the same commit, per changelog.md's header rule). Unreleased changes live in `history.md` only (per-change notes, newest first; moved out of `info.md` on 2026-12-14).
 - `.gitignore` excludes `.unsloth-packages/`, `.unsloth_attachments/`, `.idea/` — never `git add -A` blindly (pip installs land in the project dir).
 - Terminal is git-bash; safety filter allows only plain `rm <file>` with no chaining/globs — run deletes as separate bare commands.

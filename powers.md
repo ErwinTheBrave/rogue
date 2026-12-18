@@ -9,6 +9,9 @@ in the draft card and pause list (tokens: dmg spd hp ls crit as vis dr kb dash l
 Rarity determines draft weight via `rollRarity` (common → legendary).
 **Epic and legendary powers are one-copy**: once owned, they are excluded from
 level-up drafts (`openDraft` filters on the `owned` map); all other rarities stack freely.
+When the rolled rarity has no non-excluded power left, the draft falls back to the whole
+pool — the card is then **relabelled with the picked power's true rarity** (border color
+via `rarCol`), so a common power never renders with epic styling.
 
 ## Pool
 

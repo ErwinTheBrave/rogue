@@ -3289,7 +3289,9 @@ function openDraft(){
     if(!pool.length)pool=POWERUPS.filter(p=>!used.has(p.id)&&!excl(p));
     if(!pool.length)break;
     const p=pool[Math.floor(rng()*pool.length)];
-    used.add(p.id);cards.push({p,rar});
+    used.add(p.id);
+    if(p.r!==rar[0])rar=[p.r,rarCol(p.r)]; /* fallback pool → show the power's TRUE rarity, not the rolled one */
+    cards.push({p,rar});
   }
   const box=$('cards');box.innerHTML='';
   for(const cc of cards){

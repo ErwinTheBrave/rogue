@@ -12,7 +12,7 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - `history.md` → detailed per-change notes, newest first (moved here from this file's old "Commit history" section, 2026-12-14); `changelog.md` → player-facing release notes, written only on explicit user version-bump request
 
 ## Game version
-- **`GAME_VERSION`** constant at the top of the `<script>` block — currently **`'0.9'`** (versioning starts at 0.5). Shown on the title screen as a dim `v0.9` line under the subtitle (`#titleVer`) and in the pause menu under the seed line (`#pauseVer`) — both filled at startup from the constant. Bump the constant on every release round. Since 0.6 every run record also stores it (`v` field) so future incompatible record formats can be detected.
+- **`GAME_VERSION`** constant at the top of the `<script>` block — currently **`'0.10'`** (versioning starts at 0.5). Shown on the title screen as a dim `v0.10` line under the subtitle (`#titleVer`) and in the pause menu under the seed line (`#pauseVer`) — both filled at startup from the constant. Bump the constant on every release round. Since 0.6 every run record also stores it (`v` field) so future incompatible record formats can be detected.
 
 ## Working rules (how this repo is managed)
 - **Canonical file:** `F:\unsloth projects\rogue\rogue.html` (git repo, branch `main`). Edit THIS copy — the chat sandbox (`C:\Users\Stanislav\.unsloth\studio\sandbox\__LOCALID_6WHeWRz\rogue.html`) holds an old duplicate; ignore it. `C:\Users\Stanislav\Downloads\rogue.html` is a stale pre-XP version.

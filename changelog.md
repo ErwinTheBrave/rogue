@@ -4,6 +4,30 @@ Version updates for the game. Newest first.
 `GAME_VERSION` lives at the top of the `<script>` block in `rogue.html`; bump it on every release round and add the entry here in the same commit.
 Records of finished runs store the game version (`v` field in `localStorage.rogueRecords`) — see the 0.6 entry.
 
+## [0.10] — 2026-12-18
+
+### Added
+- **Enemy roster expanded to twenty types** — Goblin Archer (physical ranged), Hobgoblin (armored melee), Goblin Shaman (magic ranged + heal pulse), Orc Captain (melee, +10% damage aura that never stacks), Goblin Assassin (poison), Demon (physical + chaos), Hell Fiend (pure chaos, fires at any range, +50% damage within 3 tiles), and a full undead roster: Skeleton, Skeleton Archer, Skeleton Warrior, Necromancer (summons skeletons), Death Knight and Phantom. The old Golem is now the **Stone Golem** and the new **Steel Golem** takes its place from floor 18, nests included. Every type has a 128px bestiary portrait, 3D body, minimap dot and tuned spawn weights.
+- **Enemy levels** — every enemy carries the level of its type's minimum floor (a goblin is always LV 1, a steel golem always LV 18) and shows a `NAME LV n` label above its HP bar.
+- **Chaos damage gets sources** — the Demon and Hell Fiend deal chaos damage, which neither armor nor magic armor touches and thorns never reflects.
+- **Five new power-ups** — Gale Stride, Deadeye Eye and Iron Ward (the first epic trio powers, up to 3 stats each), Arcane Tome (the first magic-power source, +25%) and Sundering Tip (+3 armor piercing).
+- **Records remember your build** — every archived run now snapshots your stats, equipment, skills and power-ups at the moment of death; the record detail view gained FINAL STATS AT DEATH / EQUIPMENT / SKILLS / POWER-UPS sections (skill and dash cooldown included).
+- **Full skill bar → replace prompt** — a new skill found with all 5 slots learned offers a SKILL BAR FULL card: click one owned skill to replace it at LV 1, or KEEP ALL FIVE to discard the drop.
+
+### Changed
+- **No more floor scaling for enemies** — every enemy spawns at its base stats; difficulty ramps via count and spawn mix instead. Spawn gates now follow each type's minimum floor (mimics from floor 5, golems from 10).
+- **Flat XP rewards** — each enemy type pays a fixed XP amount (goblin 25, demon 330, …) that no longer grows with depth; gold drops follow automatically since they're a percentage of XP. Undead and late-game types rebuffed and re-XP'd proportionately.
+- **Magic skills scale only with magic power** — the damage multiplier no longer touches any of the 10 magic skills (physical whirl/omnislash and weapon swings still scale with it), and the splash stat no longer affects magic hits at all.
+- **Shops charge only after you commit** — buying a trader item into an occupied slot, or a wizard spell with a full skill bar, opens the swap prompt first: gold is spent and the stock marked sold only when you pick the replacement; backing out returns the item/spell to the shop untouched.
+- **Soulfeast reworked** — moved to legendary, now +1% damage per kill (was epic +2%); Iron Ward buffed to +5 block / +50 max HP; thorns descriptions no longer borrow the block icon.
+- **Secret chamber golem gate** — nest golems appear from golem minFloor − 4 (floor 6); below that a rolled nest becomes a treasure chest.
+
+### Fixed
+- **Two chests never share a room** — chest and mimic placement now guarantees each gets its own room (verified over 600 generated floors: zero shared rooms).
+- **Secret rooms stay off the minimap** — glancing at a closed secret door no longer flood-reveals the whole chamber; the reveal waits until the door is opened.
+- **Bestiary tooltips** no longer stick on screen when moving away through a row's child elements.
+- **No-min-range casters can attack** — the ranged AI's distance gate no longer blocks enemies without a minimum range (the Hell Fiend fires at any distance).
+
 ## [0.9] — 2026-12-17
 
 ### Added

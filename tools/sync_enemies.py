@@ -6,8 +6,9 @@ Parses the base-stats table in enemies.md and patches rogue.html in place:
     damage, e.g. demon — only patched when nonzero), armor, marmor (magic armor,
     independent of armor), evasion, speed, range (+ wraith's minRange),
     w, h, kb, minFloor, wd (windup), atkCd (cooldown)
-  * enemyXp(): the per-type formula from the base table's 'XP formula' column
-    (the static xp: field inside ETYPES is a code-only fallback, left untouched)
+  * enemyXp(): the per-type value from the base table's 'XP formula' column —
+    a bare number is flat XP, 'N + floor×M' still works (the static xp: field
+    inside ETYPES is a code-only fallback, left untouched)
   * the derived 'Attack speed' table (full cycle = wd+atkCd, attacks/s = 1/cycle)
 Code-only fields (tex, col, tip, ranged, projSpeed, hover, alpha)
 are left untouched. After editing enemies.md run:  python tools/sync_enemies.py
@@ -56,16 +57,20 @@ def parse_base(lines):
     return stats
 
 def parse_formula(formula):
-    """'19 + floor', '50 + floor\u00d72', '125 + floor*5' -> '19+f', '50+f*2', ..."""
+    """'19 + floor', '50 + floor×2', '125 + floor*5' -> '19+f', '50+f*2', ...
+    a bare number ('20') is flat XP -> '20' (no floor term)."""
     formula = formula.replace("`", "")
     parts = [p.strip() for p in formula.split("+")]
     const = float(parts[0])
     mult = 1
+    has_floor = False
     for p in parts[1:]:
         m = re.fullmatch(r"floor(?:\s*[\u00d7x*]\s*([\d.]+))?", p, re.I)
         if not m: raise ValueError("bad floor term: " + p)
+        has_floor = True
         if m.group(1): mult *= float(m.group(1))
     c = fmt(const)
+    if not has_floor: return c          # flat XP — no floor scaling
     if mult == 1: return c + "+f"
     return c + "+f*" + fmt(mult)
 

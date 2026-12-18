@@ -69,10 +69,14 @@ with sync_playwright() as pw:
       out.archerLv = ar.minFloor === 3;
       out.hobMelee = !hb.ranged && hb.armor >= 8;
       out.hobLv = hb.minFloor === 4;
+      // XP is now FLAT per type — same value on every floor
+      floorNum = 1; const xpG1 = enemyXp('grunt');
+      floorNum = 99; const xpG99 = enemyXp('grunt');
+      out.xpFlat = xpG1 === 20 && xpG99 === 20;
       floorNum = 3;
-      out.xpArch = enemyXp('archer') === 35 + 3 * 1.5;
+      out.xpArch = enemyXp('archer') === 40;
       floorNum = 4;
-      out.xpHob = enemyXp('hobgoblin') === 40 + 4 * 2;
+      out.xpHob = enemyXp('hobgoblin') === 48;
       // spawn gates: no archer below f3 / hobgoblin below f4; both appear by f5/f6
       let arEarly = 0, hbEarly = 0, arSeen = 0, hbSeen = 0;
       for(const fl of [1,2,3,4,5,6]){
@@ -94,7 +98,7 @@ with sync_playwright() as pw:
       out.shamanLv = sm.minFloor === 6;
       out.shamanHealCfg = sm.healEvery === 1 && sm.healAmt === 10 && sm.healR === 5;
       floorNum = 6;
-      out.xpShaman = enemyXp('shaman') === 60 + 12;
+      out.xpShaman = enemyXp('shaman') === 72;
       // spawn gate: no shaman below f6, some appear by f8
       let smEarly = 0, smSeen = 0;
       for(const fl of [1,3,5,6,7,8]){
@@ -111,7 +115,7 @@ with sync_playwright() as pw:
         cap.hp === 250 && cap.dmg === 100 && cap.armor === 12 && cap.eva === 0;
       out.capLv = cap.minFloor === 8;
       floorNum = 8;
-      out.xpCap = enemyXp('captain') === 70 + 8 * 2.5;
+      out.xpCap = enemyXp('captain') === 90;
       // spawn gate: no captain below f8, some appear by f10
       let capEarly = 0, capSeen = 0;
       for(const fl of [1,5,7,8,9,10]){
@@ -142,7 +146,7 @@ with sync_playwright() as pw:
       out.demonStats = dm.dmg === 60 && dm.dmg3 === 60 && !dm.dmg2 && dm.minFloor === 12 && dm.eva === 0 && !dm.ranged &&
         dm.hp === 366 && dm.armor === 12 && dm.marmor === 18 && dm.speed === 2.8;
       floorNum = 12;
-      out.xpDemon = enemyXp('demon') === 90 + 12 * 3;
+      out.xpDemon = enemyXp('demon') === 126;
       // spawn gate: no demon below f12, some appear by f13
       let dmEarly = 0, dmSeen = 0;
       for(const fl of [5,10,11,12,13]){
@@ -158,7 +162,7 @@ with sync_playwright() as pw:
       out.assassinStats = as.dmg === 80 && !as.ranged && as.minFloor === 9 && as.eva === 0.3 &&
         as.poisonDps === 5 && as.poisonDur === 5 && as.hp === 120 && as.armor === 6 && as.marmor === 4 && as.speed === 3.3;
       floorNum = 9;
-      out.xpAssassin = enemyXp('assassin') === 45 + 18;
+      out.xpAssassin = enemyXp('assassin') === 63;
       // spawn gate: no assassin below f9, some appear by f11
       let asEarly = 0, asSeen = 0;
       for(const fl of [1,5,8,9,10,11]){
@@ -218,27 +222,28 @@ with sync_playwright() as pw:
     chk('lv is per-type (golem = minFloor)', res.get('lvFallback'))
     chk('archer: physical ranged, LV 3', res.get('archerRanged') and res.get('archerLv'))
     chk('hobgoblin: armored melee, LV 4', res.get('hobMelee') and res.get('hobLv'))
-    chk('archer XP formula 35+1.5f', res.get('xpArch'))
-    chk('hobgoblin XP formula 40+2f', res.get('xpHob'))
+    chk('XP flat: same on floor 1 and 99 (grunt 20)', res.get('xpFlat'))
+    chk('archer flat XP 40', res.get('xpArch'))
+    chk('hobgoblin flat XP 48', res.get('xpHob'))
     chk('no archer below floor 3, some seen by f6', res.get('arEarly')==0 and res.get('arSeen',0)>0)
     chk('no hobgoblin below floor 4, some seen by f6', res.get('hbEarly')==0 and res.get('hbSeen',0)>0)
     chk('shaman: magic ranged, LV 6', res.get('shamanMagic') and res.get('shamanLv'))
     chk('wraith+shaman: pure magic dmg fields, no dtype', res.get('wraithMagic') and res.get('shamanMagic'))
     chk('shaman heal config 1s / 10hp / r5', res.get('shamanHealCfg'))
-    chk('shaman XP formula 60+2f', res.get('xpShaman'))
+    chk('shaman flat XP 72', res.get('xpShaman'))
     chk('no shaman below floor 6, some seen by f8', res.get('smEarly')==0 and res.get('smSeen',0)>0)
     chk('captain: melee, LV 8, aura config', res.get('capMelee') and res.get('capLv'))
-    chk('captain XP formula 70+2.5f', res.get('xpCap'))
+    chk('captain flat XP 90', res.get('xpCap'))
     chk('no captain below floor 8, some seen by f10', res.get('capEarly')==0 and res.get('capSeen',0)>0)
     chk('aura: none without captain / far captain', res.get('auraNone') and res.get('auraFar'))
     chk('aura: +10% in range, self included', res.get('auraOne') and res.get('auraSelf'))
     chk('aura: does not stack with two captains', res.get('auraNonStack'))
     chk('aura: dead captains excluded', res.get('auraDead'))
     chk('demon: 366 HP, 60+60, armor 12/marmor 18, LV 12', res.get('demonStats'))
-    chk('demon XP formula 90+3f', res.get('xpDemon'))
+    chk('demon flat XP 126', res.get('xpDemon'))
     chk('no demon below floor 12, some seen by f13', res.get('dmEarly')==0 and res.get('dmSeen',0)>0)
     chk('assassin: 120 HP, 80 dmg, eva 0.3, LV 9, poison config', res.get('assassinStats'))
-    chk('assassin XP formula 45+2f', res.get('xpAssassin'))
+    chk('assassin flat XP 63', res.get('xpAssassin'))
     chk('no assassin below floor 9, some seen by f11', res.get('asEarly')==0 and res.get('asSeen',0)>0)
     chk('container ambush: imp below f9', res.get('lowMob') == 'imp')
     chk('container ambush: assassin from f9', res.get('highMob') == 'assassin')

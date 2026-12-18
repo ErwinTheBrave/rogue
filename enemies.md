@@ -10,18 +10,18 @@ as-is; prose sections are documentation, not synced).
 
 | key | display | HP | DMG | magic DMG | chaos DMG | armor | magic armor | evasion | speed | attack range | windup (s) | cooldown (s) | minFloor | XP formula | size (w×h) | kb resist | notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `grunt` | Goblin | **70** | **30** | 0 | 0 | 4 | 2 | 0 | 2.5 | 1.25 | 0.3 | 0.7 | 1 | `19 + floor` | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
-| `imp` | Imp | **50** | **15** | **10**| 0 | 2 | 4 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
-| `archer` | Goblin Archer | **55** | **25** | 0 | 0 | 2 | 3 | 0.15 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 3 | `35 + floor×1.5` | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 15% evasion |
-| `hobgoblin` | Hobgoblin | **130** | **55** | 0 | 0 | 8 | 5 | 0 | 2.4 | 1.3 | 0.4 | 0.95 | 4 | `40 + floor×2` | 0.95×1.05 | 0.75 | Armored goblin — heavy plate, solid melee bruiser |
-| `shaman` | Goblin Shaman | **100** | **0** | **35** | 0 | 3 | 8 | 0 | 2.5 | 6.0 (min 3.0) | 0.5 | 1.4 | 6 | `60 + floor×2` | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **heal pulse**: every 1s heals every enemy within 5 (itself included) by 10 |
-| `orc` | Orc | **180** | **80** | 0 | 0 | 10 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
-| `captain` | Orc Captain | **250** | **100** | 0 | 0 | 12 | 5 | 0 | 2.3 | 1.55 | 0.4 | 0.9 | 8 | `70 + floor×2.5` | 1.05×1.4 | 0.6 | Melee: orc warleader bruiser; **damage aura**: +10% attack damage to every enemy within 5 (itself included) — multiple captains do not stack |
-| `assassin` | Goblin Assassin | **120** | **80** | 0 | 0 | 6 | 4 | 0.3 | 3.3 | 1.25 | 0.25 | 0.6 | 9 | `45 + floor×2` | 0.80×0.95 | 1.1 | Melee: fast stalker; every landed hit **poisons**: 5 magic dmg/s for 5s, stackable; replaces the container imp from its minFloor |
-| `demon` | Demon | **366** | **60** | 0 | **60** | 12 | 18 | 0 | 2.8 | 1.6 | 0.35 | 0.85 | 12 | `90 + floor×3` | 1.00×1.45 | 0.5 | Melee: abyssal bruiser — 60 physical + 60 chaos (chaos ignores armor and marmor) |
-| `wraith` | Wraith | **100** | **0** | **50** | 0 | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magic damage |
-| `golem` | Golem | **400** | **160** | 0 | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
-| `mimic` | Mimic | **300** | **70** | **50** | 0 | 10 | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 5 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 70 physical + 50 magical hit |
+| `grunt` | Goblin | **70** | **30** | 0 | 0 | 4 | 2 | 0 | 2.5 | 1.25 | 0.3 | 0.7 | 1 | 20 | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
+| `imp` | Imp | **50** | **15** | **10**| 0 | 2 | 4 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | 25 | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
+| `archer` | Goblin Archer | **55** | **25** | 0 | 0 | 2 | 3 | 0.15 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 3 | 40 | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 15% evasion |
+| `hobgoblin` | Hobgoblin | **130** | **55** | 0 | 0 | 8 | 5 | 0 | 2.4 | 1.3 | 0.4 | 0.95 | 4 | 48 | 0.95×1.05 | 0.75 | Armored goblin — heavy plate, solid melee bruiser |
+| `shaman` | Goblin Shaman | **100** | **0** | **35** | 0 | 3 | 8 | 0 | 2.5 | 6.0 (min 3.0) | 0.5 | 1.4 | 6 | 72 | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **heal pulse**: every 1s heals every enemy within 5 (itself included) by 10 |
+| `orc` | Orc | **180** | **80** | 0 | 0 | 10 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | 60 | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
+| `captain` | Orc Captain | **250** | **100** | 0 | 0 | 12 | 5 | 0 | 2.3 | 1.55 | 0.4 | 0.9 | 8 | 90 | 1.05×1.4 | 0.6 | Melee: orc warleader bruiser; **damage aura**: +10% attack damage to every enemy within 5 (itself included) — multiple captains do not stack |
+| `assassin` | Goblin Assassin | **120** | **80** | 0 | 0 | 6 | 4 | 0.3 | 3.3 | 1.25 | 0.25 | 0.6 | 9 | 63 | 0.80×0.95 | 1.1 | Melee: fast stalker; every landed hit **poisons**: 5 magic dmg/s for 5s, stackable; replaces the container imp from its minFloor |
+| `demon` | Demon | **366** | **60** | 0 | **60** | 12 | 18 | 0 | 2.8 | 1.6 | 0.35 | 0.85 | 12 | 126 | 1.00×1.45 | 0.5 | Melee: abyssal bruiser — 60 physical + 60 chaos (chaos ignores armor and marmor) |
+| `wraith` | Wraith | **100** | **0** | **50** | 0 | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | 81 | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magic damage |
+| `golem` | Golem | **400** | **160** | 0 | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | 140 | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
+| `mimic` | Mimic | **300** | **70** | **50** | 0 | 10 | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 5 | 150 | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 70 physical + 50 magical hit |
 
 ### Armor
 
@@ -84,11 +84,16 @@ destruction loot roll is unchanged (1/4 ambush slot), only the ambush type is sw
 
 ### XP
 
-Each enemy's reward scales with floor depth per the **XP formula** column above (implemented in
-`enemyXp(type)` using the global `floorNum`; `sync_enemies.py` reads the column and rewrites the
-matching `enemyXp` case). XP is stored per-enemy as `e.xp` at spawn; kill rewards use
-`e.xp || t.xp || 0` — the static `xp:` numbers still inside `ETYPES` are only a safety fallback and
-are no longer synced from this doc.
+Each enemy drops a **flat XP amount** — the bare number in the **XP formula** column above (the old
+`N + floor×M` scaling was removed on 2026-12-18, user: "change enemies xp formula to just flat
+number"). Values are what each type used to pay at its own minFloor, rounded to whole numbers
+(Goblin 20 · Imp 25 · Archer 40 · Hobgoblin 48 · Shaman 72 · Orc 60 · Captain 90 · Assassin 63 ·
+Demon 126 · Wraith 81 · Golem 140 · Mimic 150). `enemyXp(type)` returns the constant — floor
+no longer matters; `sync_enemies.py` reads the column (bare number = flat, `N + floor×M` still
+accepted) and rewrites the matching `enemyXp` case. XP is stored per-enemy as `e.xp` at spawn;
+kill rewards use `e.xp || t.xp || 0` — the static `xp:` numbers still inside `ETYPES` are only a
+safety fallback and are no longer synced from this doc. Gold drops are percentage-of-XP, so they
+scale down with the flattening automatically.
 
 ## Attack speed
 
@@ -129,7 +134,7 @@ hp/dmg multipliers are gone). Each enemy instead carries a **level**: its type's
 the floor it can first appear on (`e.lv`, set by `spawnEnemy`; so a goblin is always LV 1 and a
 golem always LV 10, no matter where it spawns). The level is drawn above the HP bar as a
 `NAME LV n` billboard label (`enemyLabelTex`, cached per type+level). Difficulty still ramps via
-count + mix, and XP rewards still scale with floor depth.
+count + mix; XP rewards are flat per type (no floor scaling).
 - Spawn positions: random free cells in non-start rooms, ≥9 cells from the player start.
 
 ## Bonus / ambush spawns

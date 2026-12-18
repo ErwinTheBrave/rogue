@@ -38,7 +38,7 @@ via `rarCol`), so a common power never renders with epic styling.
 | `vamp` | rare | Vampire Lord | +13% {ls}lifesteal | `player.lifesteal+=0.13;` |
 | `wind` | rare | Wind Dancer | {dash}Dash cooldown -25% | `player.dashCdMul*=0.75;` |
 | `chrono` | rare | Chrono Sigil | Skill cooldowns -15% | `player.skillCdMul*=0.85;` |
-| `spine` | rare | Retaliation Spines | Reflect 30% of {dr}damage taken | `player.thorns+=0.3;` |
+| `spine` | rare | Retaliation Spines | Reflect 30% of {thorns}damage taken | `player.thorns+=0.3;` |
 | `storm` | rare | Storm Brand | Hits splash +20% {aoe}damage nearby | `player.aoe+=0.2;` |
 | `fort` | rare | Fortune Coin | +3 {luck}luck | `player.luck+=3;` |
 | `sunder` | rare | Sundering Tip | +3 {dmg}armor piercing | `player.armorPiercing+=3;` |
@@ -47,7 +47,7 @@ via `rarCol`), so a common power never renders with epic styling.
 | `ghost` | epic | Ghost Walk | +15% {eva}evasion and +15% {spd}move speed | `player.evasion+=0.15;player.speedMul+=0.15;` |
 | `gale` | epic | Gale Stride | +15% {spd}move speed, {dash}dash cooldown -20% and +10% {eva}evasion | `player.speedMul+=0.15;player.dashCdMul*=0.8;player.evasion+=0.10;` |
 | `eye` | epic | Deadeye Eye | +15% {crit}crit, +40% {critDmg}crit damage and +10% {as}attack speed | `player.critBonus+=0.15;player.critDmg+=0.4;player.atkSpdMul*=1/1.10;` |
-| `ward` | epic | Iron Ward | +3 {dr}block, +30 max {hp}HP and reflect 25% of {dr}damage taken | `player.dr+=3;player.maxhp+=30;player.hp=Math.min(player.maxhp,player.hp+30);player.thorns+=0.25;` |
+| `ward` | epic | Iron Ward | +3 {dr}block, +30 max {hp}HP and reflect 25% of {thorns}damage taken | `player.dr+=3;player.maxhp+=30;player.hp=Math.min(player.maxhp,player.hp+30);player.thorns+=0.25;` |
 | `soul` | legendary | Soulfeast | Every kill grants +1% {dmg}damage for the run | `player.killStack=true;` |
 | `drac` | legendary | Dragonfang | +50% {dmg}damage and hits ignite enemies | `player.dmgMul+=0.6;player.burnOnHit=true;` |
 | `phx` | legendary | Phoenix Plume | Cheat death once per floor: revive at full {hp}HP | `player.revive=true;` |

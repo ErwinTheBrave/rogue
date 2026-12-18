@@ -10,7 +10,7 @@ There is **no sync script yet** — stats are hand-edited in `rogue.html`
 (`player` literal, `resetPlayerStats()`, `recalcEquipment()`). When you change a
 stat's behavior or baseline, update this doc first, then the code.
 Icons are rendered from the live `SI` SVG registry in `rogue.html` via
-`python export_stat_icons.py` → `assets/si_<key>.png` (same convention as
+`python tools/export_stat_icons.py` → `assets/si_<key>.png` (same convention as
 `items.md`, which uses `export_icons.py`). Re-run the export after editing an
 icon in the code.
 

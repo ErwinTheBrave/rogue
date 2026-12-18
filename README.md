@@ -74,9 +74,7 @@ No install, no server, no dependencies — it is a static file. Keyboard + mouse
 | `history.md` | Per-change notes, newest first (unreleased work lives here). |
 | `changelog.md` | Player-facing release notes, written only on a version bump. |
 | `info.md` | Project brief and working rules — read this first. |
-| `sync_items.py`, `sync_enemies.py`, `sync_powers.py`, `sync_skills.py` | Push the markdown tables into `rogue.html`. |
-| `verify_items.py` | Headless sanity pass over the item/equipment system. |
-| `export_icons.py`, `export_stat_icons.py` | Re-render `assets/` from the in-code sprite and icon functions. |
+| `tools/` | Helper scripts: `sync_items.py`, `sync_enemies.py`, `sync_powers.py`, `sync_skills.py` push the markdown tables into `rogue.html`; `verify_items.py` is a headless sanity pass over the item/equipment system; `export_icons.py`, `export_stat_icons.py`, `shot_icons.py` re-render `assets/` from the in-code sprite/icon functions. |
 | `test/` | Headless Playwright tests (`run_test.py` plus one file per system). |
 | `assets/` | Exported PNGs of item icons, bestiary portraits and stat icons — **documentation only**, the game draws its own icons in-canvas. |
 | `screens/` | Screenshots used by this README. |
@@ -88,11 +86,11 @@ No install, no server, no dependencies — it is a static file. Keyboard + mouse
 The markdown tables are the source of truth; the code is generated from them. Edit the doc, then run the matching script — each one validates its input and **aborts without writing** on a mismatch.
 
 ```bash
-python sync_items.py      # items.md     -> item bonus/weapon tables in rogue.html
-python sync_enemies.py    # enemies.md   -> ETYPES stats and enemyXp() formulas
-python sync_powers.py     # powers.md    -> POWERUPS array
-python sync_skills.py     # skills.md    -> SKPARAMS block
-python export_icons.py    # sprites      -> assets/*.png (run after any sprite change)
+python tools/sync_items.py      # items.md     -> item bonus/weapon tables in rogue.html
+python tools/sync_enemies.py    # enemies.md   -> ETYPES stats and enemyXp() formulas
+python tools/sync_powers.py     # powers.md    -> POWERUPS array
+python tools/sync_skills.py     # skills.md    -> SKPARAMS block
+python tools/export_icons.py    # sprites      -> assets/*.png (run after any sprite change)
 ```
 
 `stats.md` and `floors.md` are documentation only — update them by hand alongside the code.

@@ -3,15 +3,16 @@
 
 The SI registry holds inline SVG strings (viewBox 0 0 12 12); we rasterize each
 at 48px on a transparent background, same convention as export_icons.py for
-items. Run after changing stat icons:  python export_stat_icons.py
+items. Run after changing stat icons:  python tools/export_stat_icons.py
 """
 import pathlib, re
 from playwright.sync_api import sync_playwright
 
-html = pathlib.Path('rogue.html').read_text(encoding='utf-8')
+ROOT = pathlib.Path(__file__).resolve().parent.parent  # repo root — this script lives in tools/
+html = (ROOT / 'rogue.html').read_text(encoding='utf-8')
 body = re.search(r'const SI=\{(.*?)\n\};', html, re.S).group(1)
 icons = dict(re.findall(r'(\w+):\s*"(<svg.*?</svg>)"', body))
-ASSETS = pathlib.Path('assets')
+ASSETS = ROOT / 'assets'
 ASSETS.mkdir(exist_ok=True)
 
 with sync_playwright() as pw:

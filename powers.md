@@ -1,7 +1,7 @@
 # ROGUE — Power-ups (draft pool)
 
 **This file is the source of truth for the power-up draft pool.**
-After editing the table, run `python sync_powers.py` — it regenerates the
+After editing the table, run `python tools/sync_powers.py` — it regenerates the
 `POWERUPS` array in `rogue.html` (id order and the set of ids are checked;
 unknown ids abort without writing). The **effect** column is plain player-stat
 JS, executed on pick; `{tok}` in the description is a colored inline tag rendered

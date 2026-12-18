@@ -4,7 +4,7 @@ This table defines every castable skill's tunable data: **rarity, name, descript
 cooldown, mana cost, and the dmg/heal numbers**. After editing run:
 
 ```
-python sync_skills.py
+python tools/sync_skills.py
 ```
 
 The script regenerates the `SKPARAMS` block in `rogue.html` (between

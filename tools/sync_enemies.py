@@ -9,12 +9,13 @@ Parses the base-stats table in enemies.md and patches rogue.html in place:
     (the static xp: field inside ETYPES is a code-only fallback, left untouched)
   * the derived 'Attack speed' table (full cycle = wd+atkCd, attacks/s = 1/cycle)
 Code-only fields (tex, col, tip, ranged, projSpeed, hover, alpha)
-are left untouched. After editing enemies.md run:  python sync_enemies.py
+are left untouched. After editing enemies.md run:  python tools/sync_enemies.py
 """
 import re, sys, math, pathlib
 
-DOC = pathlib.Path("enemies.md")
-GAME = pathlib.Path("rogue.html")
+ROOT = pathlib.Path(__file__).resolve().parent.parent  # repo root — this script lives in tools/
+DOC = ROOT / "enemies.md"
+GAME = ROOT / "rogue.html"
 
 ROW = re.compile(r"^\|\s*`(\w+)`\s*\|\s*([^|]+?)\s*\|(.+?)\|\s*$")
 NUM = r"([+-]?[\d.]+)"

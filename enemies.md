@@ -1,7 +1,7 @@
 # ROGUE — Enemy Reference
 
 **This file is the source of truth for enemy base stats and XP rewards.**
-After editing the base-stats table, run `python sync_enemies.py` —
+After editing the base-stats table, run `python tools/sync_enemies.py` —
 it rewrites the matching fields in the `ETYPES` registry and the `enemyXp()` formulas in
 `rogue.html` (code-only fields like textures, colors, AI flags, tips are kept
 as-is; prose sections are documentation, not synced).

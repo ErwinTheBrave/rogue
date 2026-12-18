@@ -4,12 +4,13 @@
 Regenerates the POWERUPS array in rogue.html from the table in powers.md.
 Columns: id | rarity | name | description | effect (plain player-stat JS).
 Aborts without writing if the id set differs between doc and code, or a row
-is malformed. After editing powers.md run:  python sync_powers.py
+is malformed. After editing powers.md run:  python tools/sync_powers.py
 """
 import re, sys, pathlib
 
-DOC = pathlib.Path("powers.md")
-GAME = pathlib.Path("rogue.html")
+ROOT = pathlib.Path(__file__).resolve().parent.parent  # repo root — this script lives in tools/
+DOC = ROOT / "powers.md"
+GAME = ROOT / "rogue.html"
 VALID_R = {"common", "uncommon", "magic", "rare", "epic", "legendary"}
 
 def parse_doc():

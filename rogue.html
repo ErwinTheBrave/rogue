@@ -2100,7 +2100,7 @@ const ITEMS={
 (function reworkItemBonuses(){
   /* ===== Item bonuses: items.md is the SOURCE OF TRUTH =====
      Generated from items.md by sync_items.py - edit the document, then run:
-       python sync_items.py
+       python tools/sync_items.py
      Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE/DOC_DESC; hand-rolled literals
      in ITEMS may carry stale bonuses and are wiped at load below. */
   const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns','invuln','vis','kb','dashCd','skillCd','eva','hregen','mregen','mmax','critDmg','apierce','marmor','mpow','aoe','luck'];
@@ -4664,7 +4664,7 @@ const SKILLS={
       sfx('swing');
     }}
 };
-/*SKPARAMS-START — generated from skills.md by `python sync_skills.py`; do not hand-edit*/
+/*SKPARAMS-START — generated from skills.md by `python tools/sync_skills.py`; do not hand-edit*/
 const SKPARAMS={
   magicbolt:{rar:'common',name:'MAGIC BOLT',cd:3,mp:8,desc:'Hurl a arcane bolt at the nearest enemy (needs a target)',dmg:12,dmgPerLv:2,range:12},
   mend:{rar:'common',name:'MEND',cd:18,mp:35,desc:'Restore 10% of max HP',healPct:0.1},

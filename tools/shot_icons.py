@@ -1,6 +1,7 @@
 import pathlib
 from playwright.sync_api import sync_playwright
-url = pathlib.Path('rogue.html').resolve().as_uri()
+ROOT = pathlib.Path(__file__).resolve().parent.parent  # repo root — this script lives in tools/
+url = (ROOT / 'rogue.html').resolve().as_uri()
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
     pg = b.new_page(viewport={'width':1000,'height':1200})

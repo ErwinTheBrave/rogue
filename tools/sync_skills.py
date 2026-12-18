@@ -10,12 +10,13 @@ Aborts without writing if:
 - the params cell is not a simple JS object of numbers,
 - the id set no longer matches the SKILLS registry in rogue.html,
 - or the resulting rogue.html script does not parse (esprima, if available).
-After editing skills.md run:  python sync_skills.py
+After editing skills.md run:  python tools/sync_skills.py
 """
 import re, sys, pathlib
 
-DOC = pathlib.Path("skills.md")
-GAME = pathlib.Path("rogue.html")
+ROOT = pathlib.Path(__file__).resolve().parent.parent  # repo root — this script lives in tools/
+DOC = ROOT / "skills.md"
+GAME = ROOT / "rogue.html"
 START = "/*SKPARAMS-START"
 END = "/*SKPARAMS-END*/"
 RARITIES = {"common", "uncommon", "magic", "rare", "epic", "legendary"}  # power-up tiers
@@ -62,7 +63,7 @@ def js_str(s):
     return "'" + s.replace("\\", "\\\\").replace("'", "\'") + "'"
 
 def build_block(rows):
-    lines = [START + " — generated from skills.md by `python sync_skills.py`; do not hand-edit*/",
+    lines = [START + " — generated from skills.md by `python tools/sync_skills.py`; do not hand-edit*/",
              "const SKPARAMS={"]
     for sid, rar, name, desc, cd, mp, kv in rows:
         # field is `rar`, NOT `r`: several skills use `r` as their radius param —

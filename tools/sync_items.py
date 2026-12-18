@@ -3,7 +3,7 @@
 
 Parses the item tables in items.md and rewrites the bonus-application
 block inside rogue.html (the DOC_BONUS / DOC_WEAPON tables).
-After editing items.md run:  python sync_items.py
+After editing items.md run:  python tools/sync_items.py
 
 Stat notation understood (comma-separated tokens per item):
   22-30 dmg @ 1.5 spd        weapon base damage range + attack speed
@@ -16,8 +16,9 @@ Stat notation understood (comma-separated tokens per item):
 """
 import re, sys, pathlib
 
-DOC = pathlib.Path("items.md")
-GAME = pathlib.Path("rogue.html")
+ROOT = pathlib.Path(__file__).resolve().parent.parent  # repo root — this script lives in tools/
+DOC = ROOT / "items.md"
+GAME = ROOT / "rogue.html"
 
 NUM = r"([+-]?[\d.]+)"
 PATTERNS = [
@@ -124,7 +125,7 @@ def main():
     new_block = (
         "  /* ===== Item bonuses: items.md is the SOURCE OF TRUTH =====\n"
         "     Generated from items.md by sync_items.py - edit the document, then run:\n"
-        "       python sync_items.py\n"
+        "       python tools/sync_items.py\n"
         "     Do not hand-edit DOC_BONUS/DOC_WEAPON/DOC_PRICE/DOC_DESC; hand-rolled literals\n"
         "     in ITEMS may carry stale bonuses and are wiped at load below. */\n"
         "  const BONUS_FIELDS=['hp','dr','armor','crit','ls','spd','aspd','dmgPct','thorns',"
@@ -137,7 +138,7 @@ def main():
         "    const it=ITEMS[id];\n"
         "    for(const k of BONUS_FIELDS)delete it[k]; /* wipe stale hand-rolled bonuses */\n"
         "    const b=DOC_BONUS[id];if(b)Object.assign(it,b);\n"
-        "    const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];}\n"
+        "    const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];if(w.length>3)it.mdmg=[w[3],w[4]];}\n"
         "    const p=DOC_PRICE[id];if(p!==undefined)it.price=p; /* price is an item property (items.md) */\n"
         "    const dsc=DOC_DESC[id];if(dsc)it.desc=dsc; /* hover description (items.md) */\n"
         "  }"
@@ -147,7 +148,7 @@ def main():
     # idempotent: replace our generated block if present, else the old rework pass
     try:
         start = src.index("  /* ===== Item bonuses: items.md is the SOURCE OF TRUTH")
-        endmark = "const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];}\n"
+        endmark = "const w=DOC_WEAPON[id];if(w){it.dmg=[w[0],w[1]];it.atkSpd=w[2];if(w.length>3)it.mdmg=[w[3],w[4]];}\n"
     except ValueError:
         start = src.index("  const POOL={")
         endmark = "else it[f]=+(neg?-v:v).toFixed(3);\n    }\n  }"

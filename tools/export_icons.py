@@ -3,13 +3,14 @@
 
 Items: itemIcon(id) on a 64px canvas -> assets/<id>.png. Bestiary portraits:
 enemyIcon(key) on a 128px canvas -> assets/enemy_<key>.png. Run after changing
-sprites:  python export_icons.py
+sprites:  python tools/export_icons.py
 """
 import base64, pathlib
 from playwright.sync_api import sync_playwright
 
-url = pathlib.Path("rogue.html").resolve().as_uri()
-ASSETS = pathlib.Path("assets")
+ROOT = pathlib.Path(__file__).resolve().parent.parent  # repo root — this script lives in tools/
+url = (ROOT / "rogue.html").resolve().as_uri()
+ASSETS = ROOT / "assets"
 ASSETS.mkdir(exist_ok=True)
 
 with sync_playwright() as pw:

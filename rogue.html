@@ -3815,7 +3815,7 @@ function recSnap(){
     spd:3.0*player.speedMul,aspd:player.baseAtkSpd/player.atkSpdMul,
     armor:player.armor,marmor:player.marmor,dr:player.dr,thorns:player.thorns,
     evasion:player.evasion,pierce:player.armorPiercing,luck:player.luck,aoe:player.aoe,
-    ls:player.lifesteal,mp:player.magicPower,hregen:player.hpRegen,regen:player.manaRegen,vision:player.vision,
+    ls:player.lifesteal,mp:player.magicPower,hregen:player.hpRegen,regen:player.manaRegen,skcd:player.skillCdMul,dashcd:player.dashCdMul,vision:player.vision,
     equip:Object.assign({},inventory),
     skills:player.skillOrder.map(id=>[id,player.skillLv[id]||1]),
     powers:Object.assign({},owned)
@@ -3891,7 +3891,7 @@ function recDetailHtml(r,i){
       row('DMG',Math.round(s.dmg[0]*s.dmgMul)+'\u2013'+Math.round(s.dmg[1]*s.dmgMul)+' (\u00d7'+s.dmgMul.toFixed(2)+')')+row('CRIT',Math.round(s.crit*100)+'% \u00b7 \u00d7'+s.critDmg.toFixed(2)+' dmg')+row('SPD',s.spd.toFixed(2))+row('ATK SPD',s.aspd.toFixed(2))+
       row('ARMOR',s.armor)+(s.marmor?row('MAGIC ARMOR',s.marmor):'')+(s.dr?row('BLOCK','\u2212'+Math.round(s.dr)+' dmg/hit'):'')+
       (s.thorns?row('THORNS',Math.round(s.thorns*100)+'% reflect'):'')+(s.evasion?row('EVASION',Math.round(s.evasion*100)+'%'):'')+(s.pierce?row('ARMOR PIERCING',s.pierce+' pts'):'')+row('LUCK',s.luck)+
-      (s.aoe?row('AOE',Math.round(s.aoe*100)+'% splash'):'')+(s.ls?row('LIFESTEAL','+'+Math.round(s.ls*100)+'%'):'')+(s.mp!==1?row('MAGIC PWR',Math.round(Math.abs(s.mp-1)*100)+'%'):'')+(s.hregen?row('HP REGEN','+'+s.hregen.toFixed(1)+'/s'):'')+(s.regen?row('MANA REGEN','+'+s.regen.toFixed(1)+'/s'):'')+row('VISION',s.vision.toFixed(1));
+      (s.aoe?row('AOE',Math.round(s.aoe*100)+'% splash'):'')+(s.ls?row('LIFESTEAL','+'+Math.round(s.ls*100)+'%'):'')+(s.mp!==1?row('MAGIC PWR',Math.round(Math.abs(s.mp-1)*100)+'%'):'')+(s.hregen?row('HP REGEN','+'+s.hregen.toFixed(1)+'/s'):'')+(s.regen?row('MANA REGEN','+'+s.regen.toFixed(1)+'/s'):'')+row('SKILL CD',(s.skcd===1?'baseline':(s.skcd<1?'\u2212':'+')+Math.round(Math.abs(1-s.skcd)*100)+'%'))+row('VISION',s.vision.toFixed(1));
     html+=sec('EQUIPMENT');
     let eqAny=false;
     for(const sl of INV_SLOTS){

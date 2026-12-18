@@ -19,6 +19,7 @@ as-is; prose sections are documentation, not synced).
 | `captain` | Orc Captain | **250** | **100** | 0 | 0 | 12 | 5 | 0 | 2.3 | 1.55 | 0.4 | 0.9 | 8 | 140 | 1.05×1.4 | 0.6 | Melee: orc warleader bruiser; **damage aura**: +10% attack damage to every enemy within 5 (itself included) — multiple captains do not stack |
 | `assassin` | Goblin Assassin | **120** | **80** | 0 | 0 | 6 | 4 | 0.3 | 3.3 | 1.25 | 0.25 | 0.6 | 9 | 100 | 0.80×0.95 | 1.1 | Melee: fast stalker; every landed hit **poisons**: 5 magic dmg/s for 5s, stackable; replaces the container imp from its minFloor |
 | `demon` | Demon | **666** | **100** | 0 | **100** | 20 | 24 | 0 | 3.2 | 1.8 | 0.35 | 0.85 | 18 | 330 | 1.00×1.45 | 0.5 | Melee: abyssal bruiser — 100 physical + 100 chaos (chaos ignores armor and marmor) |
+| `hell-fiend` | Hell Fiend | **180** | **0** | 0 | **40** | 4 | 4 | 0.15 | 2.6 | 6.0 | 0.4 | 1.1 | 14 | 120 | 0.85×1.0 | 1.0 | Ranged: chaos bolts (projSpeed 6.0, whole hit is chaos — raw damage), **no min range**; **+50% damage within 3 tiles** |
 | `skeleton` | Skeleton | **150** | **60** | 0 | 0 | 7 | 5 | 0.1 | 2.8 | 1.4 | 0.3 | 0.8 | 10 | 85 | 0.85×0.95 | 1.0 | Melee: risen bones — **replaces goblins** from its minFloor |
 | `skeleton-archer` | Skeleton Archer | **100** | **50** | 0 | 0 | 4 | 5 | 0.25 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 12 | 95 | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 25% evasion; **replaces goblin archers** from its minFloor |
 | `skeleton-warrior` | Skeleton Warrior | **280** | **110** | 0 | 0 | 10 | 5 | 0.1 | 2.7 | 1.4 | 0.4 | 0.95 | 13 | 155 | 0.95×1.05 | 0.75 | Melee: bone-clad heavy — **replaces hobgoblins** from its minFloor |
@@ -38,11 +39,11 @@ damage number and thorns reflection reflect the mitigated damage. Armor does **n
 depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 as a bare number —
 the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%` · Goblin Archer `−10%` ·
 Goblin Assassin `−26%` · Goblin Shaman `−14%` · Hobgoblin `−34%` · Orc Captain `−46%` · Demon `−64%` · Orc `−40%` · Mimic `−40%` · Stone Golem `−64%` · Steel Golem `−79%` ·
-Skeleton `−30%` · Skeleton Archer `−19%` · Skeleton Warrior `−40%` · Necromancer `−26%` · Death Knight `−71%` · Phantom `−40%`; Imp and Wraith show none — the wraith is incorporeal).
+Skeleton `−30%` · Skeleton Archer `−19%` · Skeleton Warrior `−40%` · Necromancer `−26%` · Death Knight `−71%` · Phantom `−40%` · Hell Fiend `−19%`; Imp and Wraith show none — the wraith is incorporeal).
 
 Every type also has its **own `marmor` (magic armor), independent of armor** (Goblin 2 · Imp 4 ·
 Goblin Archer 3 · Goblin Assassin 4 · Goblin Shaman 8 · Hobgoblin 5 · Orc Captain 5 · Orc 3 · Demon 24 · Wraith 2 · Stone Golem 15 · Steel Golem 25 · Mimic 10 ·
-Skeleton 5 · Skeleton Archer 5 · Skeleton Warrior 5 · Necromancer 12 · Death Knight 15 · Phantom 6 — armored orcs stay soft
+Skeleton 5 · Skeleton Archer 5 · Skeleton Warrior 5 · Necromancer 12 · Death Knight 15 · Phantom 6 · Hell Fiend 4 — armored orcs stay soft
 to magic, the magical imp/wraith resist it): same ×0.95/pt curve but it mitigates **magical**
 damage only — the two curves are mutually exclusive per damage part type in `hurtPlayer`/`damageEnemy` (armor
 piercing and `DIFF.arm` shift physical armor only, marmor is untouched by both). The bestiary shows
@@ -62,10 +63,12 @@ The **Wraith** and the **Goblin Shaman** put everything into the magic field (`d
 The **Mimic** mixes two: `dmg2:50` adds a magic part to every bite, so one hit is
 **70 physical + 50 magical**.
 The **Demon** mixes physical and chaos: `dmg3:100` rides along with `dmg:100` — one hit is
-**100 physical + 100 chaos** (chaos ignores armor and marmor).
+**100 physical + 100 chaos** (chaos ignores armor and marmor). The **Hell Fiend** is pure chaos
+at range: `dmg3:40` with no physical/magical parts, and its `closeDmg: 0.5` field multiplies
+every damage part by **1.5×** when the player is within 3 tiles (see the section below).
 Everyone else is plain physical (`dmg2:0`, `dmg3:0`).
 The bestiary DMG row shows the parts — physical green, magic purple, chaos red (`70 + 50` for the
-mimic, `100 + 100` for the demon, bare purple `50`/`35` for the wraith/shaman). Projectiles carry the
+mimic, `100 + 100` for the demon, bare purple `50`/`35` for the wraith/shaman, bare red `40` for the hell fiend). Projectiles carry the
 caster's `[[dmg,'physical'],[dmg2,'magical'],[dmg3,'chaos']]` parts (zero parts omitted) and
 resolve them at hit the same way — the **Goblin Archer's** arrows are plain physical, so armor/dr/thorns mitigate them exactly
 like a melee hit; only the projectile's glow is warm instead of the wraith's cyan.
@@ -77,8 +80,16 @@ like a melee hit; only the projectile's glow is warm instead of the wraith's cya
 just a blue italic MISS float and the dodge sfx. It gates **every** `damageEnemy` call (melee, skill
 AoEs, phoenix burst, thorns reflect); the burn DoT subtracts HP directly in the enemy update and is
 unaffected. The **Wraith** and the **Phantom** (`eva: 0.4` = 40%), the **Goblin Assassin** (`eva: 0.3` = 30%),
-the **Skeleton Archer** (`eva: 0.25` = 25%), the **Goblin Archer** (`eva: 0.15` = 15%) and the **Skeleton**
+the **Skeleton Archer** (`eva: 0.25` = 25%), the **Goblin Archer** and the **Hell Fiend** (`eva: 0.15` = 15%) and the **Skeleton**
 / **Skeleton Warrior** (`eva: 0.1` = 10%) have it. Bestiary shows an EVASION row when `eva > 0`.
+
+### Hell Fiend close-range bonus
+
+The **Hell Fiend** has **no `minRange`** — it fires chaos bolts at any distance within its
+6.0 range (it never backs away to keep distance). Its `closeDmg: 0.5` field makes every
+landed hit deal **+50% damage when the player is within 3 tiles** (60 chaos instead of 40)
+— a point-blank punisher: the bonus is applied to every damage part in both the projectile
+and the (never-used) melee path, multiplying with the captain aura.
 
 ### Poison (Goblin Assassin)
 
@@ -126,7 +137,7 @@ Each enemy drops a **flat XP amount** — the bare number in the **XP formula** 
 `N + floor×M` scaling was removed on 2026-12-18, user: "change enemies xp formula to just flat
 number"; the values were retuned the same day, user: "i updated xp values"):
 Goblin 25 · Imp 25 · Archer 40 · Hobgoblin 60 · Shaman 80 · Orc 90 · Captain 140 · Assassin 100 ·
-Demon 330 · Wraith 120 · Stone Golem 200 · Steel Golem 350 · Mimic 175 · Skeleton 85 · Skeleton Archer 95 · Skeleton Warrior 155 ·
+Demon 330 · Wraith 120 · Stone Golem 200 · Steel Golem 350 · Mimic 175 · Skeleton 85 · Skeleton Archer 95 · Skeleton Warrior 155 · Hell Fiend 120 ·
 Necromancer 280 · Death Knight 270 · Phantom 255 — the undead values were scaled proportionately to
 their 2026-12-18 stat buffs (HP + damage up → XP up by the same factor, rounded to 5s).
 `enemyXp(type)` returns the constant — floor
@@ -176,7 +187,7 @@ Other timing values:
 ## Enemy level & floor spawns (`genLevel`)
 
 - Enemy count per floor: `min(4 + floor*2, 18)`.
-- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `archer` 5 (f≥3) · `hobgoblin` 6 (f≥4) · `orc` 5 (f≥5) · `shaman` 5 (f≥6) · `captain` 5 (f≥8) · `assassin` 5 (f≥9) · `wraith` 6 (f≥7) · `stone-golem` `3+min(f−minFloor,5)` (f≥10) · `demon` 5 (f≥18).
+- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `archer` 5 (f≥3) · `hobgoblin` 6 (f≥4) · `orc` 5 (f≥5) · `shaman` 5 (f≥6) · `captain` 5 (f≥8) · `assassin` 5 (f≥9) · `wraith` 6 (f≥7) · `stone-golem` `3+min(f−minFloor,5)` (f≥10) · `demon` 5 (f≥18) · `hell-fiend` 5 (f≥14).
 - **Roster replacements** (see the table above): from f10 the skeleton takes the goblin's slot, from
 f12 the skeleton archer the goblin archer's, f13 the skeleton warrior the hobgoblin's, f15 the
 necromancer the shaman's, f16 the death knight the **combined** orc+captain weight, f17 the phantom

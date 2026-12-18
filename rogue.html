@@ -755,6 +755,23 @@ const texPhantom=texCanvas(64,(c,s)=>{
   c.closePath();c.fill();
   blob(c,27,26,2.5,4,'#0a2a30');blob(c,37,26,2.5,4,'#0a2a30'); // dark eye slits
 });
+const texHellFiend=texCanvas(64,(c,s)=>{
+  // burning fiend — ember body, horns, molten core
+  let g=c.createRadialGradient(32,30,4,32,36,26);
+  g.addColorStop(0,'#ff8030');g.addColorStop(1,'#801808');
+  blob(c,32,36,15,18,g);
+  // horns
+  c.strokeStyle='#3a0c04';c.lineWidth=4;c.lineCap='round';
+  c.beginPath();c.moveTo(22,22);c.quadraticCurveTo(12,10,18,2);c.stroke();
+  c.beginPath();c.moveTo(42,22);c.quadraticCurveTo(52,10,46,2);c.stroke();
+  // molten eyes + burning core
+  blob(c,27,30,3,3.5,'#ffd040');blob(c,37,30,3,3.5,'#ffd040');
+  blob(c,32,42,5,6,'#ffc060');
+  // ember cracks
+  c.strokeStyle='#ff6010';c.lineWidth=2;
+  c.beginPath();c.moveTo(24,48);c.lineTo(28,56);c.stroke();
+  c.beginPath();c.moveTo(40,46);c.lineTo(36,56);c.stroke();
+});
 const texWraith=texCanvas(64,(c,s)=>{
   // spectral shroud, cold teal glow, tattered hem
   const g=c.createLinearGradient(0,4,0,62);
@@ -1048,6 +1065,18 @@ function enemyIcon(key){
     c.beginPath();c.moveTo(84,52);c.lineTo(76,68);c.lineTo(88,84);c.lineTo(80,104);c.stroke();
     c.beginPath();c.moveTo(48,56);c.lineTo(60,72);c.lineTo(52,92);c.stroke();
     c.beginPath();c.moveTo(60,104);c.lineTo(68,116);c.stroke();
+  }else if(key==='hell-fiend'){ /* hell fiend: burning head, horns, molten core */
+    let g=c.createRadialGradient(64,76,8,64,84,52);
+    g.addColorStop(0,'#ff8030');g.addColorStop(1,'#801808');
+    c.fillStyle=g;c.beginPath();c.arc(64,84,40,0,6.29);c.fill();
+    c.strokeStyle='#3a0c04';c.lineWidth=10;c.lineCap='round';
+    c.beginPath();c.moveTo(40,52);c.quadraticCurveTo(16,26,28,4);c.stroke();
+    c.beginPath();c.moveTo(88,52);c.quadraticCurveTo(112,26,100,4);c.stroke();
+    B(50,72,9,10,'#ffd040');B(78,72,9,10,'#ffd040');B(52,74,4,5,'#802000');B(80,74,4,5,'#802000');
+    B(64,104,10,12,'#ffc060');
+    c.strokeStyle='#ff6010';c.lineWidth=4;
+    c.beginPath();c.moveTo(46,110);c.lineTo(52,126);c.stroke();
+    c.beginPath();c.moveTo(82,108);c.lineTo(76,126);c.stroke();
   }else if(key==='mimic'){ /* mimic: chest sprung open — teeth, gold glow, tongue */
     let gl=c.createLinearGradient(0,14,0,46);gl.addColorStop(0,'#a06c34');gl.addColorStop(1,'#66421c');
     c.fillStyle=gl;c.beginPath();c.moveTo(24,46);c.lineTo(104,46);c.lineTo(96,14);c.lineTo(32,14);c.closePath();c.fill();
@@ -1882,6 +1911,7 @@ function genLevel(fl,seedOverride){
     ['captain',fl>=ETYPES.captain.minFloor?5:0],
     ['assassin',fl>=ETYPES.assassin.minFloor?5:0],
     ['demon',fl>=ETYPES.demon.minFloor?5:0],
+    ['hell-fiend',fl>=ETYPES['hell-fiend'].minFloor?5:0],
     ['wraith',fl>=ETYPES.wraith.minFloor?6:0],
     ['stone-golem',fl>=ETYPES['stone-golem'].minFloor?3+Math.min(fl-ETYPES['stone-golem'].minFloor,5):0]];
   /* roster replacements: from each undead type's own minFloor on it takes over
@@ -2022,7 +2052,8 @@ const ETYPES={
   orc:   {tex:()=>texOrc,    w:1, h:1.35, hp:180, speed:2, dmg:80,dmg2:0,armor:10,marmor:3, eva:0, range:1.55,xp:25,name:'Orc',   col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:5,tip:'Heavy hitter, long slow windup'},
   captain:{tex:()=>texOrc,  w:1.05,h:1.4, hp:250,speed:2.3,dmg:100,dmg2:0,armor:12,marmor:5,eva:0,range:1.55,xp:30,name:'Orc Captain',col:[0.85,0.30,0.22],wd:0.4,atkCd:0.9,kb:0.6,minFloor:8,auraDmg:0.1,auraR:5,tip:'Orc warleader — melee bruiser; +10% damage aura (non-stacking)'},
   assassin:{tex:()=>texGoblin, w:0.8, h:0.95, hp:120, speed:3.3,dmg:80,dmg2:0,armor:6,marmor:4,eva:0.3,range:1.25,xp:20,name:'Goblin Assassin',col:[0.30,0.75,0.45],wd:0.25,atkCd:0.6,kb:1.1,minFloor:9,poisonDps:5,poisonDur:5,tip:'Fast melee stalker — poisons: 5 magic dmg/s for 5s, stacks'},
-  demon: {tex:()=>texDemon,  w:1, h:1.45, hp:666,speed:3.2,dmg:100,dmg2:0,dmg3:100,armor:20,marmor:24,eva:0,range:1.8,xp:30,name:'Demon', col:[0.78,0.22,0.30],wd:0.35,atkCd:0.85,kb:0.5,minFloor:18,tip:'Abyssal bruiser — 60 physical + 60 chaos'},
+  demon: {tex:()=>texDemon,  w:1, h:1.45, hp:666,speed:3.2,dmg:100,dmg2:0,dmg3:100,armor:20,marmor:24,eva:0,range:1.8,xp:30,name:'Demon', col:[0.78,0.22,0.30],wd:0.35,atkCd:0.85,kb:0.5,minFloor:18,tip:'Abyssal bruiser — 100 physical + 100 chaos'},
+  'hell-fiend':{tex:()=>texHellFiend, w:0.85, h:1, hp:180,speed:2.6,dmg:0,dmg2:0,dmg3:40,armor:4,marmor:4,eva:0.15,range:6,projSpeed:6.0,ranged:true,xp:60,name:'Hell Fiend',col:[1.00,0.35,0.15],wd:0.4,atkCd:1.1,kb:1,minFloor:14,closeDmg:0.5,tip:'Chaos bolts at any range — +50% damage within 3 tiles'},
   skeleton:{tex:()=>texSkeleton, w:0.85,h:0.95, hp:150,speed:2.8,dmg:60,dmg2:0,armor:7,marmor:5,eva:0.1,range:1.4,xp:55,name:'Skeleton',col:[0.85,0.82,0.72],wd:0.3,atkCd:0.8,kb:1,minFloor:10,replaces:'grunt',tip:'Risen bones — replaces goblins from floor 10'},
   'skeleton-archer':{tex:()=>texSkeleton, w:0.8, h:0.92, hp:100, speed:2.6,dmg:50,dmg2:0,armor:4,marmor:5,eva:0.25,range:6.5,minRange:2.6,projSpeed:7.5,ranged:true,xp:70,name:'Skeleton Archer',col:[0.78,0.75,0.62],wd:0.45,atkCd:1.2,kb:1,minFloor:12,replaces:'archer',tip:'Risen archer — replaces goblin archers from floor 12'},
   'skeleton-warrior':{tex:()=>texSkeleton, w:0.95,h:1.05, hp:280,speed:2.7,dmg:110,dmg2:0,armor:10,marmor:5,eva:0.1,range:1.4,xp:95,name:'Skeleton Warrior',col:[0.72,0.68,0.55],wd:0.4,atkCd:0.95,kb:0.75,minFloor:13,replaces:'hobgoblin',tip:'Bone-clad heavy — replaces hobgoblins from floor 13'},
@@ -2094,7 +2125,7 @@ function enemyLabelTex(type,lv){
 
 /* ---- enemy XP rewards: flat per-type values (no floor scaling) ----
    Goblin 25 · Imp 25 · Archer 40 · Hobgoblin 60 · Shaman 80 · Orc 90 · Captain 140 · Assassin 100 · Demon 330 · Wraith 120 · Stone Golem 200 · Steel Golem 350 · Mimic 175
-   Skeleton 85 · Skeleton Archer 95 · Skeleton Warrior 155 · Necromancer 280 · Death Knight 270 · Phantom 255
+   Skeleton 85 · Skeleton Archer 95 · Skeleton Warrior 155 · Necromancer 280 · Death Knight 270 · Phantom 255 · Hell Fiend 120
    (was 'N + floor×M' scaling until 2026-12-18; values retuned by the user the same day) */
 function enemyXp(type){
   const f=floorNum;
@@ -2118,6 +2149,7 @@ function enemyXp(type){
     case 'necromancer':return 280;
     case 'death-knight':return 270;
     case 'phantom':return 255;
+    case 'hell-fiend':return 120; // Hell Fiend
   }
   return 10+f;
 }
@@ -5585,10 +5617,10 @@ function updateEnemies(dt){
     }
     if(e.state==='chase'){
       e.atkCd=Math.max(0,e.atkCd-dt);
-      const inRange=t.ranged?(dist>=t.minRange&&dist<=t.range&&losClear(e.x,e.z,pcx,pcz)):dist<t.range;
+      const inRange=t.ranged?(dist>=(t.minRange||0)&&dist<=t.range&&losClear(e.x,e.z,pcx,pcz)):dist<t.range;
       if(inRange&&e.atkCd<=0){
         e.state='windup';e.wt=0;e.wd=t.wd||0.38;sfx((e.type==='stone-golem'||e.type==='steel-golem')?'growl':'windup');
-      }else if(t.ranged&&dist<t.minRange&&dist>0.05){
+      }else if(t.ranged&&dist<(t.minRange||0)&&dist>0.05){
         // ranged units back away when crowded
         const sp=t.speed*DIFF.sm*0.75*(e.slowT>0?0.55:1)*dt; /* DIFF.sm: difficulty speed modifier */
         moveEnt(e,-dx/dist*sp,-dz/dist*sp,0.3);
@@ -5646,10 +5678,12 @@ function updateEnemies(dt){
           // the caster's dmg (physical) + dmg2 (magic) fields ride along as parts,
           // boosted by any orc captain aura in range (non-stacking)
           const am=1+captainAura(e);
+          // hell fiend: closeDmg adds +50% damage when the player is within 3 tiles
+          const cm=(t.closeDmg&&d<3)?1+t.closeDmg:1;
           const pparts=[];
-          if(e.dmg>0)pparts.push([e.dmg*am,'physical']);
-          if(e.dmg2>0)pparts.push([e.dmg2*am,'magical']);
-          if(e.dmg3>0)pparts.push([e.dmg3*am,'chaos']);
+          if(e.dmg>0)pparts.push([e.dmg*am*cm,'physical']);
+          if(e.dmg2>0)pparts.push([e.dmg2*am*cm,'magical']);
+          if(e.dmg3>0)pparts.push([e.dmg3*am*cm,'chaos']);
           projectiles.push({x:e.x,z:e.z,y:(e.hover||0)+e.h*0.72,vx:(pcx-e.x)/d*t.projSpeed,vz:(pcz-e.z)/d*t.projSpeed,parts:pparts,src:e,life:4,ph:rng()*6});
           sfx('cast');
           for(let k=0;k<8;k++){const a=rng()*6.28;
@@ -5659,10 +5693,11 @@ function updateEnemies(dt){
              (mimic mixes both; wraith/shaman melee never happens — they're ranged);
              orc captain aura in range boosts both parts (non-stacking) */
           const am=1+captainAura(e);
+          const cm=(t.closeDmg&&Math.hypot(pcx-e.x,pcz-e.z)<3)?1+t.closeDmg:1;
           const parts=[];
-          if(e.dmg>0)parts.push([e.dmg*am,'physical']);
-          if(e.dmg2>0)parts.push([e.dmg2*am,'magical']);
-          if(e.dmg3>0)parts.push([e.dmg3*am,'chaos']);
+          if(e.dmg>0)parts.push([e.dmg*am*cm,'physical']);
+          if(e.dmg2>0)parts.push([e.dmg2*am*cm,'magical']);
+          if(e.dmg3>0)parts.push([e.dmg3*am*cm,'chaos']);
           hurtPlayer(parts,e);
           /* goblin assassin: every landed hit pushes one poison stack */
           if(t.poisonDps)player.poison.push(t.poisonDur);
@@ -5868,8 +5903,8 @@ function render(){
   gl.uniform1f(worldProg.u.uTexMode,0); // brick pattern is for the level mesh only
   {
     const ev=[];
-    const EC={grunt:[0.30,0.68,0.28],archer:[0.34,0.58,0.26],hobgoblin:[0.28,0.48,0.24],orc:[0.78,0.34,0.20],captain:[0.72,0.22,0.16],assassin:[0.30,0.75,0.45],demon:[0.72,0.18,0.22],skeleton:[0.85,0.82,0.72],'skeleton-archer':[0.78,0.75,0.62],'skeleton-warrior':[0.72,0.68,0.55],necromancer:[0.55,0.30,0.85],'death-knight':[0.35,0.35,0.55],phantom:[0.62,0.90,0.88],imp:[0.62,0.34,0.82],wraith:[0.66,0.86,0.96],'stone-golem':[0.50,0.50,0.56],'steel-golem':[0.62,0.66,0.74],mimic:[0.40,0.27,0.12]};
-    const ECORE={grunt:[1.4,0.35,0.2],archer:[1.5,1.0,0.3],hobgoblin:[1.5,0.5,0.2],orc:[1.5,0.3,0.15],captain:[1.6,0.4,0.2],assassin:[1.4,1.7,0.5],demon:[1.7,0.45,0.5],skeleton:[1.7,1.6,1.3],'skeleton-archer':[1.6,1.5,1.2],'skeleton-warrior':[1.5,1.4,1.1],necromancer:[1.4,0.7,2.0],'death-knight':[0.8,0.8,1.8],phantom:[0.9,1.8,1.7],imp:[1.6,1.3,0.3],wraith:[0.35,1.3,1.6],'stone-golem':[1.7,0.75,0.15],'steel-golem':[1.5,1.7,2.1],mimic:[1.7,1.25,0.3]};
+    const EC={grunt:[0.30,0.68,0.28],archer:[0.34,0.58,0.26],hobgoblin:[0.28,0.48,0.24],orc:[0.78,0.34,0.20],captain:[0.72,0.22,0.16],assassin:[0.30,0.75,0.45],demon:[0.72,0.18,0.22],skeleton:[0.85,0.82,0.72],'skeleton-archer':[0.78,0.75,0.62],'skeleton-warrior':[0.72,0.68,0.55],necromancer:[0.55,0.30,0.85],'death-knight':[0.35,0.35,0.55],phantom:[0.62,0.90,0.88],'hell-fiend':[1.00,0.35,0.15],imp:[0.62,0.34,0.82],wraith:[0.66,0.86,0.96],'stone-golem':[0.50,0.50,0.56],'steel-golem':[0.62,0.66,0.74],mimic:[0.40,0.27,0.12]};
+    const ECORE={grunt:[1.4,0.35,0.2],archer:[1.5,1.0,0.3],hobgoblin:[1.5,0.5,0.2],orc:[1.5,0.3,0.15],captain:[1.6,0.4,0.2],assassin:[1.4,1.7,0.5],demon:[1.7,0.45,0.5],skeleton:[1.7,1.6,1.3],'skeleton-archer':[1.6,1.5,1.2],'skeleton-warrior':[1.5,1.4,1.1],necromancer:[1.4,0.7,2.0],'death-knight':[0.8,0.8,1.8],phantom:[0.9,1.8,1.7],'hell-fiend':[1.9,0.7,0.25],imp:[1.6,1.3,0.3],wraith:[0.35,1.3,1.6],'stone-golem':[1.7,0.75,0.15],'steel-golem':[1.5,1.7,2.1],mimic:[1.7,1.25,0.3]};
     const FACES=[ // corners span [-1,1] on every axis (matches pushBox); part() scales by 0.5*size
       [[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],
       [[0,0,-1],[[1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]]],
@@ -6019,6 +6054,11 @@ function render(){
       if(ty==='phantom'){ // trailing wisp tail
         part(0,h*0.30,-w*0.18, w*0.18,h*0.34,w*0.18, C(col,0.7));
         part(0,h*0.14,-w*0.30, w*0.10,h*0.22,w*0.10, C(col,0.5));
+      }
+      if(ty==='hell-fiend'){ // horns + burning core
+        part(w*0.24,h*1.0,0, w*0.05,h*0.18,w*0.05, [0.20,0.08,0.05]);
+        part(-w*0.24,h*1.0,0,w*0.05,h*0.18,w*0.05, [0.20,0.08,0.05]);
+        part(0,h*0.60,w*0.12, w*0.16,h*0.16,w*0.06, [1.0,0.65,0.15]);
       }
       if(ty==='orc'||ty==='captain')part(0,h*0.9,0, w*0.16,h*0.1,w*0.16, C(col,0.9)); // heavy brow
     }
@@ -6203,7 +6243,7 @@ function render(){
     gl.uniform1f(spriteProg.u.uFogEnd,player.vision+5);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
-    const ETTEX={grunt:texGoblin,orc:texOrc,imp:texImp,wraith:texWraith,'stone-golem':texGolem,'steel-golem':texSteelGolem,skeleton:texSkeleton,'skeleton-archer':texSkeleton,'skeleton-warrior':texSkeleton,necromancer:texNecromancer,'death-knight':texDeathKnight,phantom:texPhantom};
+    const ETTEX={grunt:texGoblin,orc:texOrc,imp:texImp,wraith:texWraith,'stone-golem':texGolem,'steel-golem':texSteelGolem,skeleton:texSkeleton,'skeleton-archer':texSkeleton,'skeleton-warrior':texSkeleton,necromancer:texNecromancer,'death-knight':texDeathKnight,phantom:texPhantom,'hell-fiend':texHellFiend};
     const spr=[];
     const addS=(tex,x,y,z,w,h,tint,alpha)=>spr.push({tex,x,y,z,w,h,tint,alpha});
     for(const e of enemies){
@@ -6594,7 +6634,7 @@ function drawMinimap(){
     // minimap radar respects the vision cone: enemies outside the 90° view —
     // or behind a wall inside it — get no dot until the player looks at them
     if(!inPlayerVision(e.x,e.z)||!losToCell(i,j))continue;
-    mapCtx.fillStyle=e.type==='stone-golem'?'#ff9020':e.type==='steel-golem'?'#c0d8f0':e.type==='wraith'?'#50e8ff':e.type==='orc'?'#ff6030':e.type==='captain'?'#b01818':e.type==='demon'?'#e02050':e.type==='assassin'?'#30c060':e.type==='skeleton'?'#e8e0d0':e.type==='skeleton-archer'?'#d0c890':e.type==='skeleton-warrior'?'#a89868':e.type==='necromancer'?'#a050ff':e.type==='death-knight'?'#6060c0':e.type==='phantom'?'#a0e8e0':e.type==='mimic'?'#d09030':e.type==='archer'?'#f0c840':e.type==='hobgoblin'?'#98c058':e.type==='shaman'?'#8060ff':'#e03030';
+    mapCtx.fillStyle=e.type==='stone-golem'?'#ff9020':e.type==='steel-golem'?'#c0d8f0':e.type==='wraith'?'#50e8ff':e.type==='orc'?'#ff6030':e.type==='captain'?'#b01818':e.type==='demon'?'#e02050':e.type==='hell-fiend'?'#ff5010':e.type==='assassin'?'#30c060':e.type==='skeleton'?'#e8e0d0':e.type==='skeleton-archer'?'#d0c890':e.type==='skeleton-warrior'?'#a89868':e.type==='necromancer'?'#a050ff':e.type==='death-knight'?'#6060c0':e.type==='phantom'?'#a0e8e0':e.type==='mimic'?'#d09030':e.type==='archer'?'#f0c840':e.type==='hobgoblin'?'#98c058':e.type==='shaman'?'#8060ff':'#e03030';
     mapCtx.beginPath();mapCtx.arc((i+0.5)*S,(j+0.5)*S,(e.type==='stone-golem'||e.type==='steel-golem')?S*0.55:S*0.42,0,6.29);mapCtx.fill();
   }
   for(const c of chests){

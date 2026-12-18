@@ -144,7 +144,7 @@ position tilted by `TORCH_ANG`.
 - Weighted mix by floor, each type gated by its own `minFloor`: grunt (always
   w10), imp (w5), archer (w5, f≥3), hobgoblin (w6, f≥4), orc (w5, f≥5),
   shaman (w5, f≥6), captain (w5, f≥8), assassin (w5, f≥9), wraith (w6, f≥7),
-  stone-golem (w 3+min(fl−minFloor,5), f≥10), demon (w5, f≥18).
+  stone-golem (w 3+min(fl−minFloor,5), f≥10), demon (w5, f≥18), hell-fiend (w5, f≥14).
 - **Roster replacements:** from f10 skeleton takes the grunt's slot, f12 skeleton
   archer the archer's, f13 skeleton warrior the hobgoblin's, f15 necromancer the
   shaman's, f16 death knight the combined orc+captain weight, f17 phantom the

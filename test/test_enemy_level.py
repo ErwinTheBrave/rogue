@@ -157,6 +157,40 @@ with sync_playwright() as pw:
       }
       out.dmEarly = dmEarly; out.dmSeen = dmSeen;
 
+      // --- 5c-bis) hell fiend: chaos ranged LV 14, no min range, +50% within 3 ---
+      const hf = ETYPES['hell-fiend'];
+      out.hfStats = hf.dmg3 === 40 && hf.dmg === 0 && !hf.dmg2 && hf.ranged === true && !hf.minRange &&
+        hf.minFloor === 14 && hf.closeDmg === 0.5 && hf.eva === 0.15 && hf.projSpeed === 6.0;
+      floorNum = 14;
+      out.hfXp = enemyXp('hell-fiend') === 120;
+      // spawn gate: no fiend below f14, some appear by f15
+      let hfEarly = 0, hfSeen = 0;
+      for(const fl of [8,12,13,14,15]){
+        for(let s=1;s<=4;s++){
+          window.reproFloor(s*29+fl, fl); floorNum = fl;
+          for(const e of enemies){ if(e.type==='hell-fiend'){ hfSeen++; if(fl<14) hfEarly++; } }
+        }
+      }
+      out.hfEarly = hfEarly; out.hfSeen = hfSeen;
+      // close-range bonus: chaos bolt 40 at range, 60 within 3 tiles
+      window.reproFloor(1234, 14); floorNum = 14;
+      enemies.length = 0; projectiles.length = 0;
+      spawnEnemy('hell-fiend', 3.5, 2.5);
+      const fiend = enemies[0];
+      const fireOnce = () => {
+        // mimic the game's windup entry (spawnEnemy doesn't preset wd)
+        fiend.state = 'windup'; fiend.wt = 0; fiend.wd = hf.wd; fiend.atkCd = 0;
+        projectiles.length = 0;
+        updateEnemies(0.5); // one tick past the windup -> the bolt is loosed
+        return projectiles.length ? projectiles[0].parts : null;
+      };
+      player.x = fiend.x + 4; player.z = fiend.z;   // 4 tiles away -> base 40
+      const farParts = fireOnce();
+      player.x = fiend.x + 2; player.z = fiend.z;   // within 3 -> 40 * 1.5 = 60
+      const closeParts = fireOnce();
+      out.hfFar = farParts && farParts.length === 1 && farParts[0][1] === 'chaos' && farParts[0][0] === 40;
+      out.hfClose = closeParts && closeParts.length === 1 && closeParts[0][1] === 'chaos' && Math.round(closeParts[0][0]) === 60;
+
       // --- 5d) goblin assassin: melee LV 9, poison config, container swap ---
       const as = ETYPES.assassin;
       out.assassinStats = as.dmg === 80 && !as.ranged && as.minFloor === 9 && as.eva === 0.3 &&
@@ -242,6 +276,11 @@ with sync_playwright() as pw:
     chk('demon: 666 HP, 100+100, armor 20/marmor 24, LV 18', res.get('demonStats'))
     chk('demon flat XP 330', res.get('xpDemon'))
     chk('no demon below floor 18, some seen by f19', res.get('dmEarly')==0 and res.get('dmSeen',0)>0)
+    chk('hell fiend: chaos 40, no min range, closeDmg 0.5, LV 14', res.get('hfStats'))
+    chk('hell fiend flat XP 120', res.get('hfXp'))
+    chk('no hell fiend below floor 14, some seen by f15', res.get('hfEarly')==0 and res.get('hfSeen',0)>0)
+    chk('hell fiend: chaos bolt 40 at range 4', res.get('hfFar'))
+    chk('hell fiend: +50% close (60 within 3 tiles)', res.get('hfClose'))
     chk('assassin: 120 HP, 80 dmg, eva 0.3, LV 9, poison config', res.get('assassinStats'))
     chk('assassin flat XP 100', res.get('xpAssassin'))
     chk('no assassin below floor 9, some seen by f11', res.get('asEarly')==0 and res.get('asSeen',0)>0)

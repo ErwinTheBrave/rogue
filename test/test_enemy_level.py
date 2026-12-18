@@ -141,18 +141,18 @@ with sync_playwright() as pw:
       out.auraDead = captainAura(orcE) === 0;
       enemies.length = 0;
 
-      // --- 5c) demon: melee LV 12, 60 physical + 60 chaos ---
+      // --- 5c) demon: melee LV 18, 100 physical + 100 chaos ---
       const dm = ETYPES.demon;
-      out.demonStats = dm.dmg === 60 && dm.dmg3 === 60 && !dm.dmg2 && dm.minFloor === 12 && dm.eva === 0 && !dm.ranged &&
-        dm.hp === 366 && dm.armor === 12 && dm.marmor === 18 && dm.speed === 2.8;
-      floorNum = 12;
-      out.xpDemon = enemyXp('demon') === 220;
-      // spawn gate: no demon below f12, some appear by f13
+      out.demonStats = dm.dmg === 100 && dm.dmg3 === 100 && !dm.dmg2 && dm.minFloor === 18 && dm.eva === 0 && !dm.ranged &&
+        dm.hp === 666 && dm.armor === 20 && dm.marmor === 24 && dm.speed === 3.2;
+      floorNum = 18;
+      out.xpDemon = enemyXp('demon') === 330;
+      // spawn gate: no demon below f18, some appear by f19
       let dmEarly = 0, dmSeen = 0;
-      for(const fl of [5,10,11,12,13]){
+      for(const fl of [12,16,17,18,19]){
         for(let s=1;s<=4;s++){
           window.reproFloor(s*19+fl, fl); floorNum = fl;
-          for(const e of enemies){ if(e.type==='demon'){ dmSeen++; if(fl<12) dmEarly++; } }
+          for(const e of enemies){ if(e.type==='demon'){ dmSeen++; if(fl<18) dmEarly++; } }
         }
       }
       out.dmEarly = dmEarly; out.dmSeen = dmSeen;
@@ -239,9 +239,9 @@ with sync_playwright() as pw:
     chk('aura: +10% in range, self included', res.get('auraOne') and res.get('auraSelf'))
     chk('aura: does not stack with two captains', res.get('auraNonStack'))
     chk('aura: dead captains excluded', res.get('auraDead'))
-    chk('demon: 366 HP, 60+60, armor 12/marmor 18, LV 12', res.get('demonStats'))
-    chk('demon flat XP 220', res.get('xpDemon'))
-    chk('no demon below floor 12, some seen by f13', res.get('dmEarly')==0 and res.get('dmSeen',0)>0)
+    chk('demon: 666 HP, 100+100, armor 20/marmor 24, LV 18', res.get('demonStats'))
+    chk('demon flat XP 330', res.get('xpDemon'))
+    chk('no demon below floor 18, some seen by f19', res.get('dmEarly')==0 and res.get('dmSeen',0)>0)
     chk('assassin: 120 HP, 80 dmg, eva 0.3, LV 9, poison config', res.get('assassinStats'))
     chk('assassin flat XP 100', res.get('xpAssassin'))
     chk('no assassin below floor 9, some seen by f11', res.get('asEarly')==0 and res.get('asSeen',0)>0)

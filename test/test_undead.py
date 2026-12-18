@@ -132,9 +132,9 @@ with sync_playwright() as pw:
       // --- 5b) steel golem: replaces the stone golem in roster AND nests ---
       const sg = ETYPES['stone-golem'], stg = ETYPES['steel-golem'];
       out.sgStats = sg.name === 'Stone Golem' && sg.hp === 400 && sg.dmg === 160 && sg.minFloor === 10;
-      out.stgStats = stg.hp === 560 && stg.dmg === 190 && stg.armor === 26 && stg.marmor === 18 &&
-        stg.eva === 0 && stg.minFloor === 18 && stg.replaces === 'stone-golem' && !stg.ranged;
-      out.stgXp = enemyXp('stone-golem') === 200 && enemyXp('steel-golem') === 270;
+      out.stgStats = stg.hp === 700 && stg.dmg === 270 && stg.armor === 30 && stg.marmor === 25 &&
+        stg.eva === 0 && stg.speed === 1.9 && stg.minFloor === 18 && stg.replaces === 'stone-golem' && !stg.ranged;
+      out.stgXp = enemyXp('stone-golem') === 200 && enemyXp('steel-golem') === 350;
       const hasAny = (fl, types) => {
         for(let s=1;s<=6;s++){
           window.reproFloor(s*41+fl, fl); floorNum = fl;
@@ -206,8 +206,8 @@ with sync_playwright() as pw:
         res.get('summonLeash') and res.get('summonHp'))
     chk('necromancer: dead summon refills the slot', res.get('refillCount') == 3 and res.get('refillIsSkeleton'))
     chk('stone golem renamed, LV 10', res.get('sgStats'))
-    chk('steel golem: 560hp/190dmg armor 26/marmor 18, LV 18', res.get('stgStats'))
-    chk('golem XP: stone 200 / steel 270', res.get('stgXp'))
+    chk('steel golem: 700hp/270dmg armor 30/marmor 25, LV 18', res.get('stgStats'))
+    chk('golem XP: stone 200 / steel 350', res.get('stgXp'))
     chk('f17: stone golem still in roster', res.get('sgF17'))
     chk('f18: steel golem replaces stone golem', res.get('noSgF18') and res.get('stgF18') and res.get('noStgF17'))
     chk('no steel golem below f18 (nests included)', res.get('stgEarly') == 0)

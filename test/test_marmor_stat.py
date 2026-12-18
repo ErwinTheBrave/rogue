@@ -78,7 +78,7 @@ ok = (results['baseMarmor']==0 and results['afterReset']==0 and results['inPlaye
       and results['magBase']==100 and results['magMit']==60 and results['physIgnored']==100
       and results['mixed']==64
       and results['golemMag']==46 and results['orcPhys']==60 and results['wraithMag']==90
-      and results['marmorMap']=={'grunt':2,'imp':4,'archer':3,'hobgoblin':5,'orc':3,'captain':5,'assassin':4,'demon':18,'shaman':8,'wraith':2,'stone-golem':15,'steel-golem':18,'mimic':10,
+      and results['marmorMap']=={'grunt':2,'imp':4,'archer':3,'hobgoblin':5,'orc':3,'captain':5,'assassin':4,'demon':24,'shaman':8,'wraith':2,'stone-golem':15,'steel-golem':25,'mimic':10,
           'skeleton':5,'skeleton-archer':5,'skeleton-warrior':5,'necromancer':12,'death-knight':15,'phantom':6}
       and results['cardShown'] and results['cardVal'] and results['cardHiddenAtZero']
       and results['hudShown'] and results['hudVal'] and results['hudPct'] and results['hudShownAtZero']

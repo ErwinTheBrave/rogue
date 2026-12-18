@@ -2022,7 +2022,7 @@ const ETYPES={
   orc:   {tex:()=>texOrc,    w:1, h:1.35, hp:180, speed:2, dmg:80,dmg2:0,armor:10,marmor:3, eva:0, range:1.55,xp:25,name:'Orc',   col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:5,tip:'Heavy hitter, long slow windup'},
   captain:{tex:()=>texOrc,  w:1.05,h:1.4, hp:250,speed:2.3,dmg:100,dmg2:0,armor:12,marmor:5,eva:0,range:1.55,xp:30,name:'Orc Captain',col:[0.85,0.30,0.22],wd:0.4,atkCd:0.9,kb:0.6,minFloor:8,auraDmg:0.1,auraR:5,tip:'Orc warleader — melee bruiser; +10% damage aura (non-stacking)'},
   assassin:{tex:()=>texGoblin, w:0.8, h:0.95, hp:120, speed:3.3,dmg:80,dmg2:0,armor:6,marmor:4,eva:0.3,range:1.25,xp:20,name:'Goblin Assassin',col:[0.30,0.75,0.45],wd:0.25,atkCd:0.6,kb:1.1,minFloor:9,poisonDps:5,poisonDur:5,tip:'Fast melee stalker — poisons: 5 magic dmg/s for 5s, stacks'},
-  demon: {tex:()=>texDemon,  w:1, h:1.45, hp:366,speed:2.8,dmg:60,dmg2:0,dmg3:60,armor:12,marmor:18,eva:0,range:1.6,xp:30,name:'Demon', col:[0.78,0.22,0.30],wd:0.35,atkCd:0.85,kb:0.5,minFloor:12,tip:'Abyssal bruiser — 60 physical + 60 chaos'},
+  demon: {tex:()=>texDemon,  w:1, h:1.45, hp:666,speed:3.2,dmg:100,dmg2:0,dmg3:100,armor:20,marmor:24,eva:0,range:1.8,xp:30,name:'Demon', col:[0.78,0.22,0.30],wd:0.35,atkCd:0.85,kb:0.5,minFloor:18,tip:'Abyssal bruiser — 60 physical + 60 chaos'},
   skeleton:{tex:()=>texSkeleton, w:0.85,h:0.95, hp:150,speed:2.8,dmg:60,dmg2:0,armor:7,marmor:5,eva:0.1,range:1.4,xp:55,name:'Skeleton',col:[0.85,0.82,0.72],wd:0.3,atkCd:0.8,kb:1,minFloor:10,replaces:'grunt',tip:'Risen bones — replaces goblins from floor 10'},
   'skeleton-archer':{tex:()=>texSkeleton, w:0.8, h:0.92, hp:100, speed:2.6,dmg:50,dmg2:0,armor:4,marmor:5,eva:0.25,range:6.5,minRange:2.6,projSpeed:7.5,ranged:true,xp:70,name:'Skeleton Archer',col:[0.78,0.75,0.62],wd:0.45,atkCd:1.2,kb:1,minFloor:12,replaces:'archer',tip:'Risen archer — replaces goblin archers from floor 12'},
   'skeleton-warrior':{tex:()=>texSkeleton, w:0.95,h:1.05, hp:280,speed:2.7,dmg:110,dmg2:0,armor:10,marmor:5,eva:0.1,range:1.4,xp:95,name:'Skeleton Warrior',col:[0.72,0.68,0.55],wd:0.4,atkCd:0.95,kb:0.75,minFloor:13,replaces:'hobgoblin',tip:'Bone-clad heavy — replaces hobgoblins from floor 13'},
@@ -2032,7 +2032,7 @@ const ETYPES={
   wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:0, dmg2:50,armor:8,marmor:2,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:7,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
   shaman:{tex:()=>texGoblin, w:0.8, h:0.95, hp:100, speed:2.5,dmg:0, dmg2:35,armor:3,marmor:8,eva:0,range:6,minRange:3,projSpeed:5.0,ranged:true, xp:22,name:'Goblin Shaman',col:[0.45,0.55,0.95],wd:0.5,atkCd:1.4,healEvery:1,healAmt:10,healR:5,kb:1,minFloor:6,tip:'Hurls magic bolts; every 1s heals every enemy within 5 by 10'},
   'stone-golem':{tex:()=>texGolem, w:1.5, h:1.6,  hp:400, speed:1.75,dmg:160,dmg2:0,armor:20,marmor:15,eva:0,range:1.85,xp:55,name:'Stone Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:10,tip:'Knockback-proof juggernaut, drops loot'},
-  'steel-golem':{tex:()=>texSteelGolem,w:1.6, h:1.6,  hp:560,speed:1.8, dmg:190,dmg2:0,armor:26,marmor:18,eva:0,range:1.9,xp:60,name:'Steel Golem', col:[0.62,0.66,0.74],wd:0.5,atkCd:1.1,kb:0.15,minFloor:18,replaces:'stone-golem',tip:'Steel juggernaut — replaces stone golems from floor 18'},
+  'steel-golem':{tex:()=>texSteelGolem,w:1.5, h:1.6,  hp:700,speed:1.9, dmg:270,dmg2:0,armor:30,marmor:25,eva:0,range:1.9,xp:60,name:'Steel Golem', col:[0.62,0.66,0.74],wd:0.5,atkCd:1.1,kb:0.15,minFloor:18,replaces:'stone-golem',tip:'Steel juggernaut — replaces stone golems from floor 18'},
   mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:300, speed:3.2,dmg:70,dmg2:50,armor:10,marmor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:5,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
 let enemies=[],pickups=[],particles=[],chests=[],projectiles=[],containers=[];
@@ -2093,7 +2093,7 @@ function enemyLabelTex(type,lv){
 }
 
 /* ---- enemy XP rewards: flat per-type values (no floor scaling) ----
-   Goblin 25 · Imp 25 · Archer 40 · Hobgoblin 60 · Shaman 80 · Orc 90 · Captain 140 · Assassin 100 · Demon 220 · Wraith 120 · Stone Golem 200 · Steel Golem 270 · Mimic 175
+   Goblin 25 · Imp 25 · Archer 40 · Hobgoblin 60 · Shaman 80 · Orc 90 · Captain 140 · Assassin 100 · Demon 330 · Wraith 120 · Stone Golem 200 · Steel Golem 350 · Mimic 175
    Skeleton 85 · Skeleton Archer 95 · Skeleton Warrior 155 · Necromancer 280 · Death Knight 270 · Phantom 255
    (was 'N + floor×M' scaling until 2026-12-18; values retuned by the user the same day) */
 function enemyXp(type){
@@ -2107,10 +2107,10 @@ function enemyXp(type){
     case 'orc'   :return 90;   // Orc
     case 'captain':return 140; // Orc Captain
     case 'assassin':return 100; // Goblin Assassin
-    case 'demon'  :return 220;   // Demon
+    case 'demon'  :return 330;   // Demon
     case 'wraith':return 120;
     case 'stone-golem':return 200; // Stone Golem
-    case 'steel-golem':return 270; // Steel Golem
+    case 'steel-golem':return 350; // Steel Golem
     case 'mimic' :return 175;
     case 'skeleton':return 85;
     case 'skeleton-archer':return 95;

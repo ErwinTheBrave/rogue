@@ -14,8 +14,9 @@ as-is; prose sections are documentation, not synced).
 | `imp` | Imp | **50** | **15** | **10**| 2 | 4 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | `24 + floor` | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
 | `archer` | Goblin Archer | **55** | **25** | 0 | 2 | 3 | 0.15 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 3 | `35 + floor×1.5` | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 15% evasion |
 | `hobgoblin` | Hobgoblin | **130** | **55** | 0 | 8 | 5 | 0 | 2.4 | 1.3 | 0.4 | 0.95 | 4 | `40 + floor×2` | 0.95×1.05 | 0.75 | Armored goblin — heavy plate, solid melee bruiser |
+| `shaman` | Goblin Shaman | **80** | **0** | **25** | 3 | 6 | 0.1 | 2.5 | 6.0 (min 3.0) | 0.5 | 1.4 | 6 | `60 + floor×2` | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **heal pulse**: every 1s heals every enemy within 5 (itself included) by 10 |
 | `brute` | Brute | **180** | **80** | 0 | 10 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | `50 + floor×2` | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
-| `wraith` | Wraith | **100** | **50** | 0 | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magical (dtype) |
+| `wraith` | Wraith | **100** | **0** | **50** | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | `60 + floor×3` | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magic damage |
 | `golem` | Golem | **400** | **160** | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | `100 + floor×4` | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
 | `mimic` | Mimic | **300** | **70** | **50** | 10 | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 5 | `125 + floor×5` | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 70 physical + 50 magical hit |
 
@@ -26,26 +27,32 @@ remaining damage, rounded, minimum 1). Applied in `damageEnemy` before HP subtra
 damage number and thorns reflection reflect the mitigated damage. Armor does **not** scale with floor
 depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 as a bare number —
 the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%` · Goblin Archer `−10%` ·
-Hobgoblin `−34%` · Brute `−40%` · Mimic `−40%` · Golem `−64%`; Imp and Wraith show none — the wraith is incorporeal).
+Goblin Shaman `−14%` · Hobgoblin `−34%` · Brute `−40%` · Mimic `−40%` · Golem `−64%`; Imp and Wraith show none — the wraith is incorporeal).
 
 Every type also has its **own `marmor` (magic armor), independent of armor** (Goblin 2 · Imp 4 ·
-Goblin Archer 3 · Hobgoblin 5 · Brute 3 · Wraith 2 · Golem 15 · Mimic 10 — armored brutes stay soft
+Goblin Archer 3 · Goblin Shaman 6 · Hobgoblin 5 · Brute 3 · Wraith 2 · Golem 15 · Mimic 10 — armored brutes stay soft
 to magic, the magical imp/wraith resist it): same ×0.95/pt curve but it mitigates **magical**
-damage only — the two curves are mutually exclusive per hit's `dtype` in `damageEnemy` (armor
+damage only — the two curves are mutually exclusive per damage part type in `hurtPlayer`/`damageEnemy` (armor
 piercing and `DIFF.arm` shift physical armor only, marmor is untouched by both). The bestiary shows
 a `MAGIC ARMOR` row under ARMOR whenever `marmor > 0`, bare number + whole-row hover tip with the
 enemy's magic reduction.
 
-### Damage types (mixed hits)
+### Damage types
 
-Attacks carry a `dtype` — the **Wraith's** whole bolt is `magical` (`dtype:'magical'` in `ETYPES`), so armor/dr and
-thorns never touch it; **marmor** does (player side `player.marmor`, enemy side the type's own `marmor`).
-The **Mimic** is different: `dmg2:50` adds a second magical part to every bite, so one hit is
-**70 physical + 50 magical**. On the player side `hurtPlayer(parts)` resolves each
-part separately — armor/`dr` reduce only the physical part, **marmor only the magical part**, thorns reflect only the physical part — while evasion rolls
-**once** for the whole attack and one i-frame window covers it (the damage float shows the summed total). The bestiary DMG row
-shows mixed hits as two coloured numbers — physical in green, magical in purple (`70 + 50` for the mimic), single-type hits stay plain green. All other types have `dmg2:0`.
-The **Goblin Archer's** arrows are plain physical (`dtype` unset), so armor/dr/thorns mitigate them exactly like a melee hit — only the projectile's glow is warm instead of the wraith's cyan.
+Enemy damage lives in **two fields** — `dmg` (physical) and `dmg2` (magic) — resolved by
+`hurtPlayer` as separate parts: armor/`dr` mitigate only the physical part, **marmor only the
+magical part** (player side `player.marmor`), thorns reflect only the physical part — while evasion
+rolls **once** for the whole attack and one i-frame window covers it (the damage float shows the
+summed total).
+The **Wraith** and the **Goblin Shaman** put everything into the magic field (`dmg:0` with
+`dmg2:50` / `dmg2:25`) — their bolts are pure magic damage.
+The **Mimic** mixes both: `dmg2:50` adds a magic part to every bite, so one hit is
+**70 physical + 50 magical**. Everyone else is plain physical (`dmg2:0`).
+The bestiary DMG row shows the parts — physical green, magic purple (`70 + 50` for the mimic,
+a bare purple `50` for the wraith/shaman). Projectiles carry the caster's
+`[[dmg,'physical'],[dmg2,'magical']]` parts (zero parts omitted) and resolve them at hit the same
+way — the **Goblin Archer's** arrows are plain physical, so armor/dr/thorns mitigate them exactly
+like a melee hit; only the projectile's glow is warm instead of the wraith's cyan.
 
 ### Evasion
 
@@ -53,7 +60,8 @@ The **Goblin Archer's** arrows are plain physical (`dtype` unset), so armor/dr/t
 `rng() < eva` first — on a miss there is no damage, no armor roll, no knockback, no wake-up, no flash,
 just a blue italic MISS float and the dodge sfx. It gates **every** `damageEnemy` call (melee, skill
 AoEs, phoenix burst, thorns reflect); the burn DoT subtracts HP directly in the enemy update and is
-unaffected. The **Wraith** (`eva: 0.4` = 40%) and the **Goblin Archer** (`eva: 0.15` = 15%) have it. Bestiary shows an EVASION row when `eva > 0`.
+unaffected. The **Wraith** (`eva: 0.4` = 40%), the **Goblin Archer** (`eva: 0.15` = 15%) and the
+**Goblin Shaman** (`eva: 0.1` = 10%) have it. Bestiary shows an EVASION row when `eva > 0`.
 
 ### XP
 
@@ -93,7 +101,7 @@ Other timing values:
 ## Enemy level & floor spawns (`genLevel`)
 
 - Enemy count per floor: `min(4 + floor*2, 18)`.
-- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `archer` 5 (f≥3) · `hobgoblin` 6 (f≥4) · `brute` 5 (f≥5) · `wraith` 6 (f≥7) · `golem` `3+min(f−minFloor,5)` (f≥10).
+- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `archer` 5 (f≥3) · `hobgoblin` 6 (f≥4) · `brute` 5 (f≥5) · `shaman` 5 (f≥6) · `wraith` 6 (f≥7) · `golem` `3+min(f−minFloor,5)` (f≥10).
 - **No floor scaling** — every enemy spawns at its base stats (the old per-type `scaleFor()`
 hp/dmg multipliers are gone). Each enemy instead carries a **level**: its type's **minFloor** —
 the floor it can first appear on (`e.lv`, set by `spawnEnemy`; so a goblin is always LV 1 and a
@@ -110,6 +118,10 @@ floors 1–4 are mimic-free; the roll is still consumed to keep seed determinism
 ambush bonus was removed), instantly in `chase` state with no windup grace (`atkCd` 0.3) — it ambushed you.
 - **Golem nests** in secret chambers (25% of chambers roll chest / portal / golem nest);
 nests only from **golem minFloor−4 (floor 6)** — below that a rolled nest becomes a chest.
+- **Goblin Shaman heal pulse:** every **1 s** it heals **every enemy within 5 tiles by 10** — the
+caster itself included — capped at max HP; dead enemies are skipped. The timer is a per-enemy
+`healT` accumulating in `updateEnemies`; each heal sparks a small green burst on the patient and
+a blue pulse ring on the shaman.
 
 ## Gold drops (on kill, from `damageEnemy`)
 

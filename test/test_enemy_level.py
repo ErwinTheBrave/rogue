@@ -87,15 +87,34 @@ with sync_playwright() as pw:
       out.arEarly = arEarly; out.hbEarly = hbEarly;
       out.arSeen = arSeen; out.hbSeen = hbSeen;
 
-      // --- 5) the sprite pass actually requests labels while enemies are on screen ---
+      // --- 5) goblin shaman: magic ranged LV 6 + heal pulse config ---
+      const sm = ETYPES.shaman;
+      out.shamanMagic = sm.ranged === true && !sm.dtype && sm.dmg === 0 && sm.dmg2 === 25 && sm.projSpeed > 0;
+      out.wraithMagic = ETYPES.wraith.dmg === 0 && ETYPES.wraith.dmg2 === 50 && !ETYPES.wraith.dtype;
+      out.shamanLv = sm.minFloor === 6;
+      out.shamanHealCfg = sm.healEvery === 1 && sm.healAmt === 10 && sm.healR === 5;
+      floorNum = 6;
+      out.xpShaman = enemyXp('shaman') === 60 + 12;
+      // spawn gate: no shaman below f6, some appear by f8
+      let smEarly = 0, smSeen = 0;
+      for(const fl of [1,3,5,6,7,8]){
+        for(let s=1;s<=4;s++){
+          window.reproFloor(s*13+fl, fl); floorNum = fl;
+          for(const e of enemies){ if(e.type==='shaman'){ smSeen++; if(fl<6) smEarly++; } }
+        }
+      }
+      out.smEarly = smEarly; out.smSeen = smSeen;
+
+      // --- 6) the sprite pass actually requests labels while enemies are on screen ---
       window.reproFloor(42, 1); floorNum = 1;
       // put the player next to the first enemy, facing it
       const e0 = enemies[0];
       player.x = e0.x + 1.5; player.z = e0.z;
       player.yaw = Math.atan2(-(e0.x - player.x), -(e0.z - player.z));
-      // both new types beside the player so their 3D bodies + labels render
+      // the new types beside the player so their 3D bodies + labels render
       spawnEnemy('archer', e0.x + 1.2, e0.z + 0.4);
       spawnEnemy('hobgoblin', e0.x - 1.2, e0.z + 0.4);
+      spawnEnemy('shaman', e0.x, e0.z + 0.8);
       const orig = enemyLabelTex;
       let calls = 0;
       enemyLabelTex = (...a) => { calls++; return orig(...a); };
@@ -120,6 +139,71 @@ with sync_playwright() as pw:
     chk('hobgoblin XP formula 40+2f', res.get('xpHob'))
     chk('no archer below floor 3, some seen by f6', res.get('arEarly')==0 and res.get('arSeen',0)>0)
     chk('no hobgoblin below floor 4, some seen by f6', res.get('hbEarly')==0 and res.get('hbSeen',0)>0)
+    chk('shaman: magic ranged, LV 6', res.get('shamanMagic') and res.get('shamanLv'))
+    chk('wraith+shaman: pure magic dmg fields, no dtype', res.get('wraithMagic') && res.get('shamanMagic'))
+    chk('shaman heal config 1s / 10hp / r5', res.get('shamanHealCfg'))
+    chk('shaman XP formula 60+2f', res.get('xpShaman'))
+    chk('no shaman below floor 6, some seen by f8', res.get('smEarly')==0 and res.get('smSeen',0)>0)
+
+    # --- shaman heal pulse behaviour: driven through updateEnemies directly ---
+    heal = pg.evaluate("""() => {
+      paused = false;
+      enemies.length = 0;
+      spawnEnemy('shaman', player.x, player.z);
+      spawnEnemy('grunt', player.x, player.z);      // ally inside the radius
+      const sh = enemies[0], near = enemies[1];
+      // an open cell with TRUE distance >5 from the shaman (unit-vector scan)
+      let fx = null, fz = null;
+      for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){
+        const len = Math.hypot(dx,dz) || 1;
+        for(let d = 6; d <= 9; d++){
+          const tx = player.x + dx/len*d, tz = player.z + dz/len*d;
+          if(free(tx, tz, 0.3)){ fx = tx; fz = tz; break; }
+        }
+        if(fx !== null) break;
+      }
+      let far = null;
+      if(fx !== null){ spawnEnemy('grunt', fx, fz); far = enemies[2]; }
+      sh.hp = 10; near.hp = 10; if(far) far.hp = 10;
+      const px = player.x;
+      player.x += 30; // far away: nobody aggros or moves
+      for(let k = 0; k < 8; k++) updateEnemies(0.5); // 4 simulated s -> four 1s pulses
+      player.x = px;
+      return {sh: sh.hp, near: near.hp, far: far ? far.hp : -1,
+              fdist: far ? Math.hypot(far.x - sh.x, far.z - sh.z) : -1};
+    }""")
+    chk('shaman heals itself (+10 per 1s pulse)', heal.get('sh') == 50)
+    chk('shaman heals ally inside radius', heal.get('near') == 50)
+    chk('far spot really outside radius (self-check)', heal.get('far', -1) == -1 or heal.get('fdist', 0) > 5)
+    chk('shaman does not heal outside radius', heal.get('far') in (10, -1))
+
+    # --- projectile parts: magic bolts bypass player armor, marmor stops them ---
+    proj = pg.evaluate("""() => {
+      paused = true;
+      enemies.length = 0; projectiles.length = 0;
+      player.maxhp = 1000; player.invuln = 0; player.dr = 0; player.evasion = 0;
+      spawnEnemy('wraith', player.x + 5, player.z);
+      const src = enemies[0];
+      const parts = [];
+      if(src.dmg > 0) parts.push([src.dmg, 'physical']);
+      if(src.dmg2 > 0) parts.push([src.dmg2, 'magical']);
+      const hit = (pp) => {
+        player.hp = player.maxhp; player.invuln = 0;
+        projectiles.push({x: player.x, z: player.z, y: 1, vx: 0, vz: 0, parts: pp, src, life: 4, ph: 0});
+        updateProjectiles(0.01);
+        return player.maxhp - player.hp;
+      };
+      player.armor = 50; player.marmor = 0;
+      const afterMagic = hit(parts);        // armor must NOT mitigate magic
+      player.armor = 0; player.marmor = 50;
+      const afterMarmor = hit(parts);       // marmor MUST mitigate magic
+      player.armor = 50; player.marmor = 0;
+      const afterArmor = hit([[25, 'physical']]); // armor mitigates physical
+      return {afterMagic, afterMarmor, afterArmor};
+    }""")
+    chk('magic bolt ignores player armor', proj.get('afterMagic', 0) > 40)
+    chk('magic bolt mitigated by marmor', 0 <= proj.get('afterMarmor', 99) < 20)
+    chk('physical arrow mitigated by armor', 0 <= proj.get('afterArmor', 99) < 15)
     chk('label texture cached per type+level', res.get('labelCached'))
     chk('different level = different texture', res.get('labelDistinct'))
     chk('label canvas sized', res.get('labelCanvas'))

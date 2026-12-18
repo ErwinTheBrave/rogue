@@ -777,6 +777,17 @@ function enemyIcon(key){
     tri(55,98,58,106,61,98,'#fff');tri(67,98,70,106,73,98,'#fff');
     B(20,116,16,10,'#6a6e78');B(108,116,16,10,'#6a6e78');
     B(48,124,12,7,'#2c521a');B(80,124,12,7,'#2c521a');
+  }else if(key==='shaman'){ /* goblin shaman: blue hood, glowing staff orb */
+    tri(30,62,8,28,46,46,'#3f7a2e');tri(98,62,120,28,82,46,'#3f7a2e');
+    let g=c.createRadialGradient(64,72,8,64,82,52);g.addColorStop(0,'#6f9a55');g.addColorStop(1,'#2e541a');
+    B(64,82,36,40,g);B(64,98,20,20,'#9cc46e');
+    c.fillStyle='#3a5aa8';c.beginPath();c.moveTo(22,66);c.quadraticCurveTo(64,10,106,66);c.quadraticCurveTo(64,44,22,66);c.closePath();c.fill();
+    B(50,76,10,10,'#fff');B(78,76,10,10,'#fff');B(52,78,5,5,'#2030a0');B(80,78,5,5,'#2030a0');
+    c.strokeStyle='#1c340c';c.lineWidth=5;c.beginPath();c.arc(64,92,13,0.3,Math.PI-0.3);c.stroke();
+    c.strokeStyle='#5a4020';c.lineWidth=7;c.lineCap='round';
+    c.beginPath();c.moveTo(108,120);c.lineTo(100,40);c.stroke();
+    B(100,34,12,12,'#8fd0ff');B(100,34,6,6,'#e0f4ff');
+    B(48,122,12,8,'#2c521a');B(80,122,12,8,'#2c521a');
   }else if(key==='imp'){ /* imp: horns, wings, wide grin */
     c.fillStyle='rgba(150,90,220,0.85)';
     c.beginPath();c.moveTo(32,60);c.lineTo(0,36);c.lineTo(12,76);c.closePath();c.fill();
@@ -1650,6 +1661,7 @@ function genLevel(fl,seedOverride){
     ['imp',fl>=ETYPES.imp.minFloor?5:0],
     ['archer',fl>=ETYPES.archer.minFloor?5:0],
     ['hobgoblin',fl>=ETYPES.hobgoblin.minFloor?6:0],
+    ['shaman',fl>=ETYPES.shaman.minFloor?5:0],
     ['brute',fl>=ETYPES.brute.minFloor?5:0],
     ['wraith',fl>=ETYPES.wraith.minFloor?6:0],
     ['golem',fl>=ETYPES.golem.minFloor?3+Math.min(fl-ETYPES.golem.minFloor,5):0]];
@@ -1776,7 +1788,8 @@ const ETYPES={
   archer:{tex:()=>texGoblin, w:0.8, h:0.92, hp:55,  speed:2.6, dmg:25,dmg2:0,armor:2,marmor:3, eva:0.15,range:6.5,minRange:2.6,projSpeed:7.5,ranged:true, xp:18,name:'Goblin Archer',col:[0.72,0.85,0.40],wd:0.45,atkCd:1.2,kb:1,     minFloor:3,tip:'Keeps his distance and looses physical arrows'},
   hobgoblin:{tex:()=>texGoblin, w:0.95,h:1.05, hp:130, speed:2.4, dmg:55,dmg2:0,armor:8,marmor:5, eva:0, range:1.3, xp:25,name:'Hobgoblin',col:[0.62,0.75,0.42],wd:0.4,atkCd:0.95,kb:0.75,minFloor:4,tip:'Armored goblin — plate over green hide'},
   brute: {tex:()=>texBrute,  w:1, h:1.35, hp:180, speed:2, dmg:80,dmg2:0,armor:10,marmor:3, eva:0, range:1.55,xp:25,name:'Brute', col:[0.95,0.40,0.25],wd:0.35,atkCd:1,kb:0.55,minFloor:5,tip:'Heavy hitter, long slow windup'},
-  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:50,dmg2:0,armor:8,marmor:2,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:7,dtype:'magical',tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
+  wraith:{tex:()=>texWraith, w:0.72,h:0.95, hp:100, speed:2.8,dmg:0, dmg2:50,armor:8,marmor:2,eva:0.4,range:7.5,minRange:3.2,projSpeed:4.3,ranged:true, xp:22,name:'Wraith',col:[0.50,0.90,1.00],wd:0.5,atkCd:1.5,hover:0.34,alpha:0.92,kb:1.1,minFloor:7,tip:'Phasing spirit — hurls spectral bolts, keeps its distance'},
+  shaman:{tex:()=>texGoblin, w:0.8, h:0.95, hp:80, speed:2.5,dmg:0, dmg2:25,armor:3,marmor:6,eva:0.1,range:6,minRange:3,projSpeed:5.0,ranged:true, xp:22,name:'Goblin Shaman',col:[0.45,0.55,0.95],wd:0.5,atkCd:1.4,healEvery:1,healAmt:10,healR:5,kb:1,minFloor:6,tip:'Hurls magic bolts; every 1s heals every enemy within 5 by 10'},
   golem: {tex:()=>texGolem,  w:1.5, h:1.6,  hp:400, speed:1.75,dmg:160,dmg2:0,armor:20,marmor:15,eva:0,range:1.85,xp:55,name:'Golem', col:[1.00,0.55,0.22],wd:0.5,atkCd:1.1,kb:0.22,minFloor:10,tip:'Knockback-proof juggernaut, drops loot'},
   mimic: {tex:()=>texGoblin, w:0.9, h:0.85, hp:300, speed:3.2,dmg:70,dmg2:50,armor:10,marmor:10, eva:0, range:1.45,xp:60,name:'Mimic', col:[0.60,0.42,0.18],wd:0.2,atkCd:1,kb:0.55,minFloor:5,tip:'A chest that bites — fast, brutal, guards real loot'}
 };
@@ -1813,7 +1826,7 @@ function spawnEnemy(type,x,z){
   // hx/hz = home position (spawn spot / guarded chest / nest); room = its home room.
   // Enemies leash back here when the player runs too far.
   enemies.push({type,x,z,hx:x,hz:z,room:roomAt(x,z),lv:t.minFloor||1,hp,maxhp:hp,dmg:t.dmg,dmg2:t.dmg2||0,state:'idle',flash:0,wt:0,atkCd:0.5+rng(),
-    kx:0,kz:0,deadT:0,ph:rng()*6.28,w:t.w,h:t.h,hover:t.hover||0,alpha:t.alpha||1,tx:t.tex(),xp:enemyXp(type)});
+    kx:0,kz:0,deadT:0,healT:0,ph:rng()*6.28,w:t.w,h:t.h,hover:t.hover||0,alpha:t.alpha||1,tx:t.tex(),xp:enemyXp(type)});
 }
 /* name+level billboard label: cached per (type, level) — small canvas with the
    enemy name and its level (the type's minFloor), drawn above the HP bar in the sprite pass */
@@ -1838,7 +1851,7 @@ function enemyLabelTex(type,lv){
 }
 
 /* ---- enemy XP rewards: per-type formula that scales with floor depth ----
-   Goblin 19+f · Imp 24+f · Archer 35+1.5f · Hobgoblin 40+2f · Brute 50+2f · Wraith 60+3f · Golem 100+4f · Mimic 125+5f */
+   Goblin 19+f · Imp 24+f · Archer 35+1.5f · Hobgoblin 40+2f · Shaman 60+2f · Brute 50+2f · Wraith 60+3f · Golem 100+4f · Mimic 125+5f */
 function enemyXp(type){
   const f=floorNum;
   switch(type){
@@ -1846,6 +1859,7 @@ function enemyXp(type){
     case 'imp'   :return 24+f;
     case 'archer'  :return 35+f*1.5; // Goblin Archer
     case 'hobgoblin':return 40+f*2;   // Hobgoblin
+    case 'shaman'  :return 60+f*2;   // Goblin Shaman
     case 'brute' :return 50+f*2;   // Brute
     case 'wraith':return 60+f*3;
     case 'golem' :return 100+f*4;
@@ -3608,8 +3622,11 @@ function showSwap(newId,buy){
   body.appendChild(cmp);
   $('lootOv2').classList.remove('hidden');
 }
-/* skill bar already has 5 skills: ask which known skill the new one replaces */
-function showSkillSwap(newId){
+/* skill bar already has 5 skills: ask which known skill the new one replaces.
+   `buy` = {i, price} when the spell came from the wizard: nothing is charged and
+   nothing is sold until the player picks a replacement — KEEP ALL FIVE sends the
+   spell back to the shop with the gold untouched. Omitted for free chest loot. */
+function showSkillSwap(newId,buy){
   /* re-pause: the caller (chest loot / wizard buy handler) unpauses before handing over */
   chestOpen=true;paused=true;
   if(document.exitPointerLock&&document.pointerLockElement)document.exitPointerLock();
@@ -3631,11 +3648,18 @@ function showSkillSwap(newId){
       '<div class="rn" style="color:#e8c66a">REPLACE WITH '+P.name.toUpperCase()+'</div>';
     c.addEventListener('click',()=>{
       $('lootOv2').classList.add('hidden');
+      if(buy){ // the choice is made — only now spend the gold and sell the stock spell
+        const s=shop.stock[buy.i];
+        player.gold-=buy.price;s.sold=true;
+        runStats.trades++;
+        sfx('gem');
+      }
       player.skillOrder[i]=newId;player.skillCd[newId]=0;player.skillLv[newId]=1;
       buildSkillBar();refreshSkillbar();
       sfx('pickup');
-      toast(OP.name+' replaced by '+P.name,'gold');
-      if(tradeOpen){chestOpen=true;paused=true;return;} // the shop stays open behind this prompt
+      toast(buy?'Bought '+P.name+' for '+buy.price+' gold — '+OP.name+' replaced'
+               :OP.name+' replaced by '+P.name,'gold');
+      if(tradeOpen){renderTrade();lastStatsKey='';updateStats();chestOpen=true;paused=true;return;} // the shop stays open behind this prompt
       chestOpen=false;paused=false;
       lastStatsKey='';updateStats();
       lockPointer();
@@ -3648,6 +3672,10 @@ function showSkillSwap(newId){
   keep.className='obtn';keep.textContent='KEEP ALL FIVE';
   keep.addEventListener('click',()=>{
     $('lootOv2').classList.add('hidden');
+    if(buy){ // cancelled purchase: gold untouched, the stock spell stays in the shop
+      toast('Kept all five — '+P.name+' stays in the shop','');
+      chestOpen=true;paused=true;return; // the shop stays open behind this prompt
+    }
     toast(P.name+' discarded','');
     if(tradeOpen){chestOpen=true;paused=true;return;} // the shop stays open behind this prompt
     chestOpen=false;paused=false;
@@ -3805,17 +3833,18 @@ function buyTraderItem(i){
       lastStatsKey='';updateStats();
       return;
     }
-    player.gold-=tp;s.sold=true; // charged up front, like a bought item
-    runStats.trades++;
-    sfx('gem');
     if(player.skillOrder.length<5){
+      player.gold-=tp;s.sold=true; // charged up front, like a bought item
+      runStats.trades++;
+      sfx('gem');
       player.skillOrder.push(s.id);player.skillCd[s.id]=0;player.skillLv[s.id]=1;
       buildSkillBar();refreshSkillbar();
       toast('Learned '+SKPARAMS[s.id].name+' for '+tp+' gold','gold');
     }else{
-      // bar full → replacement prompt on top of the shop (KEEP ALL FIVE = spell lost, like a kept item)
-      renderTrade();
-      showSkillSwap(s.id);
+      // bar full → replacement prompt on top of the shop FIRST: the gold is
+      // only spent when the player picks a skill to replace, and KEEP ALL FIVE
+      // sends the spell back to the shop untouched (never marked sold)
+      showSkillSwap(s.id,{i,price:tp});
     }
     lastStatsKey='';updateStats();
     return;
@@ -4339,7 +4368,7 @@ function showEnemyStats(){
     html+='<div class="bcard"><div class="bc-name" style="color:'+col+'">'+t.name+'</div>'+
       '<img class="bc-img" src="'+enemyIcon(key)+'">'+
       '<div class="bc-row"><span>'+SI.hp+'HP</span><b>'+t.hp+'</b></div>'+
-      '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b style="color:#4ade80">'+(t.dmg2?'<span style="color:#4ade80">'+t.dmg+'</span> <span style="color:#e8c66a">+</span> <span style="color:#cfa9ff">'+t.dmg2+'</span>':t.dmg)+'</b></div>'+
+      '<div class="bc-row"><span>'+SI.dmg+'DMG</span><b>'+(t.dmg>0&&t.dmg2>0?'<span style="color:#4ade80">'+t.dmg+'</span> <span style="color:#e8c66a">+</span> <span style="color:#cfa9ff">'+t.dmg2+'</span>':t.dmg2>0?'<span style="color:#cfa9ff">'+t.dmg2+'</span>':'<span style="color:#4ade80">'+t.dmg+'</span>')+'</b></div>'+
       (t.armor>0?'<div class="bc-row stt" data-title="ARMOR" data-tip="Each point cuts PHYSICAL damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.armor))*100)+'% physical damage"><span>'+SI.armor+'ARMOR</span><b>'+t.armor+'</b></div>':'')+ /* whole row hovers; bare number, this enemy's % lives in the tip */
       (t.marmor>0?'<div class="bc-row stt" data-title="MAGIC ARMOR" data-tip="Each point cuts MAGIC damage taken 5% \u2014 this enemy takes \u2212'+Math.round((1-Math.pow(0.95,t.marmor))*100)+'% magic damage"><span>'+SI.marmor+'MAGIC ARMOR</span><b style="color:#cfa9ff">'+t.marmor+'</b></div>':'')+
       (t.eva>0?'<div class="bc-row"><span>'+SI.spd+'EVASION</span><b style="color:#9fd8ff">'+Math.round(t.eva*100)+'%</b></div>':'')+
@@ -5209,7 +5238,21 @@ function updateEnemies(dt){
         0,0.8+rng(),0,0.3,0.05,1.0,0.55,0.15,0.9,0,true);
       if(e.hp<=0){damageEnemy(e,0.01,false,0,0);continue;}
     }
-    if(e.slowT>0)e.slowT-=dt;
+    // goblin shaman heal pulse: every healEvery seconds, mend every enemy
+    // within healR by healAmt (the caster itself included), capped at max HP
+    if(t.healEvery){
+      e.healT+=dt;
+      if(e.healT>=t.healEvery){
+        e.healT=0;
+        for(const o of enemies){
+          if(o.state==='dead'||o.hp>=o.maxhp)continue;
+          if(Math.hypot(o.x-e.x,o.z-e.z)>t.healR)continue;
+          o.hp=Math.min(o.maxhp,o.hp+t.healAmt);
+          sparkBurst(o.x,0.5,o.z,8,[0.4,1.0,0.5],1.4,0.8);
+        }
+        sparkBurst(e.x,0.6,e.z,10,[0.45,0.6,1.0],1.6,0.9); // pulse ring on the caster
+      }
+    }
     const dx=pcx-e.x,dz=pcz-e.z,dist=Math.hypot(dx,dz);
     // home-leash AI: wake up only if the player is close AND actually visible,
     // abandon chase when the player runs off, the enemy gets too far from home,
@@ -5283,13 +5326,21 @@ function updateEnemies(dt){
         e.state='chase';e.atkCd=t.atkCd||1.15; // per-type attack cooldown from ETYPES
         if(t.ranged){
           const d=Math.hypot(pcx-e.x,pcz-e.z)||1;
-          projectiles.push({x:e.x,z:e.z,y:(e.hover||0)+e.h*0.72,vx:(pcx-e.x)/d*t.projSpeed,vz:(pcz-e.z)/d*t.projSpeed,dmg:e.dmg,src:e,dtype:t.dtype,life:4,ph:rng()*6});
+          // the caster's dmg (physical) + dmg2 (magic) fields ride along as parts
+          const pparts=[];
+          if(e.dmg>0)pparts.push([e.dmg,'physical']);
+          if(e.dmg2>0)pparts.push([e.dmg2,'magical']);
+          projectiles.push({x:e.x,z:e.z,y:(e.hover||0)+e.h*0.72,vx:(pcx-e.x)/d*t.projSpeed,vz:(pcz-e.z)/d*t.projSpeed,parts:pparts,src:e,life:4,ph:rng()*6});
           sfx('cast');
           for(let k=0;k<8;k++){const a=rng()*6.28;
             addP(e.x,e.y!==undefined?e.y:(e.hover||0)+e.h*0.72,e.z,Math.cos(a)*0.8,rng()*0.8,Math.sin(a)*0.8,0.25+rng()*0.15,0.05,0.4,1.0,1.3,0.9,1,true);}
         }else if(Math.hypot(pcx-e.x,pcz-e.z)<t.range+0.55){
-          if(t.dmg2)hurtPlayer([[e.dmg,t.dtype||'physical'],[e.dmg2,'magical']],e); /* mimic: mixed bite — phys + mag in one hit */
-          else damagePlayer(e.dmg,e,t.dtype);
+          /* dmg (physical) + dmg2 (magic) parts in one hit — zero parts omitted
+             (mimic mixes both; wraith/shaman melee never happens — they're ranged) */
+          const parts=[];
+          if(e.dmg>0)parts.push([e.dmg,'physical']);
+          if(e.dmg2>0)parts.push([e.dmg2,'magical']);
+          hurtPlayer(parts,e);
         }
       }
     }
@@ -5336,7 +5387,7 @@ function updateProjectiles(dt){
     const dx=p.x-player.x,dz=p.z-player.z;
     const hitPlayer=dx*dx+dz*dz<0.25;
     if(hitWall||hitPlayer||p.life<=0){
-      if(hitPlayer)damagePlayer(p.dmg,p.src,p.dtype);
+      if(hitPlayer)hurtPlayer(p.parts,p.src);
       for(let k=0;k<14;k++){const a=rng()*6.28,s=0.5+rng()*2;
         addP(p.x,p.y,p.z,Math.cos(a)*s,rng()*1.5,Math.sin(a)*s,0.3+rng()*0.3,0.05+rng()*0.05,0.4,1.0,1.3,0.9,1,true);}
       projectiles.splice(i,1);
@@ -5591,6 +5642,11 @@ function render(){
         part(0,h*0.88,0, w*0.20,h*0.10,w*0.19, [0.58,0.60,0.66]);
         part(0,h*0.90,0, w*0.16,h*0.10,w*0.16, C(col,0.9));
       }
+      if(ty==='shaman'){ // twisted staff with a glowing orb + blue hood
+        part(w*0.34,h*0.60,w*0.10, w*0.05,h*0.85,w*0.05, [0.42,0.30,0.16]);
+        part(w*0.34,h*1.03,w*0.10, w*0.10,w*0.10,w*0.10, [0.55,0.75,1.0]);
+        part(0,h*0.92,-w*0.02, w*0.22,h*0.15,w*0.22, C(col,0.85));
+      }
       if(ty==='brute')part(0,h*0.9,0, w*0.16,h*0.1,w*0.16, C(col,0.9)); // heavy brow
     }
     // ---- treasure chests: lit 3D boxes (same pass as enemies) ----
@@ -5793,8 +5849,8 @@ function render(){
       // name + level label (LV = the type's minFloor), above the HP bar
       if(e.state!=='dead'){
         const lt=enemyLabelTex(e.type,e.lv);
-        const lh=0.22,lw=lt._lw/lt._lh*lh;
-        addS(lt,e.x,by+0.20,e.z,lw,lh,[1,1,1],0.95*k);
+        const lh=0.14,lw=lt._lw/lt._lh*lh; // world height of the label — keep it small
+        addS(lt,e.x,by+0.16,e.z,lw,lh,[1,1,1],0.95*k);
       }
       // health bar (only once damaged)
       if(e.state!=='dead'&&e.hp<e.maxhp){
@@ -5883,7 +5939,7 @@ function render(){
     let o=0;
     for(const p of projectiles){
       const pulse=0.8+0.3*Math.sin(tGlobal*10+p.ph);
-      const phys=p.dtype!=='magical';
+      const phys=p.parts.every(x=>x[1]==='physical');
       pointData[o++]=p.x;pointData[o++]=p.y;pointData[o++]=p.z;
       pointData[o++]=phys?0.85:0.15;pointData[o++]=phys?0.62:0.7;pointData[o++]=phys?0.32:1.0;pointData[o++]=0.45*pulse;pointData[o++]=0.5;
       pointData[o++]=p.x;pointData[o++]=p.y;pointData[o++]=p.z;
@@ -6165,7 +6221,7 @@ function drawMinimap(){
     // minimap radar respects the vision cone: enemies outside the 90° view —
     // or behind a wall inside it — get no dot until the player looks at them
     if(!inPlayerVision(e.x,e.z)||!losToCell(i,j))continue;
-    mapCtx.fillStyle=e.type==='golem'?'#ff9020':e.type==='wraith'?'#50e8ff':e.type==='brute'?'#ff6030':e.type==='mimic'?'#d09030':e.type==='archer'?'#f0c840':e.type==='hobgoblin'?'#98c058':'#e03030';
+    mapCtx.fillStyle=e.type==='golem'?'#ff9020':e.type==='wraith'?'#50e8ff':e.type==='brute'?'#ff6030':e.type==='mimic'?'#d09030':e.type==='archer'?'#f0c840':e.type==='hobgoblin'?'#98c058':e.type==='shaman'?'#8060ff':'#e03030';
     mapCtx.beginPath();mapCtx.arc((i+0.5)*S,(j+0.5)*S,e.type==='golem'?S*0.55:S*0.42,0,6.29);mapCtx.fill();
   }
   for(const c of chests){

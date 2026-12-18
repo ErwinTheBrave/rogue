@@ -23,18 +23,22 @@ with sync_playwright() as pw:
       const sk = ETYPES.skeleton, sa = ETYPES['skeleton-archer'],
             sw = ETYPES['skeleton-warrior'], ne = ETYPES.necromancer,
             dk = ETYPES['death-knight'], ph = ETYPES.phantom;
-      out.skStats = sk.hp===100 && sk.dmg===40 && sk.armor===5 && sk.marmor===2 && !sk.ranged && sk.minFloor===10;
-      out.saStats = sa.hp===75 && sa.dmg===35 && sa.ranged===true && sa.projSpeed===7.5 &&
-        sa.minRange===2.6 && sa.eva===0.15 && sa.minFloor===12;
-      out.swStats = sw.hp===170 && sw.dmg===70 && sw.armor===10 && sw.marmor===5 && !sw.ranged && sw.minFloor===13;
-      out.neStats = ne.hp===130 && ne.dmg===0 && ne.dmg2===45 && ne.ranged===true && ne.projSpeed===5 &&
+      out.skStats = sk.hp===150 && sk.dmg===60 && sk.armor===7 && sk.marmor===5 && sk.eva===0.1 &&
+        sk.speed===2.8 && !sk.ranged && sk.minFloor===10;
+      out.saStats = sa.hp===100 && sa.dmg===50 && sa.armor===4 && sa.marmor===5 && sa.eva===0.25 &&
+        sa.ranged===true && sa.projSpeed===7.5 && sa.minRange===2.6 && sa.minFloor===12;
+      out.swStats = sw.hp===280 && sw.dmg===110 && sw.armor===10 && sw.marmor===5 && sw.eva===0.1 &&
+        sw.speed===2.7 && !sw.ranged && sw.minFloor===13;
+      out.neStats = ne.hp===250 && ne.dmg===0 && ne.dmg2===75 && ne.armor===6 && ne.marmor===12 &&
+        ne.eva===0 && ne.ranged===true && ne.projSpeed===5 &&
         ne.minFloor===15 && ne.summonEvery===10 && ne.summonMax===3 && ne.summonType==='skeleton';
-      out.dkStats = dk.hp===320 && dk.dmg===110 && dk.armor===14 && dk.marmor===8 && !dk.ranged && dk.minFloor===16;
-      out.phStats = ph.hp===140 && ph.dmg===90 && ph.eva===0.25 && ph.speed===3.4 && !ph.ranged &&
-        ph.minFloor===17 && ph.alpha===0.85;
-      out.xpUndead = enemyXp('skeleton')===55 && enemyXp('skeleton-archer')===70 &&
-        enemyXp('skeleton-warrior')===95 && enemyXp('necromancer')===150 &&
-        enemyXp('death-knight')===180 && enemyXp('phantom')===150;
+      out.dkStats = dk.hp===450 && dk.dmg===200 && dk.armor===24 && dk.marmor===15 && dk.eva===0 &&
+        dk.speed===3 && !dk.ranged && dk.minFloor===16;
+      out.phStats = ph.hp===240 && ph.dmg===150 && ph.armor===10 && ph.marmor===6 && ph.eva===0.4 &&
+        ph.speed===3.6 && !ph.ranged && ph.minFloor===17 && ph.alpha===0.85;
+      out.xpUndead = enemyXp('skeleton')===85 && enemyXp('skeleton-archer')===95 &&
+        enemyXp('skeleton-warrior')===155 && enemyXp('necromancer')===280 &&
+        enemyXp('death-knight')===270 && enemyXp('phantom')===255;
 
       // --- 2) replaces fields ---
       out.replaces = sk.replaces==='grunt' && sa.replaces==='archer' && sw.replaces==='hobgoblin' &&
@@ -151,13 +155,13 @@ with sync_playwright() as pw:
       }, 400));
     }""")
 
-    chk('skeleton: 100hp/40dmg, LV 10', res.get('skStats'))
-    chk('skeleton archer: physical ranged, LV 12', res.get('saStats'))
-    chk('skeleton warrior: 170hp/70dmg armor 10, LV 13', res.get('swStats'))
-    chk('necromancer: magic ranged, LV 15, summon 10s/max 3', res.get('neStats'))
-    chk('death knight: 320hp/110dmg armor 14, LV 16', res.get('dkStats'))
-    chk('phantom: 140hp/90dmg eva 0.25 speed 3.4, LV 17', res.get('phStats'))
-    chk('undead flat XP (55/70/95/150/180/150)', res.get('xpUndead'))
+    chk('skeleton: 150hp/60dmg eva 0.1, LV 10', res.get('skStats'))
+    chk('skeleton archer: physical ranged eva 0.25, LV 12', res.get('saStats'))
+    chk('skeleton warrior: 280hp/110dmg eva 0.1, LV 13', res.get('swStats'))
+    chk('necromancer: 250hp/75 magic, LV 15, summon 10s/max 3', res.get('neStats'))
+    chk('death knight: 450hp/200dmg armor 24, LV 16', res.get('dkStats'))
+    chk('phantom: 240hp/150dmg eva 0.4 speed 3.6, LV 17', res.get('phStats'))
+    chk('undead flat XP (85/95/155/280/270/255)', res.get('xpUndead'))
     chk('replaces fields wired (DK replaces orc+captain)', res.get('replaces'))
     chk('f9: goblins still spawn, no skeletons', res.get('goblinF9') and res.get('noSkelF9'))
     chk('f10: skeletons replace goblins', res.get('skelF10') and res.get('noGoblinF10'))

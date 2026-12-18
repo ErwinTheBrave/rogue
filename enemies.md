@@ -19,12 +19,12 @@ as-is; prose sections are documentation, not synced).
 | `captain` | Orc Captain | **250** | **100** | 0 | 0 | 12 | 5 | 0 | 2.3 | 1.55 | 0.4 | 0.9 | 8 | 140 | 1.05×1.4 | 0.6 | Melee: orc warleader bruiser; **damage aura**: +10% attack damage to every enemy within 5 (itself included) — multiple captains do not stack |
 | `assassin` | Goblin Assassin | **120** | **80** | 0 | 0 | 6 | 4 | 0.3 | 3.3 | 1.25 | 0.25 | 0.6 | 9 | 100 | 0.80×0.95 | 1.1 | Melee: fast stalker; every landed hit **poisons**: 5 magic dmg/s for 5s, stackable; replaces the container imp from its minFloor |
 | `demon` | Demon | **366** | **60** | 0 | **60** | 12 | 18 | 0 | 2.8 | 1.6 | 0.35 | 0.85 | 12 | 220 | 1.00×1.45 | 0.5 | Melee: abyssal bruiser — 60 physical + 60 chaos (chaos ignores armor and marmor) |
-| `skeleton` | Skeleton | **100** | **40** | 0 | 0 | 5 | 2 | 0 | 2.4 | 1.3 | 0.3 | 0.8 | 10 | 55 | 0.85×0.95 | 1.0 | Melee: risen bones — **replaces goblins** from its minFloor |
-| `skeleton-archer` | Skeleton Archer | **75** | **35** | 0 | 0 | 3 | 2 | 0.15 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 12 | 70 | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 15% evasion; **replaces goblin archers** from its minFloor |
-| `skeleton-warrior` | Skeleton Warrior | **170** | **70** | 0 | 0 | 10 | 5 | 0 | 2.4 | 1.3 | 0.4 | 0.95 | 13 | 95 | 0.95×1.05 | 0.75 | Melee: bone-clad heavy — **replaces hobgoblins** from its minFloor |
-| `necromancer` | Necromancer | **130** | **0** | **45** | 0 | 4 | 10 | 0.1 | 2.5 | 6.5 (min 3.0) | 0.5 | 1.4 | 15 | 150 | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **summons**: a skeleton every 10s, max 3 living summons; **replaces goblin shamans** from its minFloor |
-| `death-knight` | Death Knight | **320** | **110** | 0 | 0 | 14 | 8 | 0.1 | 2.5 | 1.55 | 0.4 | 0.9 | 16 | 180 | 1.05×1.4 | 0.5 | Melee: fallen champion — **replaces orcs & captains** from its minFloor |
-| `phantom` | Phantom | **140** | **90** | 0 | 0 | 5 | 6 | 0.25 | 3.4 | 1.25 | 0.25 | 0.6 | 17 | 150 | 0.80×0.95 | 1.1 | Melee: vengeful spirit, fast + evasive — **replaces goblin assassins** (and the container ambush) from its minFloor |
+| `skeleton` | Skeleton | **150** | **60** | 0 | 0 | 7 | 5 | 0.1 | 2.8 | 1.4 | 0.3 | 0.8 | 10 | 85 | 0.85×0.95 | 1.0 | Melee: risen bones — **replaces goblins** from its minFloor |
+| `skeleton-archer` | Skeleton Archer | **100** | **50** | 0 | 0 | 4 | 5 | 0.25 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 12 | 95 | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 25% evasion; **replaces goblin archers** from its minFloor |
+| `skeleton-warrior` | Skeleton Warrior | **280** | **110** | 0 | 0 | 10 | 5 | 0.1 | 2.7 | 1.4 | 0.4 | 0.95 | 13 | 155 | 0.95×1.05 | 0.75 | Melee: bone-clad heavy — **replaces hobgoblins** from its minFloor |
+| `necromancer` | Necromancer | **250** | **0** | **75** | 0 | 6 | 12 | 0 | 2.5 | 6.5 (min 3.0) | 0.5 | 1.4 | 15 | 280 | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **summons**: a skeleton every 10s, max 3 living summons; **replaces goblin shamans** from its minFloor |
+| `death-knight` | Death Knight | **450** | **200** | 0 | 0 | 24 | 15 | 0 | 3 | 1.55 | 0.4 | 0.9 | 16 | 270 | 1.05×1.4 | 0.5 | Melee: fallen champion — **replaces orcs & captains** from its minFloor |
+| `phantom` | Phantom | **240** | **150** | 0 | 0 | 10 | 6 | 0.4 | 3.6 | 1.35 | 0.25 | 0.6 | 17 | 255 | 0.80×0.95 | 1.1 | Melee: vengeful spirit, fast + evasive — **replaces goblin assassins** (and the container ambush) from its minFloor |
 | `wraith` | Wraith | **100** | **0** | **50** | 0 | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | 120 | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magic damage |
 | `golem` | Golem | **400** | **160** | 0 | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | 200 | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
 | `mimic` | Mimic | **300** | **70** | **50** | 0 | 10 | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 5 | 175 | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 70 physical + 50 magical hit |
@@ -37,11 +37,11 @@ damage number and thorns reflection reflect the mitigated damage. Armor does **n
 depth, and the bestiary only shows the ARMOR row for enemies with armor > 0 as a bare number —
 the whole row hovers to a tip with this enemy's total reduction (Goblin `−19%` · Goblin Archer `−10%` ·
 Goblin Assassin `−26%` · Goblin Shaman `−14%` · Hobgoblin `−34%` · Orc Captain `−46%` · Demon `−46%` · Orc `−40%` · Mimic `−40%` · Golem `−64%` ·
-Skeleton `−23%` · Skeleton Archer `−14%` · Skeleton Warrior `−40%` · Necromancer `−19%` · Death Knight `−51%` · Phantom `−23%`; Imp and Wraith show none — the wraith is incorporeal).
+Skeleton `−30%` · Skeleton Archer `−19%` · Skeleton Warrior `−40%` · Necromancer `−26%` · Death Knight `−71%` · Phantom `−40%`; Imp and Wraith show none — the wraith is incorporeal).
 
 Every type also has its **own `marmor` (magic armor), independent of armor** (Goblin 2 · Imp 4 ·
 Goblin Archer 3 · Goblin Assassin 4 · Goblin Shaman 8 · Hobgoblin 5 · Orc Captain 5 · Orc 3 · Demon 18 · Wraith 2 · Golem 15 · Mimic 10 ·
-Skeleton 2 · Skeleton Archer 2 · Skeleton Warrior 5 · Necromancer 10 · Death Knight 8 · Phantom 6 — armored orcs stay soft
+Skeleton 5 · Skeleton Archer 5 · Skeleton Warrior 5 · Necromancer 12 · Death Knight 15 · Phantom 6 — armored orcs stay soft
 to magic, the magical imp/wraith resist it): same ×0.95/pt curve but it mitigates **magical**
 damage only — the two curves are mutually exclusive per damage part type in `hurtPlayer`/`damageEnemy` (armor
 piercing and `DIFF.arm` shift physical armor only, marmor is untouched by both). The bestiary shows
@@ -75,9 +75,9 @@ like a melee hit; only the projectile's glow is warm instead of the wraith's cya
 `rng() < eva` first — on a miss there is no damage, no armor roll, no knockback, no wake-up, no flash,
 just a blue italic MISS float and the dodge sfx. It gates **every** `damageEnemy` call (melee, skill
 AoEs, phoenix burst, thorns reflect); the burn DoT subtracts HP directly in the enemy update and is
-unaffected. The **Wraith** (`eva: 0.4` = 40%), the **Goblin Assassin** (`eva: 0.3` = 30%), the
-**Phantom** (`eva: 0.25` = 25%), the **Goblin Archer** and the **Skeleton Archer** (`eva: 0.15` = 15%),
-the **Necromancer** and the **Death Knight** (`eva: 0.1` = 10%) have it. Bestiary shows an EVASION row when `eva > 0`.
+unaffected. The **Wraith** and the **Phantom** (`eva: 0.4` = 40%), the **Goblin Assassin** (`eva: 0.3` = 30%),
+the **Skeleton Archer** (`eva: 0.25` = 25%), the **Goblin Archer** (`eva: 0.15` = 15%) and the **Skeleton**
+/ **Skeleton Warrior** (`eva: 0.1` = 10%) have it. Bestiary shows an EVASION row when `eva > 0`.
 
 ### Poison (Goblin Assassin)
 
@@ -121,8 +121,10 @@ Each enemy drops a **flat XP amount** — the bare number in the **XP formula** 
 `N + floor×M` scaling was removed on 2026-12-18, user: "change enemies xp formula to just flat
 number"; the values were retuned the same day, user: "i updated xp values"):
 Goblin 25 · Imp 25 · Archer 40 · Hobgoblin 60 · Shaman 80 · Orc 90 · Captain 140 · Assassin 100 ·
-Demon 220 · Wraith 120 · Golem 200 · Mimic 175 · Skeleton 55 · Skeleton Archer 70 · Skeleton Warrior 95 ·
-Necromancer 150 · Death Knight 180 · Phantom 150. `enemyXp(type)` returns the constant — floor
+Demon 220 · Wraith 120 · Golem 200 · Mimic 175 · Skeleton 85 · Skeleton Archer 95 · Skeleton Warrior 155 ·
+Necromancer 280 · Death Knight 270 · Phantom 255 — the undead values were scaled proportionately to
+their 2026-12-18 stat buffs (HP + damage up → XP up by the same factor, rounded to 5s).
+`enemyXp(type)` returns the constant — floor
 no longer matters; `sync_enemies.py` reads the column (bare number = flat, `N + floor×M` still
 accepted) and rewrites the matching `enemyXp` case. XP is stored per-enemy as `e.xp` at spawn;
 kill rewards use `e.xp || t.xp || 0` — the static `xp:` numbers still inside `ETYPES` are only a

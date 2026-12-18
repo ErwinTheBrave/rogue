@@ -114,7 +114,8 @@ with sync_playwright() as pw:
     check('E opens the shop', shop_open)
     bought = pg.evaluate("""()=>{
         player.gold=10000; const g0=player.gold;
-        const price=trader.stock[0].price;
+        // the EFFECTIVE price — stock[0] may be the sale item (traderPrice applies it)
+        const price=traderPrice(trader.stock[0]);
         buyTraderItem(0);
         return {goldSpent:g0-player.gold, price:price, trades:runStats.trades};
     }""")

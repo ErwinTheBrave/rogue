@@ -147,9 +147,16 @@ position tilted by `TORCH_ANG`.
   >1 room), **minus the exit room** — the rift's room is chest-free (mimics
   share the same pool): random open tile, not the exit tile, >=2.5 tiles from
   other non-secret chests, 30 tries; fallback = room center.
+- **One chest per room** (2026-12-18, user: "2 chests should not be in the same
+  room"): each chest remembers its room (`room` tag) and the placement loop
+  keeps drawing rooms until an *empty* one takes the chest — the old code
+  re-rolled a random room per chest and could stack both in one room (the
+  2.5-distance check only spaced them within it). Verified over 600 generated
+  floors: zero shared rooms.
 - **20% chance** of one extra **mimic** chest (disguised, `mimic:true`), >=1.2
-  tiles from existing chests — **floor 3+ only** (the roll is still consumed on
-  floors 1–2 to keep seed determinism intact, it just never places).
+  tiles from existing chests and in a room of its own too — **floor 3+ only**
+  (the roll is still consumed on floors 1–2 to keep seed determinism intact,
+  it just never places).
 
 ## Trader
 

@@ -100,21 +100,42 @@ with sync_playwright() as pw:
       out.wedgeFollowsStat = arcs2.some(r => Math.abs(r - 10*S) < 0.5);
       player.vision = 6.5;
 
-      // 6) enemy inside cone but BEHIND A WALL -> no dot (LOS rule)
+      // 6) enemy inside cone but BEHIND A WALL -> no dot (LOS rule).
+      //    Robust spot search: the old "wall cell with free cells both sides"
+      //    pattern simply does not exist on some valid floors (~20% of random
+      //    seeds found none — e.g. every room pair separated by >=2 rock rows).
+      //    Instead: for any free player cell, walk the 4 cardinals up to vision
+      //    range and take the first free enemy cell whose LOS the game itself
+      //    reports as blocked (same function drawMinimap gates on).
       let spot=null;
-      for(let j=2;j<GH-2&&!spot;j++) for(let i=2;i<GW-3;i++){
-        if(grid[j*GW+i]!==1) continue;
-        if(grid[j*GW+i-1]!==1 && grid[j*GW+i+1]!==1 && grid[j*GW+i+2]!==1){ spot={i,j}; break; }
+      {
+        const g6=(i,j)=>(i<0||j<0||i>=GW||j>=GH)?1:grid[j*GW+i];
+        const sx=player.x,sz=player.z;
+        outer6:
+        for(let k=0;k<4;k++){
+          const [dx,dz]=DIRS[k];
+          for(let j=1;j<GH-1;j++)for(let i=1;i<GW-1;i++){
+            if(grid[j*GW+i]!==0)continue;
+            for(let t=2;t<=6;t++){
+              const ei=i+t*dx,ej=j+t*dz;
+              if(g6(ei,ej)!==0)continue;
+              player.x=i+0.5;player.z=j+0.5;
+              const blocked=!losToCell(ei,ej);
+              player.x=sx;player.z=sz;
+              if(blocked){spot={i,j,k,ei,ej};break outer6;}
+            }
+          }
+        }
       }
       if(spot){
-        const {i,j}=spot;
-        player.x=i-1+0.5; player.z=j+0.5; player.yaw=-Math.PI/2; // facing +X at the wall
-        clearFakes(); fakeEnemy(i+2+0.5, j+0.5);                 // 2 cells beyond the wall, in-cone
-        forceExp(i+2, j);
-        out.walledEnemyInCone = inPlayerVision(i+2+0.5, j+0.5);
+        const {i,j,k,ei,ej}=spot;
+        player.x=i+0.5; player.z=j+0.5; player.yaw=YAW[k];       // facing the wall
+        clearFakes(); fakeEnemy(ei+0.5, ej+0.5);                 // free cell behind the wall, in-cone
+        forceExp(ei, ej);
+        out.walledEnemyInCone = inPlayerVision(ei+0.5, ej+0.5);
         drawMinimap();
-        out.noDotWalled = !isRed(px(i+2+0.5, j+0.5));
-        out.walledLosFalse = !losToCell(i+2, j);
+        out.noDotWalled = !isRed(px(ei+0.5, ej+0.5));
+        out.walledLosFalse = !losToCell(ei, ej);
       } else out.noDotWalled = 'no wall pattern';
 
       clearFakes();

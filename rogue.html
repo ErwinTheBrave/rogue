@@ -1652,38 +1652,51 @@ function genLevel(fl,seedOverride){
     const[eh,ed]=scaleFor(type,fl);
     spawnEnemy(type,x,z,eh,ed);
   }
-  // treasure chests — two per floor, in non-start rooms and NEVER in the
-  // exit room (the rift's room stays chest-free; mimics share the pool)
+  // treasure chests — two per floor, each in its OWN room (never two chests
+  // sharing a room), in non-start rooms and NEVER in the exit room (the
+  // rift's room stays chest-free; mimics share the pool)
   {
     const inExit=r=>exitPos.x>=r.x&&exitPos.x<r.x+r.w&&exitPos.z>=r.y&&exitPos.z<r.y+r.h;
     const base=rooms.length>2?rooms.slice(1):rooms;
     const pool=base.filter(r=>!inExit(r)); // >=1 room always: 2+ exist, exit is one
-    const placeChest=()=>{
-      const r=pool[Math.floor(rng()*pool.length)];
+    const roomTaken=r=>chests.some(c=>!c.secret&&c.room===r);
+    const placeChest=room=>{
       for(let a=0;a<30;a++){
-        const i=r.x+Math.floor(rng()*r.w),j=r.y+Math.floor(rng()*r.h);
+        const i=room.x+Math.floor(rng()*room.w),j=room.y+Math.floor(rng()*room.h);
         if(grid[j*GW+i]!==0)continue;
         if(i===Math.floor(exitPos.x)&&j===Math.floor(exitPos.z))continue;
         if(chests.some(c=>!c.secret&&Math.hypot(c.x-(i+0.5),c.z-(j+0.5))<2.5))continue;
-        chests.push({x:i+0.5,z:j+0.5,opened:false,ph:rng()*6});
+        chests.push({x:i+0.5,z:j+0.5,opened:false,ph:rng()*6,room});
         return true;
       }
       return false;
     };
     let placed=0;
-    for(let n=0;n<2;n++)if(placeChest())placed++;
-    while(placed<2){const r2=pool[(placed+1)%pool.length];chests.push({x:r2.cx,z:r2.cy,opened:false,ph:0});placed++;}
+    for(let n=0;n<2;n++){
+      /* one chest per room: keep drawing rooms until an EMPTY one takes the
+         chest — the old code re-rolled a random room per chest and could
+         stack both in the same room (the 2.5-distance check only spaced
+         them within it). With a 1-room pool (rare 3-room floors) sharing
+         is unavoidable and the fallback below still fills both slots. */
+      for(let t=0;t<pool.length;t++){
+        const r=pool[Math.floor(rng()*pool.length)];
+        if(roomTaken(r))continue;
+        if(placeChest(r)){placed++;break;}
+      }
+    }
+    while(placed<2){const r2=pool.find(r=>!roomTaken(r))||pool[0];chests.push({x:r2.cx,z:r2.cy,opened:false,ph:0,room:r2});placed++;}
     // 20% chance: one extra chest per floor — a mimic in disguise
     // (gated to the mimic's minFloor — floors 1-2 are mimic-free; the roll
     // is still consumed to keep seed determinism unchanged)
     if(rng()<0.2&&fl>=ETYPES.mimic.minFloor){
       for(let a=0;a<30;a++){
         const rr=pool[Math.floor(rng()*pool.length)];
+        if(chests.some(c=>c.room===rr))continue; // the mimic gets its own room too
         const mi=rr.x+Math.floor(rng()*rr.w),mj=rr.y+Math.floor(rng()*rr.h);
         if(grid[mj*GW+mi]!==0)continue;
         if(mi===Math.floor(exitPos.x)&&mj===Math.floor(exitPos.z))continue;
         if(chests.some(c=>Math.hypot(c.x-(mi+0.5),c.z-(mj+0.5))<1.2))continue;
-        chests.push({x:mi+0.5,z:mj+0.5,opened:false,ph:rng()*6,mimic:true});
+        chests.push({x:mi+0.5,z:mj+0.5,opened:false,ph:rng()*6,mimic:true,room:rr});
         break;
       }
     }

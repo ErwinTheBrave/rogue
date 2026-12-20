@@ -347,6 +347,7 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
       <div class="set-row"><span>MAP SIZE</span><div class="set-ctl"><input type="range" id="optMapSize" min="50" max="200" step="5"><b id="optMapSizeVal">100%</b></div></div>
       <div class="set-row"><span>MAP OPACITY</span><div class="set-ctl"><input type="range" id="optMapOpacity" min="20" max="100" step="5"><b id="optMapOpacityVal">100%</b></div></div>
       <div class="set-row"><span>CAMERA SENSITIVITY</span><div class="set-ctl"><input type="range" id="optSens" min="25" max="200" step="5"><b id="optSensVal">100%</b></div></div>
+      <div class="set-row"><span>FIELD OF VIEW</span><div class="set-ctl"><input type="range" id="optFov" min="60" max="100" step="1"><b id="optFovVal">75°</b></div></div>
     </div>
   </div>
   <div class="blink" id="pauseHint" style="margin-top:24px">CLICK TO RESUME</div>
@@ -4267,6 +4268,8 @@ function applyOpts(){
   mapCv.style.opacity=(OPTS.mapOpacity==null?1:OPTS.mapOpacity);
   const se=Math.round(100*(OPTS.sens||1));
   $('optSens').value=se;$('optSensVal').textContent=se+'%';
+  const fv=OPTS.fov||75;  // field of view in degrees (render reads OPTS.fov directly)
+  $('optFov').value=fv;$('optFovVal').textContent=fv+'°';
   fitMap();
 }
 /* pause-menu tabs: CHARACTER / BESTIARY / RUN STATS */
@@ -4705,6 +4708,7 @@ document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreen
 $('optMapSize').addEventListener('input',e=>{e.stopPropagation();OPTS.mapSize=e.target.value/100;saveOpts();applyOpts();});
 $('optMapOpacity').addEventListener('input',e=>{e.stopPropagation();OPTS.mapOpacity=e.target.value/100;saveOpts();applyOpts();});
 $('optSens').addEventListener('input',e=>{e.stopPropagation();OPTS.sens=e.target.value/100;saveOpts();applyOpts();});
+$('optFov').addEventListener('input',e=>{e.stopPropagation();OPTS.fov=+e.target.value;saveOpts();applyOpts();});
 document.querySelectorAll('#pauseOpts .ptab').forEach(b=>{
   b.addEventListener('click',e=>{
     e.stopPropagation();
@@ -5846,7 +5850,7 @@ function render(){
   const bobY=player.moving?Math.sin(player.bobT)*0.035:0;
   const bobX=player.moving?Math.cos(player.bobT*0.5)*0.02:0;
   const yaw=player.yaw+shX,pitch=clamp(player.pitch+shY+shP,-1.5,1.5);
-  const fov=(75+fovKick*9)*Math.PI/180;
+  const fov=((OPTS.fov||75)+fovKick*9)*Math.PI/180;  // SETTINGS → FIELD OF VIEW (+ dash kick)
   const proj=M4.persp(fov,VW/VH,0.05,70);
   const eye=[player.x+bobX,EYE+bobY,player.z];
   const view=buildView(eye,yaw,pitch);

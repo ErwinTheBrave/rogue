@@ -1864,9 +1864,9 @@ function genLevel(fl,seedOverride){
         secretPortals.push({x:cx,z:cz,door});
       }else if(fl>=ETYPES['stone-golem'].minFloor-4){
         /* golem nest: stone golem from its own minFloor-4 (early-floor
-           protection); the steel golem replaces it from its own minFloor (18) on */
+           protection); the steel golem replaces it from its OWN minFloor-4 (f14) on */
         door.reward='golem';
-        spawnEnemy(fl>=ETYPES['steel-golem'].minFloor?'steel-golem':'stone-golem',cx,cz);
+        spawnEnemy(fl>=ETYPES['steel-golem'].minFloor-4?'steel-golem':'stone-golem',cx,cz);
       }else{
         // no golem nests until golem minFloor-4 (early-floor protection):
         // a rolled nest becomes a treasure chest instead

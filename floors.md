@@ -124,7 +124,7 @@ get a dense coat (64 tufts/face, dark green) over ×0.72-darkened stone; the 13%
 gets a sparse one (≈29 tufts/face) over plain stone — no tint anywhere. **Reward roll:** 50% treasure chest (`secret:true`),
 25% hidden rift (`secretPortals`, a secret exit), 25% golem nest (spawns a golem
  at base stats, level = the golem's minFloor — a **stone golem**, or a **steel golem**
- from floor 18 on). **Nests need stone golem minFloor−4
+ from floor 14 on, its own minFloor−4). **Nests need stone golem minFloor−4
  (floor 6)** — below that a rolled nest becomes a
 treasure chest instead (early-floor protection; so 1–5 roll chest 75% / rift
 25%). `runStats.secretsMade++`.

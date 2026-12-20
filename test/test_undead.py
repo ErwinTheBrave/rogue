@@ -86,7 +86,9 @@ with sync_playwright() as pw:
           window.reproFloor(s*37+fl, fl); floorNum = fl;
           for(const e of enemies){
             const t = ETYPES[e.type];
-            if(t && t.replaces && e.type !== 'skeleton' && fl < t.minFloor) out.earlyUndead++;
+            // steel-golem excluded: secret-nest spawns intentionally beat its
+            // f18 roster minFloor from f14 (covered by stgF14/noStgF13 below)
+            if(t && t.replaces && e.type !== 'skeleton' && e.type !== 'steel-golem' && fl < t.minFloor) out.earlyUndead++;
             if(e.type === 'skeleton' && fl < 10) out.earlyUndead++;
           }
         }
@@ -145,10 +147,21 @@ with sync_playwright() as pw:
       out.sgF17 = hasAny(17, ['stone-golem']);
       out.noSgF18 = !hasAny(18, ['stone-golem']);
       out.stgF18 = hasAny(18, ['steel-golem']);
-      out.noStgF17 = !hasAny(17, ['steel-golem']);
-      // nests included: a steel golem must never appear below f18 (roster or nest)
+      // nests gate the steel golem from its own minFloor-4 (f14) — below the
+      // f18 roster takeover it can still appear via secret-chamber nests, so
+      // scan more seeds (nest roll is 25% of chambers)
+      const hasAnyMany = (fl, types, n) => {
+        for(let s=1;s<=n;s++){
+          window.reproFloor(s*41+fl, fl); floorNum = fl;
+          if(enemies.some(e => types.includes(e.type))) return true;
+        }
+        return false;
+      };
+      out.stgF14 = hasAnyMany(14, ['steel-golem'], 40);
+      out.noStgF13 = !hasAnyMany(13, ['steel-golem'], 40);
+      // nests included: a steel golem must never appear below f14 (roster or nest)
       let stgEarly = 0;
-      for(const fl of [6,8,10,12,15,17]){
+      for(const fl of [6,8,10,12,13]){
         for(let s=1;s<=4;s++){
           window.reproFloor(s*53+fl, fl); floorNum = fl;
           for(const e of enemies) if(e.type === 'steel-golem') stgEarly++;
@@ -209,8 +222,9 @@ with sync_playwright() as pw:
     chk('steel golem: 700hp/270dmg armor 30/marmor 25, LV 18', res.get('stgStats'))
     chk('golem XP: stone 200 / steel 350', res.get('stgXp'))
     chk('f17: stone golem still in roster', res.get('sgF17'))
-    chk('f18: steel golem replaces stone golem', res.get('noSgF18') and res.get('stgF18') and res.get('noStgF17'))
-    chk('no steel golem below f18 (nests included)', res.get('stgEarly') == 0)
+    chk('f18: steel golem replaces stone golem in roster', res.get('noSgF18') and res.get('stgF18'))
+    chk('nests roll the steel golem from f14 (minFloor-4)', res.get('stgF14') and res.get('noStgF13'))
+    chk('no steel golem below f14 (nests included)', res.get('stgEarly') == 0)
     chk('bestiary icons draw for all undead + golems', res.get('icons'))
     chk('no page errors', not errs)
 

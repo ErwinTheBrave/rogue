@@ -28,7 +28,7 @@ as-is; prose sections are documentation, not synced).
 | `phantom` | Phantom | **240** | **150** | 0 | 0 | 10 | 6 | 0.4 | 3.6 | 1.35 | 0.25 | 0.6 | 17 | 255 | 0.80×0.95 | 1.1 | Melee: vengeful spirit, fast + evasive — **replaces goblin assassins** (and the container ambush) from its minFloor |
 | `wraith` | Wraith | **100** | **0** | **50** | 0 | 8 | 2 | 0.4 | 2.8 | 7.5 (min 3.2) | 0.5 | 1.5 | 7 | 120 | 0.72×0.95 | 1.1 | Ranged: spectral bolts, projSpeed 4.3, hovers 0.34, alpha 0.92, keeps its distance; 40% evasion; whole hit is magic damage |
 | `stone-golem` | Stone Golem | **400** | **160** | 0 | 0 | 20 | 15 | 0 | 1.75 | 1.85 | 0.5 | 1.1 | 10 | 200 | 1.50×1.60 | 0.22 | Knockback-proof juggernaut, drops loot |
-| `steel-golem` | Steel Golem | **700** | **270** | 0 | 0 | 30 | 25 | 0 | 1.9 | 1.9 | 0.5 | 1.1 | 18 | 350 | 1.50×1.60 | 0.15 | Melee: steel juggernaut — **replaces stone golems** (roster + nests) from its minFloor |
+| `steel-golem` | Steel Golem | **700** | **270** | 0 | 0 | 30 | 25 | 0 | 1.9 | 1.9 | 0.5 | 1.1 | 18 | 350 | 1.50×1.60 | 0.15 | Melee: steel juggernaut — **replaces stone golems** in the roster from its minFloor; **golem nests** roll it from its minFloor−4 (f14) |
 | `mimic` | Mimic | **300** | **70** | **50** | 0 | 10 | 10 | 0 | 3.2 | 1.45 | 0.2 | 1.0 | 5 | 175 | 0.90×0.85 | 0.55 | A chest that bites — fast, brutal, guards real loot; every bite is a mixed 70 physical + 50 magical hit |
 
 ### Armor
@@ -117,13 +117,13 @@ weight, new body (the replaced type simply stops spawning):
 | 15 | goblin shaman (`shaman` 5) | **necromancer** (5) |
 | 16 | orc + orc captain (`orc` 5 + `captain` 5) | **death knight** (10 — combined weight) |
 | 17 | goblin assassin (`assassin` 5) | **phantom** (5) — also replaces him in crates/urns |
-| 18 | stone golem (`stone-golem` 8) | **steel golem** (8 — inherits the stone golem's full weight; **nests roll it too** from f18) |
+| 18 | stone golem (`stone-golem` 8) | **steel golem** (8 — inherits the stone golem's full weight; **nests roll it too** from f14) |
 
 Mechanics: the `replaces` field on the ETYPES entry (code-only, like `ranged`); `genLevel`
 filters the replaced types out of the weighted mix and appends the replacing type with the summed
 weight once `fl >= minFloor`. The container ambush chain is imp → **assassin** (f9) → **phantom**
 (f17). Secret-chamber golem nests use the same rule: stone golem from its minFloor−4 (f6),
-**steel golem from f18**.
+**steel golem from its own minFloor−4 (f14)**.
 
 ### Necromancer summons
 
@@ -209,7 +209,7 @@ floors 1–4 are mimic-free; the roll is still consumed to keep seed determinism
 ambush bonus was removed), instantly in `chase` state with no windup grace (`atkCd` 0.3) — it ambushed you.
 - **Golem nests** in secret chambers (25% of chambers roll chest / portal / golem nest);
 nests only from **stone golem minFloor−4 (floor 6)** — below that a rolled nest becomes a chest.
-From **floor 18** (steel golem's own minFloor) a nest rolls a **steel golem** instead.
+From **floor 14** (steel golem's own minFloor−4) a nest rolls a **steel golem** instead — it can even appear below its f18 minFloor via nests.
 - **Orc Captain damage aura:** every enemy within **5 tiles** (the captain itself included) attacks
 for **+10%** damage — `captainAura()` takes the **max** aura value, so multiple captains never
 stack. Applied at attack time to the `dmg`/`dmg2`/`dmg3` parts (melee windup hits and projectile parts).
@@ -238,7 +238,7 @@ burst sfx/sparks, type-tinted burst + toast per monster.
 
 - Mimic card hidden until a mimic is revealed on the current floor (`mimicSeenFloor`).
 - Stone/steel golem cards hidden below their own minFloor until the floor's secret golem nest is
-found (`golemNestSeenFloor`); from floor 10 the stone golem is always shown.
+found (`golemNestSeenFloor`; from f14 a nest can even be a steel golem, revealing its card below f18); from floor 10 the stone golem is always shown.
 - Both flags reset per floor in `genLevel`.
 - Each card shows a dedicated 128px portrait from `enemyIcon(key)` (cached in `ENEMY_ICONS`), not the 64px world sprite — the mimic gets its own chest-with-teeth art instead of borrowing the goblin's. Exported as `assets/enemy_<key>.png` by `export_icons.py`.
 - Cards always show **base stats** — enemies no longer scale with floor, and each world enemy's level (= its type's minFloor) is visible above its HP bar.

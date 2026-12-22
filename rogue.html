@@ -4172,6 +4172,7 @@ function buyTraderItem(i){
       player.skillOrder.push(s.id);player.skillCd[s.id]=0;player.skillLv[s.id]=1;
       buildSkillBar();refreshSkillbar();
       toast('Learned '+SKPARAMS[s.id].name+' for '+tp+' gold','gold');
+      renderTrade(); // refresh the shop card so it shows SOLD, not a dead BUY button
     }else{
       // bar full → replacement prompt on top of the shop FIRST: the gold is
       // only spent when the player picks a skill to replace, and KEEP ALL FIVE

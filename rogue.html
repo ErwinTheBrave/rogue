@@ -350,7 +350,9 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
       <div class="set-row"><span>FIELD OF VIEW</span><div class="set-ctl"><input type="range" id="optFov" min="60" max="100" step="1"><b id="optFovVal">75°</b></div></div>
     </div>
   </div>
-  <div class="blink" id="pauseHint" style="margin-top:24px">CLICK TO RESUME</div>
+  <div style="display:flex;gap:calc(14px*var(--us));margin-top:calc(22px*var(--us))">
+    <div class="pbtn" id="pauseResume" style="color:#171225;background:linear-gradient(180deg,#f4d97e,#d9a93f);border-color:#f0d27a;font-weight:bold">RESUME</div>
+  </div>
 </div>
 <div id="deathOv" class="overlay dead hidden">
   <h1>YOU DIED</h1>
@@ -4301,7 +4303,8 @@ document.addEventListener('pointerlockchange',()=>{
   }
 });
 $('title').addEventListener('click',()=>{initAudio();startGame();});
-$('pauseOv').addEventListener('click',()=>{paused=false;wantPause=false;$('pauseOv').classList.add('hidden');closeStatsWin();lockPointer();});
+// resume is now an explicit single button — clicking the overlay no longer resumes
+$('pauseResume').addEventListener('click',e=>{e.stopPropagation();paused=false;wantPause=false;$('pauseOv').classList.add('hidden');closeStatsWin();lockPointer();});
 
 /* ---- pause menu options ---- */
 function applyOpts(){

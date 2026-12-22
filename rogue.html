@@ -387,7 +387,6 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
     <div class="pbtn" id="riftGo" style="color:#171225;background:linear-gradient(180deg,#f4d97e,#d9a93f);border-color:#f0d27a;font-weight:bold">DESCEND</div>
   </div>
 </div>
-<div id="fpsEl">
 <div id="fpsEl"></div>
 <div id="err"></div>
 <script>
@@ -4257,7 +4256,7 @@ function openSecretDoor(d){
 
 /* ============================ INPUT ============================== */
 const keys={};
-let mouseDown=false,wantPause=false;
+let mouseDown=false,wantPause=false,lookGrace=0;
 addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(riftAsk){ /* portal confirmation swallows all input: Enter/E descend, Escape stay */
@@ -4284,6 +4283,10 @@ document.addEventListener('mousemove',e=>{
   // locked = always look; unlocked = drag-look fallback (hold any button)
   const locked=document.pointerLockElement===canvas;
   if(!locked&&e.buttons===0)return;
+  // browsers deliver one huge warp-sized movement spike on the first event after
+  // (re)acquiring pointer lock — resuming from pause used to snap the camera there
+  if(performance.now()<lookGrace)return;
+  if(Math.abs(e.movementX)>300||Math.abs(e.movementY)>300)return;  // teleport spike guard
   const sens=0.0022*(OPTS.sens||1);  // SETTINGS → CAMERA SENSITIVITY
   player.yaw-=e.movementX*sens;
   player.pitch=clamp(player.pitch-e.movementY*sens,-1.45,1.45);
@@ -4293,7 +4296,8 @@ document.addEventListener('pointerlockchange',()=>{
   if(document.pointerLockElement!==canvas){
     if(mode==='play'&&!chestOpen){wantPause=true;paused=true;$('pauseOv').classList.remove('hidden');renderPlayerCard();}
   }else{
-    paused=false;wantPause=false;$('pauseOv').classList.add('hidden');closeStatsWin();
+    paused=false;wantPause=false;lookGrace=performance.now()+180;  // swallow the lock-acquire warp spike
+    $('pauseOv').classList.add('hidden');closeStatsWin();
   }
 });
 $('title').addEventListener('click',()=>{initAudio();startGame();});

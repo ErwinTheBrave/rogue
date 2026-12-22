@@ -4539,9 +4539,9 @@ function renderPlayerCard(){
       '<span class="skname">'+p.name+'</span>'+
       '<div class="sktip"><div class="tk-name" style="color:'+s.col+'">'+p.name+(lv>1?' \u00b7 LV '+lv:'')+'</div>'+
         '<div class="tk-desc">'+dico(p.desc)+'</div>'+
-        '<div class="tk-nums">MP '+p.mp+(skStatNums(player.skillOrder[i])?' \u00b7 '+skStatNums(player.skillOrder[i]):'')+'</div>'+
+        '<div class="tk-nums">MP '+p.mp+(skStatNums(player.skillOrder[i],true)?' \u00b7 '+skStatNums(player.skillOrder[i],true):'')+'</div>'+
         '<div class="tk-meta"><span>SLOT <b>'+(i+1)+'</b></span><span>RARITY <b style="color:'+rc+'">'+p.rar.toUpperCase()+'</b></span><span>CD <b class="cd">'+((p.cd*player.skillCdMul).toFixed(1))+'s</b></span>'+
-        '<span>EFFECT \u00b7 <b>\u00d7'+skLvl(player.skillOrder[i]).toFixed(2)+'</b></span></div></div></div>';
+        '<span>LV <b>'+skLvl(player.skillOrder[i])+'</b></span></div></div></div>';
   }
   if(!skHtml)skHtml='<div class="sw-empty">NO SKILLS YET \u2014 TREASURE CHESTS HIDE THEM</div>';
   const skillsHtml='<div class="skwrap">'+
@@ -5133,12 +5133,25 @@ const SKPARAMS={
 /* numeric effect stats per skill — the single source for the numbers shown on
    chest loot cards, wizard shop cards and the pause-menu skill tooltip.
    healPct is a share of max HP: mend heals once, soulharvest per soul reaped. */
-function skStatNums(id){
+function skStatNums(id,act){
   const P=SKPARAMS[id];if(!P)return'';
   const a=[];
-  if(P.dmg!=null)a.push('DMG '+P.dmg+(P.dmgPerLv?' <span style="opacity:.55">+'+P.dmgPerLv+'/LV</span>':''));
-  if(P.mult!=null)a.push('DMG \u00d7'+P.mult.toFixed(1));
-  if(P.healPct!=null)a.push('HEAL '+Math.round(P.healPct*100)+'%'+(P.dmg!=null?'/SOUL':''));
+  /* act=true (pause menu): numbers resolved at the CURRENT player state — spell
+     dmg scales with level/dmgMul/skill level, mult skills with the equipped
+     weapon's average roll, heals with max HP. act=false: base sheet values. */
+  if(P.dmg!=null){
+    if(act)a.push('DMG '+Math.round((P.dmg+player.level*(P.dmgPerLv||0))*player.dmgMul*skLvl(id)));
+    else a.push('DMG '+P.dmg+(P.dmgPerLv?' <span style="opacity:.55">+'+P.dmgPerLv+'/LV</span>':''));
+  }
+  if(P.mult!=null){
+    if(act)a.push('DMG '+Math.round((player.baseDmg+player.dmgAdd/2)*P.mult*player.dmgMul*skLvl(id))+' <span style="opacity:.55">/HIT</span>');
+    else a.push('DMG \u00d7'+P.mult.toFixed(1));
+  }
+  /* healPct is a share of max HP: mend heals once, soulharvest per soul reaped */
+  if(P.healPct!=null){
+    if(act)a.push('HEAL '+Math.round(player.maxhp*P.healPct*skLvl(id))+(P.dmg!=null?'/SOUL':''));
+    else a.push('HEAL '+Math.round(P.healPct*100)+'%'+(P.dmg!=null?'/SOUL':''));
+  }
   if(P.burn!=null)a.push('BURN '+P.burn+'s');
   if(P.slow!=null)a.push('SLOW '+P.slow+'s');
   if(P.len!=null)a.push('LEN '+P.len+' \u00d7 W '+P.width);

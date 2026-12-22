@@ -3579,6 +3579,33 @@ function puIcon(id){
       L(32,4,32,12,3,'#b98fff');L(10,14,16,20,3,'#b98fff');L(54,14,48,20,3,'#b98fff');
       P([6,38,32,22,58,38,32,54],'#d8dce8');
       C(32,38,9,'#6a3ac9');C(32,38,4,'#10131c');C(35,35,1.8,'#ffffff');break;
+    case 'sham': // three-leaf clover — the luck common
+      C(32,17,10,'#4fae4f');C(20,30,10,'#4fae4f');C(44,30,10,'#4fae4f');
+      C(29,14,3,'#7fd47a');C(17,27,3,'#7fd47a');C(41,27,3,'#7fd47a');
+      L(32,38,35,58,4,'#3a7a34');break;
+    case 'veil': // pale hooded cloak, void face + glint eyes — the evasion common
+      P([32,6,46,16,52,56,12,56,18,16],'#c7cfdf');
+      P([32,6,40,12,42,26,32,32,22,26,24,12],'#8b93a8');
+      P([32,14,38,18,38,26,32,30,26,26,26,18],'#1c2030');
+      C(29,22,2,'#9fe4ff');C(35,22,2,'#9fe4ff');
+      C(32,38,3.5,'#e8c66a');break;
+    case 'shade': // tattered void shroud with violet eyes — the evasion magic
+      c.fillStyle='#3a2f5e';
+      c.beginPath();c.moveTo(32,6);c.lineTo(50,20);c.lineTo(54,52);c.lineTo(46,46);c.lineTo(40,56);
+      c.lineTo(32,48);c.lineTo(24,56);c.lineTo(18,46);c.lineTo(10,52);c.lineTo(14,20);c.closePath();c.fill();
+      P([32,12,42,20,42,32,32,38,22,32,22,20],'#241c40');
+      C(28,26,2.5,'#c77dff');C(36,26,2.5,'#c77dff');break;
+    case 'fort': // gold coin stamped with a clover — the luck rare
+      C(32,32,24,'#c9a24a');C(32,32,20,'#e8c66a');
+      C(32,27,4.5,'#a8791f');C(27,33,4.5,'#a8791f');C(37,33,4.5,'#a8791f');
+      L(32,36,34,46,3,'#a8791f');
+      C(21,19,3.5,'#f7e9ae');break;
+    case 'ghost': // ghost trailing speed lines — the evasion epic
+      c.fillStyle='#dfe8f4';
+      c.beginPath();c.moveTo(16,56);c.lineTo(16,30);c.arc(32,30,16,Math.PI,0);c.lineTo(48,56);
+      c.lineTo(42,50);c.lineTo(36,56);c.lineTo(30,50);c.lineTo(24,56);c.closePath();c.fill();
+      C(26,28,3,'#1c2030');C(38,28,3,'#1c2030');
+      L(3,20,11,20,3,'#7ce8ff');L(1,32,9,32,3,'#7ce8ff');L(3,44,11,44,3,'#7ce8ff');break;
     default:
       C(32,32,18,'#8b93a8');C(32,32,10,'#cfd6e6');
   }

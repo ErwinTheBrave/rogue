@@ -317,6 +317,35 @@ with sync_playwright() as pw:
     chk('poison: stacks expire after 5s', poi.get('expired'))
     chk('poison: marmor mitigates like magic (~15 of 25)', 14 <= poi.get('mitigated', 0) <= 16)
 
+    # --- assassin poison only applies on LANDED hits (hurtPlayer returns landed) ---
+    poiapply = pg.evaluate("""() => {
+      paused = true;
+      player.maxhp = 1000; player.hp = 1000; player.poison.length = 0;
+      const strike = (ev, inv) => {
+        enemies.length = 0;
+        spawnEnemy('assassin', player.x+0.8, player.z);
+        const e = enemies[0];
+        e.state='windup'; e.wd = ETYPES.assassin.wd; e.wt = e.wd - 0.01; // next tick completes the swing
+        player.evasion = ev; player.invuln = inv;
+        const pre={ev:player.evasion,inv:player.invuln,mode:mode,paused:paused};
+        updateEnemies(0.05);
+        player.evasion = 0; player.invuln = 0;
+        return {stacks: player.poison.length, dmg: Math.round(1000 - player.hp), pre, postEv:player.evasion, mode2:mode};
+      };
+      const origHP = hurtPlayer; window.__log = [];
+      hurtPlayer = function(parts,src){ const r0 = {ev:player.evasion,inv:player.invuln,mode:mode,parts:JSON.stringify(parts)}; const r = origHP(parts,src); window.__log.push({r0:r,ret:r,hp:Math.round(player.hp)}); return r; };
+      const evaded = strike(1, 0);  // evasion 100% -> MISS
+      const iframed = strike(0, 1); // i-frames nullify the hit
+      const hit = strike(0, 0);     // clean hit lands
+      player.poison.length = 0; player.hp = player.maxhp;
+      hurtPlayer = origHP;
+      return {evaded, iframed, hit, log: window.__log};
+    }""")
+    print('DBG', poiapply)
+    chk('assassin poison: evaded (MISS) hit applies no stack', poiapply['evaded']['stacks'] == 0 and poiapply['evaded']['dmg'] == 0)
+    chk('assassin poison: i-framed hit applies no stack', poiapply['iframed']['stacks'] == 0 and poiapply['iframed']['dmg'] == 0)
+    chk('assassin poison: landed hit applies one stack + damage', poiapply['hit']['stacks'] == 1 and poiapply['hit']['dmg'] > 0)
+
     # --- shaman heal pulse behaviour: driven through updateEnemies directly ---
     heal = pg.evaluate("""() => {
       paused = false;

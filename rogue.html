@@ -5365,14 +5365,16 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
   }
 }
 function damagePlayer(dmg,src,dtype){ hurtPlayer([[dmg,dtype||'physical']],src); }
+/* returns true when the hit actually landed (damage applied) — callers that
+   chain effects off a landed hit (assassin poison stack) gate on this */
 function hurtPlayer(parts,src){
-  if(player.invuln>0||mode!=='play')return;
+  if(player.invuln>0||mode!=='play')return false;
   /* evasion stat: chance to dodge the hit entirely — no damage, no thorns, no i-frames.
      Mixed attacks (mimic: physical bite + magical burst) roll ONCE for the whole attack */
   if(player.evasion>0&&rng()<Math.min(player.evasion,0.9)){
     spawnDmgScreen('MISS','miss');
     sfx('dodge');
-    return;
+    return false;
   }
   /* per part: difficulty mod → armor (physical) / marmor (magical) → thorns reflect
      physical parts only. One i-frame window and one HP float for the summed total */
@@ -5393,6 +5395,7 @@ function hurtPlayer(parts,src){
   setTimeout(()=>{vigEl.style.opacity=0;},120);
   spawnDmgScreen(dmg,'hurt');
   if(player.hp<=0)playerDeath(src);
+  return true;
 }
 /* shared death path — direct hits (hurtPlayer) AND poison DoT both funnel here:
    one revive check, one death screen. src=null (poison) -> "THE DUNGEON" */
@@ -5767,9 +5770,10 @@ function updateEnemies(dt){
           if(e.dmg>0)parts.push([e.dmg*am*cm,'physical']);
           if(e.dmg2>0)parts.push([e.dmg2*am*cm,'magical']);
           if(e.dmg3>0)parts.push([e.dmg3*am*cm,'chaos']);
-          hurtPlayer(parts,e);
-          /* goblin assassin: every landed hit pushes one poison stack */
-          if(t.poisonDps)player.poison.push(t.poisonDur);
+          const landed=hurtPlayer(parts,e);
+          /* goblin assassin: every LANDED hit pushes one poison stack —
+             an evaded (MISS) or i-framed swing never applies poison */
+          if(landed&&t.poisonDps)player.poison.push(t.poisonDur);
         }
       }
     }

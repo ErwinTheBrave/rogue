@@ -378,6 +378,16 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
   <div class="sub" id="tradeSub"></div>
   <div id="tradeBody"></div>
 </div>
+<div id="riftOv" class="overlay hidden">
+  <h1 style="font-size:calc(34px*var(--us));letter-spacing:calc(12px*var(--us));text-indent:calc(12px*var(--us))">LEAVE NOW?</h1>
+  <div class="sub" id="riftSub"></div>
+  <div class="stats" id="riftList"></div>
+  <div style="display:flex;gap:calc(14px*var(--us));margin-top:calc(6px*var(--us))">
+    <div class="pbtn" id="riftStay">STAY</div>
+    <div class="pbtn" id="riftGo" style="color:#171225;background:linear-gradient(180deg,#f4d97e,#d9a93f);border-color:#f0d27a;font-weight:bold">DESCEND</div>
+  </div>
+</div>
+<div id="fpsEl">
 <div id="fpsEl"></div>
 <div id="err"></div>
 <script>
@@ -2301,6 +2311,7 @@ let runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,sec
 function newRunStats(){runStats={kills:{},chests:0,mimics:0,potions:0,crystals:0,secretsFound:0,secretsMade:0,gold:0,trades:0,smashed:0};}
 let hitstop=0,shake=0,fovKick=0,tGlobal=0;
 let transition=null;        // {t,phase}
+let riftAsk=false,portalCool=0;  // portal confirmation overlay + re-trigger cooldown after STAY
 let fieldTimer=0;
 
 /* THE PLAYER FACTORY. A run starts from a BRAND-NEW object, never from a reset
@@ -4249,6 +4260,11 @@ const keys={};
 let mouseDown=false,wantPause=false;
 addEventListener('keydown',e=>{
   keys[e.code]=true;
+  if(riftAsk){ /* portal confirmation swallows all input: Enter/E descend, Escape stay */
+    if(e.code==='Enter'||e.code==='KeyE')closeRiftAsk(true);
+    else if(e.code==='Escape')closeRiftAsk(false);
+    return;
+  }
   if(e.code==='ShiftLeft'||e.code==='ShiftRight')tryDash();
   const dsk=/^(?:Digit|Numpad)([1-5])$/.exec(e.code);
   if(dsk)useSkill(+dsk[1]-1);
@@ -5525,11 +5541,7 @@ function updatePlayer(dt){
   if(!transition){
     let onPortal=Math.hypot(player.x-exitPos.x,player.z-exitPos.z)<0.75;
     if(!onPortal)for(const sp of secretPortals){if(Math.hypot(player.x-sp.x,player.z-sp.z)<0.75){onPortal=true;break;}}
-    if(onPortal){
-      sfx('rift');
-      transition={t:0,phase:0};
-      fadeEl.style.opacity=1;
-    }
+    if(onPortal&&portalCool<=0)openRiftAsk();  /* confirm before descending — in case something was left behind */
   }
   // pickups
   const MAG_R=2.2; /* magnet radius: pickups drift to the player only while they can still be taken */
@@ -6724,6 +6736,7 @@ function backToTitle(){
   document.exitPointerLock&&document.exitPointerLock();
   mouseDown=false;for(const k in keys)delete keys[k];
   paused=false;chestOpen=false;tradeOpen=false;transition=null;hitstop=0;
+  riftAsk=false;portalCool=0;$('riftOv').classList.add('hidden');
   $('chestOv').classList.add('hidden');
   $('tradeOv').classList.add('hidden');
   $('chestPrompt').style.display='none';
@@ -6761,6 +6774,36 @@ function startGame(){
   lockPointer();
   toast('Find the cyan rift and descend','cyan');
 }
+/* portal confirmation: list what is still on this floor, then DESCEND or STAY */
+function openRiftAsk(){
+  if(riftAsk||transition)return;
+  riftAsk=true;paused=true;
+  chestOpen=true;  /* also suppresses the pause menu when we drop pointer lock below */
+  if(document.exitPointerLock)document.exitPointerLock();
+  const foes=enemies.filter(e=>e.state!=='dead').length;
+  const ch=chests.filter(c=>!c.opened).length;
+  const ct=containers.length;  /* smashed crates/urns are spliced out */
+  const pk=pickups.length;
+  const rows=[];
+  if(foes)rows.push(foes+' ENEM'+(foes===1?'Y':'IES')+' STILL ROAM');
+  if(ch)rows.push(ch+' CHEST'+(ch===1?'':'S')+' UNOPENED');
+  if(ct)rows.push(ct+' CRATE'+(ct===1?'':'S')+' / URN'+(ct===1?'':'S')+' UNSMASHED');
+  if(pk)rows.push(pk+' LOOT DROP'+(pk===1?'':'S')+' ON THE GROUND');
+  $('riftSub').textContent='FLOOR '+floorNum+' · THE RIFT PULLS YOU DOWN';
+  $('riftList').innerHTML=rows.length?rows.map(r=>'<div>'+r+'</div>').join(''):'<div style="color:#8fd8a0">ALL CLEAR — NOTHING LEFT BEHIND</div>';
+  $('riftOv').classList.remove('hidden');
+  sfx('rift');
+}
+function closeRiftAsk(go){
+  if(!riftAsk)return;
+  $('riftOv').classList.add('hidden');
+  riftAsk=false;paused=false;chestOpen=false;
+  portalCool=1.2;  /* standing on the rift must not re-trigger instantly after STAY */
+  lockPointer();
+  if(go){sfx('rift');transition={t:0,phase:0};fadeEl.style.opacity=1;}
+}
+$('riftGo').addEventListener('click',e=>{e.stopPropagation();closeRiftAsk(true);});
+$('riftStay').addEventListener('click',e=>{e.stopPropagation();closeRiftAsk(false);});
 function descend(){
   floorNum++;
   player.hp=Math.min(player.maxhp,player.hp+15);
@@ -6786,6 +6829,7 @@ function frame(now){
   fovKick*=Math.exp(-8*rdt);
   if(mode==='play'&&!paused){
     if(!chestOpen)runTime+=rdt;  // run timer ticks only in the dungeon (not loot/trade screens)
+    if(portalCool>0)portalCool-=rdt;  /* portal-confirm re-trigger cooldown */
     if(transition){
       transition.t+=rdt;
       if(transition.phase===0&&transition.t>0.36){

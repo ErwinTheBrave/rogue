@@ -4256,7 +4256,7 @@ function openSecretDoor(d){
 
 /* ============================ INPUT ============================== */
 const keys={};
-let mouseDown=false,wantPause=false,lookGrace=0;
+let mouseDown=false,wantPause=false,lookSkip=0;
 addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(riftAsk){ /* portal confirmation swallows all input: Enter/E descend, Escape stay */
@@ -4283,9 +4283,9 @@ document.addEventListener('mousemove',e=>{
   // locked = always look; unlocked = drag-look fallback (hold any button)
   const locked=document.pointerLockElement===canvas;
   if(!locked&&e.buttons===0)return;
-  // browsers deliver one huge warp-sized movement spike on the first event after
-  // (re)acquiring pointer lock — resuming from pause used to snap the camera there
-  if(performance.now()<lookGrace)return;
+  // browsers deliver one warp-sized movement spike on the first event after
+  // (re)acquiring pointer lock — skip exactly that one event, no time dead-zone
+  if(locked&&lookSkip>0){lookSkip=0;return;}
   if(Math.abs(e.movementX)>300||Math.abs(e.movementY)>300)return;  // teleport spike guard
   const sens=0.0022*(OPTS.sens||1);  // SETTINGS → CAMERA SENSITIVITY
   player.yaw-=e.movementX*sens;
@@ -4296,7 +4296,7 @@ document.addEventListener('pointerlockchange',()=>{
   if(document.pointerLockElement!==canvas){
     if(mode==='play'&&!chestOpen){wantPause=true;paused=true;$('pauseOv').classList.remove('hidden');renderPlayerCard();}
   }else{
-    paused=false;wantPause=false;lookGrace=performance.now()+180;  // swallow the lock-acquire warp spike
+    paused=false;wantPause=false;lookSkip=1;  // swallow the lock-acquire warp spike (first event only)
     $('pauseOv').classList.add('hidden');closeStatsWin();
   }
 });

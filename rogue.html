@@ -358,7 +358,9 @@ body.touch .skl:active{background:rgba(60,90,130,.5)}
   <h1>YOU DIED</h1>
   <div class="sub">THE DUNGEON KEEPS YOUR BONES</div>
   <div class="stats" id="deathStats"></div>
-  <div class="blink">CLICK TO RETURN TO TITLE</div>
+  <div style="display:flex;gap:calc(14px*var(--us));margin-top:calc(22px*var(--us));justify-content:center">
+    <div class="pbtn" id="deathBack" style="color:#171225;background:linear-gradient(180deg,#f4d97e,#d9a93f);border-color:#f0d27a;font-weight:bold">RETURN TO TITLE</div>
+  </div>
 </div>
 <div id="chestOv" class="overlay hidden">
   <h1 style="font-size:calc(30px*var(--us));letter-spacing:calc(10px*var(--us))">POWER UNLOCKED</h1>
@@ -4770,7 +4772,8 @@ document.querySelectorAll('#pauseOpts .ptab').forEach(b=>{
 $('swPanel').addEventListener('click',e=>e.stopPropagation());
 $('settingsPanel').addEventListener('click',e=>e.stopPropagation());
 applyOpts();
-$('deathOv').addEventListener('click',()=>{backToTitle();});
+// return to title is now an explicit single button — clicking the overlay no longer does anything
+$('deathBack').addEventListener('click',e=>{e.stopPropagation();backToTitle();});
 
 /* ========================= TOUCH CONTROLS ========================= */
 // touch-capable != touch device: touchscreen PCs have maxTouchPoints>0 but a fine pointer.

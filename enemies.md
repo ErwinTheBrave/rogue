@@ -11,13 +11,13 @@ as-is; prose sections are documentation, not synced).
 | key | display | HP | DMG | magic DMG | chaos DMG | armor | magic armor | evasion | speed | attack range | windup (s) | cooldown (s) | minFloor | XP formula | size (w×h) | kb resist | notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `grunt` | Goblin | **70** | **30** | 0 | 0 | 4 | 2 | 0 | 2.5 | 1.25 | 0.3 | 0.7 | 1 | 25 | 0.85×0.95 | 1.0 | Common fodder — dangerous in numbers |
-| `imp` | Imp | **50** | **15** | **10**| 0 | 2 | 4 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | 25 | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast |
+| `imp` | Imp | **50** | **15** | **10**| 0 | 2 | 4 | 0 | 3.5 | 1.05 | 0.2 | 0.5 | 1 | 25 | 0.65×0.76 | 1.35 | Tiny, fragile, painfully fast; out of the floor mix from the assassin's minFloor (f9) on |
 | `archer` | Goblin Archer | **55** | **25** | 0 | 0 | 2 | 3 | 0.15 | 2.6 | 6.5 (min 2.6) | 0.45 | 1.2 | 3 | 40 | 0.80×0.92 | 1.0 | Ranged: looses physical arrows, projSpeed 7.5, keeps its distance; 15% evasion |
 | `hobgoblin` | Hobgoblin | **130** | **55** | 0 | 0 | 8 | 5 | 0 | 2.4 | 1.3 | 0.4 | 0.95 | 4 | 60 | 0.95×1.05 | 0.75 | Armored goblin — heavy plate, solid melee bruiser |
 | `shaman` | Goblin Shaman | **100** | **0** | **35** | 0 | 3 | 8 | 0 | 2.5 | 6.0 (min 3.0) | 0.5 | 1.4 | 6 | 80 | 0.80×0.95 | 1.0 | Ranged: magic bolts (projSpeed 5.0, whole hit is magic damage), keeps its distance; **heal pulse**: every 1s heals every enemy within 5 (itself included) by 10 |
 | `orc` | Orc | **180** | **80** | 0 | 0 | 10 | 3 | 0 | 2 | 1.55 | 0.35 | 1.0 | 5 | 90 | 1.00×1.35 | 0.55 | Heavy hitter, long slow windup |
 | `captain` | Orc Captain | **250** | **100** | 0 | 0 | 12 | 5 | 0 | 2.3 | 1.55 | 0.4 | 0.9 | 8 | 140 | 1.05×1.4 | 0.6 | Melee: orc warleader bruiser; **damage aura**: +10% attack damage to every enemy within 5 (itself included) — multiple captains do not stack |
-| `assassin` | Goblin Assassin | **120** | **80** | 0 | 0 | 6 | 4 | 0.3 | 3.3 | 1.25 | 0.25 | 0.6 | 9 | 100 | 0.80×0.95 | 1.1 | Melee: fast stalker; every landed hit **poisons**: 5 magic dmg/s for 5s, stackable; replaces the container imp from its minFloor |
+| `assassin` | Goblin Assassin | **120** | **80** | 0 | 0 | 6 | 4 | 0.3 | 3.3 | 1.25 | 0.25 | 0.6 | 9 | 100 | 0.80×0.95 | 1.1 | Melee: fast stalker; every landed hit **poisons**: 5 magic dmg/s for 5s, stackable; replaces the imp (container ambush **and** floor spawn mix) from its minFloor |
 | `demon` | Demon | **666** | **100** | 0 | **100** | 20 | 24 | 0 | 3.2 | 1.8 | 0.35 | 0.85 | 18 | 330 | 1.00×1.45 | 0.5 | Melee: abyssal bruiser — 100 physical + 100 chaos (chaos ignores armor and marmor) |
 | `hell-fiend` | Hell Fiend | **180** | **0** | 0 | **40** | 4 | 4 | 0.15 | 2.6 | 6.0 | 0.4 | 1.1 | 14 | 120 | 0.85×1.0 | 1.0 | Ranged: chaos bolts (projSpeed 6.0, whole hit is chaos — raw damage), **no min range**; **+50% damage within 3 tiles** |
 | `skeleton` | Skeleton | **150** | **60** | 0 | 0 | 7 | 5 | 0.1 | 2.8 | 1.4 | 0.3 | 0.8 | 10 | 85 | 0.85×0.95 | 1.0 | Melee: risen bones — **replaces goblins** from its minFloor |
@@ -100,8 +100,9 @@ magical hit (no armor/dr, no thorns, **no i-frames** — the DoT ticks continuou
 **stackable**: three hits inside 5 seconds = 15 dmg/s. A poison kill has no specific killer
 ("THE DUNGEON" on the death screen). The poison never triggers thorns and never counts as a
 hit — it can finish you while i-frames from a direct hit are still up.
-The assassin also **replaces the imp in crates/urns** from its own minFloor (9) on — the
-destruction loot roll is unchanged (1/4 ambush slot), only the ambush type is swapped.
+The assassin also **replaces the imp in crates/urns and in the floor spawn mix** from its own
+minFloor (9) on — imps stop spawning on f9+ (mix weight gated to 0 there); the destruction loot
+roll is unchanged (1/4 ambush slot), only the ambush type is swapped.
 
 ### Roster replacements
 
@@ -187,7 +188,7 @@ Other timing values:
 ## Enemy level & floor spawns (`genLevel`)
 
 - Enemy count per floor: `min(4 + floor*2, 18)`.
-- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 · `archer` 5 (f≥3) · `hobgoblin` 6 (f≥4) · `orc` 5 (f≥5) · `shaman` 5 (f≥6) · `captain` 5 (f≥8) · `assassin` 5 (f≥9) · `wraith` 6 (f≥7) · `stone-golem` `3+min(f−minFloor,5)` (f≥10) · `demon` 5 (f≥18) · `hell-fiend` 5 (f≥14).
+- Mix weights (floor-gated by each type's `minFloor`): `grunt` 10 · `imp` 5 (f1–8 only — out of the mix from f9, the assassin's minFloor) · `archer` 5 (f≥3) · `hobgoblin` 6 (f≥4) · `orc` 5 (f≥5) · `shaman` 5 (f≥6) · `captain` 5 (f≥8) · `assassin` 5 (f≥9) · `wraith` 6 (f≥7) · `stone-golem` `3+min(f−minFloor,5)` (f≥10) · `demon` 5 (f≥18) · `hell-fiend` 5 (f≥14).
 - **Roster replacements** (see the table above): from f10 the skeleton takes the goblin's slot, from
 f12 the skeleton archer the goblin archer's, f13 the skeleton warrior the hobgoblin's, f15 the
 necromancer the shaman's, f16 the death knight the **combined** orc+captain weight, f17 the phantom

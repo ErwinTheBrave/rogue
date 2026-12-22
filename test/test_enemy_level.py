@@ -198,14 +198,18 @@ with sync_playwright() as pw:
       floorNum = 9;
       out.xpAssassin = enemyXp('assassin') === 100;
       // spawn gate: no assassin below f9, some appear by f11
-      let asEarly = 0, asSeen = 0;
+      let asEarly = 0, asSeen = 0, impLow = 0, impHigh = 0;
       for(const fl of [1,5,8,9,10,11]){
         for(let s=1;s<=4;s++){
           window.reproFloor(s*23+fl, fl); floorNum = fl;
-          for(const e of enemies){ if(e.type==='assassin'){ asSeen++; if(fl<9) asEarly++; } }
+          for(const e of enemies){
+            if(e.type==='assassin'){ asSeen++; if(fl<9) asEarly++; }
+            if(e.type==='imp'){ if(fl<9) impLow++; else impHigh++; }
+          }
         }
       }
       out.asEarly = asEarly; out.asSeen = asSeen;
+      out.impLow = impLow; out.impHigh = impHigh;
       // container ambush swap: imp below f9, assassin from f9.
       // NB: the 1/4 ambush roll must be re-rolled with a DIFFERENT seed per try —
       // reproFloor re-seeds rng, so retrying the same seed just repeats one roll
@@ -286,6 +290,8 @@ with sync_playwright() as pw:
     chk('no assassin below floor 9, some seen by f11', res.get('asEarly')==0 and res.get('asSeen',0)>0)
     chk('container ambush: imp below f9', res.get('lowMob') == 'imp')
     chk('container ambush: assassin from f9', res.get('highMob') == 'assassin')
+    chk('spawn mix: imps below f9', res.get('impLow') > 0)
+    chk('spawn mix: no imps from f9 on (assassin in roster)', res.get('impHigh') == 0)
 
     # --- poison behaviour: driven through updatePlayer directly ---
     poi = pg.evaluate("""() => {

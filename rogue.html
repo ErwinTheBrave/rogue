@@ -1917,7 +1917,7 @@ function genLevel(fl,seedOverride){
   // enemies — deeper floors get nastier mixes; stats never scale with floor
   const count=Math.min(4+fl*2,18);
   let mix=[['grunt',10],
-    ['imp',fl>=ETYPES.imp.minFloor?5:0],
+    ['imp',fl>=ETYPES.imp.minFloor&&fl<ETYPES.assassin.minFloor?5:0], // imps leave the mix once the assassin enters the roster (f9)
     ['archer',fl>=ETYPES.archer.minFloor?5:0],
     ['hobgoblin',fl>=ETYPES.hobgoblin.minFloor?6:0],
     ['shaman',fl>=ETYPES.shaman.minFloor?5:0],

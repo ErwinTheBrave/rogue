@@ -5191,10 +5191,12 @@ function skStatNums(id,act){
   const P=SKPARAMS[id];if(!P)return'';
   const a=[];
   /* act=true (pause menu): numbers resolved at the CURRENT player state — spell
-     dmg scales with level/dmgMul/skill level, mult skills with the equipped
-     weapon's average roll, heals with max HP. act=false: base sheet values. */
+     dmg scales with level/skPow (magic power)/skill level, physical mult skills
+     (whirl/omnislash) with dmgMul × the equipped weapon's average roll, heals
+     with max HP × skPow. dmgMul never touches magic skills. act=false: base
+     sheet values. */
   if(P.dmg!=null){
-    if(act)a.push('DMG '+Math.round((P.dmg+player.level*(P.dmgPerLv||0))*player.dmgMul*skLvl(id)));
+    if(act)a.push('DMG '+Math.round((P.dmg+player.level*(P.dmgPerLv||0))*skPow(id)*skLvl(id)));
     else a.push('DMG '+P.dmg+(P.dmgPerLv?' <span style="opacity:.55">+'+P.dmgPerLv+'/LV</span>':''));
   }
   if(P.mult!=null){
@@ -5203,7 +5205,7 @@ function skStatNums(id,act){
   }
   /* healPct is a share of max HP: mend heals once, soulharvest per soul reaped */
   if(P.healPct!=null){
-    if(act)a.push('HEAL '+Math.round(player.maxhp*P.healPct*skLvl(id))+(P.dmg!=null?'/SOUL':''));
+    if(act)a.push('HEAL '+Math.round(player.maxhp*P.healPct*skPow(id)*skLvl(id))+(P.dmg!=null?'/SOUL':''));
     else a.push('HEAL '+Math.round(P.healPct*100)+'%'+(P.dmg!=null?'/SOUL':''));
   }
   if(P.burn!=null)a.push('BURN '+P.burn+'s');

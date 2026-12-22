@@ -52,3 +52,8 @@ via `rarCol`), so a common power never renders with epic styling.
 | `drac` | legendary | Dragonfang | +50% {dmg}damage and hits ignite enemies | `player.dmgMul+=0.6;player.burnOnHit=true;` |
 | `phx` | legendary | Phoenix Plume | Cheat death once per floor: revive at full {hp}HP | `player.revive=true;` |
 | `reap` | legendary | Reaper Pact | +50% {critDmg}critical damage, +12% {ls}lifesteal, +20% {crit}crit | `player.critDmg+=0.5;player.lifesteal+=0.12;player.critBonus+=0.20;` |
+
+## Draft flow (moved from `info.md` — no duplication there)
+- **Drafted on LEVEL UP:** `gainXp` → `openDraft` — 3 cards, overlay `#chestOv` re-used; subtitle `LEVEL N — CHOOSE YOUR POWER-UP`. **Chests no longer draft power-ups.** Owned counts in `owned{}`.
+- The `POWERUPS` array (35 items) is regenerated from the pool above by `python tools/sync_powers.py` (id-set mismatch aborts). `puIcon(id)` draws 64px pixel-art icons; `dico()` inlines the `{tok}` stat icons in descriptions.
+- Rarities: `RARITIES` (common→legendary, floor-scaled weights, `rollRarity`) — the same weights chest drops and trader/wizard stock use.

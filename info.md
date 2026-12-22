@@ -4,32 +4,32 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 
 **Data documents — source of truth, never duplicate their contents here:**
 - `items.md` → item catalog, per-item-type bonus pools, damage/block formula (`python tools/sync_items.py`)
-- `enemies.md` → enemy base stats, XP formulas, gold drops, enemy levels (no floor scaling), AI tuning (`python tools/sync_enemies.py`)
+- `enemies.md` → enemy base stats, XP formulas, gold drops, enemy levels (`python tools/sync_enemies.py`)
 - `powers.md` → power-up draft pool, rarities, effects (`python tools/sync_powers.py`)
 - `stats.md` → player stats catalog: keys, short names (icons), types, baselines, exact mechanics, sources (item tokens + powers) — doc-only, no sync script yet
 - `floors.md` → floor generation explained: genLevel pipeline order, seeding/determinism, room placement, the ≤15-tile corridor rule (jogs + skip), secret chamber, torch/enemy/chest/trader/container placement — doc-only, code is the source of truth
 - `skills.md` → skill data table: names, descriptions, cooldowns, mana costs, dmg/heal params with level formulas (`python tools/sync_skills.py` regenerates the `SKPARAMS` block)
-- `history.md` → detailed per-change notes, newest first (moved here from this file's old "Commit history" section, 2026-12-14); `changelog.md` → player-facing release notes, written only on explicit user version-bump request
+- `changelog.md` → player-facing release notes, written only on explicit user version-bump request
 
 ## Game version
 - **`GAME_VERSION`** constant at the top of the `<script>` block — currently **`'0.10'`** (versioning starts at 0.5). Shown on the title screen as a dim `v0.10` line under the subtitle (`#titleVer`) and in the pause menu under the seed line (`#pauseVer`) — both filled at startup from the constant. Bump the constant on every release round. Since 0.6 every run record also stores it (`v` field) so future incompatible record formats can be detected.
 
 ## Working rules (how this repo is managed)
-- **Canonical file:** `F:\unsloth projects\rogue\rogue.html` (git repo, branch `main`). Edit THIS copy — the chat sandbox (`C:\Users\Stanislav\.unsloth\studio\sandbox\__LOCALID_6WHeWRz\rogue.html`) holds an old duplicate; ignore it. `C:\Users\Stanislav\Downloads\rogue.html` is a stale pre-XP version.
+- **Canonical file:** `rogue.html` (git repo, branch `main`). Edit THIS copy.
 - **Commit after every round of changes** with a message describing the change. `git add rogue.html` (+ new files if any). **Version bumps are the only exception**: update the version (`GAME_VERSION` + `changelog.md` entry) only when the user explicitly asks.
-- **`changelog.md` is OFF-LIMITS until the user says to bump the version**: do NOT add changelog entries for individual changes, and do not touch `GAME_VERSION` — only when the user explicitly asks to up the version (then write the release entry + bump `GAME_VERSION` in the same commit, per changelog.md's header rule). Unreleased changes live in `history.md` only (per-change notes, newest first; moved out of `info.md` on 2026-12-14).
+- **`changelog.md` is OFF-LIMITS until the user says to bump the version**: do NOT add changelog entries for individual changes, and do not touch `GAME_VERSION` — only when the user explicitly asks to up the version (then write the release entry + bump `GAME_VERSION` in the same commit, per changelog.md's header rule).
 - **Every release carries exactly one asset: `rogue.html`** — the single-file game is the whole product; upload it to the GitHub release (`POST https://uploads.github.com/repos/{owner}/{repo}/releases/{id}/assets?name=rogue.html`, `Content-Type: application/octet-stream`; the `api.github.com` assets endpoint 404s with the stored OAuth token, `uploads.github.com` works) and attach nothing else.
 - `.gitignore` excludes `.unsloth-packages/`, `.unsloth_attachments/`, `.idea/` — never `git add -A` blindly (pip installs land in the project dir).
 - Terminal is git-bash; safety filter allows only plain `rm <file>` with no chaining/globs — run deletes as separate bare commands.
 - No node/deno on this machine. **Verification recipe:**
   1. JS syntax: `python -c` with `esprima` (`pip install esprima`; parse the single `<script>` block).
-  2. Runtime/screenshot: headless Chrome at `/c/Program Files/Google/Chrome/Application/chrome.exe`:
-     `"$CHROME" --headless --disable-gpu --hide-scrollbars --window-size=1280,720 --virtual-time-budget=4000 "--screenshot=F:\\unsloth projects\\rogue\\shot.png" "file:///F:/unsloth projects/rogue/test.html" 2>&1 | tail -1`
+  2. Runtime/screenshot: headless Chrome:
+     `"$CHROME" --headless --disable-gpu --hide-scrollbars --window-size=1280,720 --virtual-time-budget=4000 "--screenshot=<project directory>\\shot.png" "file:///<project directory>/test.html" 2>&1 | tail -1`
      (inject a `<script>` before `</body>` in a throwaway `test.html` to drive game state; screenshot path must be a Windows absolute path; console errors via `--enable-logging=stderr`, grep for `CONSOLE`). Delete test artifacts after.
 
 ## Player level / XP system (current design)
-- **XP curve (fixed, floor-independent):** level 1→2 costs 100; `cost(l) = cost(l-1) + (l-1)*20`. Cumulative to reach level N: L2=100, L3=220, L4=380, L5=600, L6=900, L7=1300, L8=1820, L9=2480, L10=3300, L11=4300. Implemented in `xpNeed(lv)`.
-- **Enemy XP = per-type formula scaled by floor** (user-specified, replaced an earlier "floor XP plan" system that guaranteed lvl 10 by floor 10 — do NOT reintroduce it). Formulas live in the **XP formula column of the base-stats table in `enemies.md`** (the separate XP rewards section was merged into it); implemented in `enemyXp(type)` using global `floorNum`; stored per-enemy as `e.xp` at spawn (`spawnEnemy`); kill rewards use `e.xp||t.xp||0` in `damageEnemy`. (History: the Brute formula came from an accepted assumption — user wrote "grunt" but meant Brute.)
+- **XP curve:** level 1→2 costs 100; `cost(l) = cost(l-1) + (l-1)*20`. Cumulative to reach level N: L2=100, L3=220, L4=380, L5=600, L6=900, L7=1300, L8=1820, L9=2480, L10=3300, L11=4300. Implemented in `xpNeed(lv)`.
+- **Enemy XP = per-type**. Formulas live in the **XP formula column of the base-stats table in `enemies.md`**; implemented in `enemyXp(type)` using global `floorNum`; stored per-enemy as `e.xp` at spawn (`spawnEnemy`); kill rewards use `e.xp||t.xp||0` in `damageEnemy`.
 - **Level up:** +10 max HP (run-scoped — `BASE_MAXHP=100`/`BASE_MAXMANA=50` are re-applied by `resetPlayerStats`, so level-up / power-up / gear HP never leaks into the next run), +20 HP heal, +3% damage (`player.dmgMul`), gold toast + `levelup` sfx, and **opens the power-up draft** (`openDraft`, 3 cards — power-ups are chosen on level up, not from chests; epic/legendary powers are one-copy — owned ones are filtered out of the draft via the `owned` map, other rarities stack; if the rolled rarity is exhausted the pool falls back to all powers and the card shows the picked power's TRUE rarity). XP bar above health bar; LV badge in topbar.
 - With these formulas: ~level 10 around floor 8–9, level 12 by floor 10 (regular kills only; mimics/secret golems add bonus).
 
@@ -38,7 +38,6 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - **Drops (in `damageEnemy` kill branch):** odds and percentages are documented in the **Gold drops** section of `enemies.md`; amount = `max(1, round(xpGain × pct))`, minimum 1 gold.
 - **Pickup:** `pickups.push({kind:'gold',amt,...})` next to the corpse (mimic coin offset x+0.15/z−0.25, regular x+0.2/z+0.2). Collected within 0.75 like potions/gems: `player.gold+=amt`, `runStats.gold+=amt`, gold toast `Gold +N`, `gem` sfx, gold spark burst.
 - **Rendering:** spinning coin = two flat gold boxes (darker rim 0.20×0.035, brighter face 0.13×0.05) turning via `boxAt` yaw `t*2.2`; gold glow-aura sprite tint `[1.0,0.80,0.30]` (potion=red, gem=cyan).
-- Gold currently has **no spending mechanic** (pure counter) — do NOT add shops/items until asked.
 
 ## Inventory / equipment system (current design)
 - **8 equip slots** (`INV_SLOTS`): `helmet, armor, gloves, boots, lhand, rhand, ring, amulet`. State = `inventory` (slot → item id | null); reset in `resetInventory()` (called from `resetPlayerStats()`).
@@ -93,11 +92,3 @@ Single-file WebGL2 first-person roguelike. **Everything lives in `rogue.html`** 
 - XP requirement must NOT depend on floor number (user explicitly rejected floor-linked `floorXpNeed`).
 - Walls are 2-sided quads; single-file constraint (`rogue.html` only).
 - User communicates via short imperative commands, expects tables of numbers when asking about balance ("show me how many xp...").
-
-- new player stat **evasion** (`player.evasion`, ratio, starting value 0): `damagePlayer` rolls it before armor/block — a dodge shows a blue MISS float + `dodge` sfx, deals no damage, procs no thorns, adds no shake/hitstop and grants no i-frames; per-roll cap 0.9; pause-card row + HUD line only while > 0; headless `test/test_evasion_stat.py`
-- **Evasion sources** (`items.md`): boots & ring pools now include evasion — Silent Stalkers 18%, Treads of the West Wind 30% (replaced +40 max HP), Thunderfoot Ring 8% (replaced 4 block), Seal of Kings 20% (crit 5→10%, lost +25% crit mult). Gear applies via `recalcEquipment` (additive delta), rolled per hit capped at 0.9. Amulet pool also gained **skill cd** (`xN skill cd` token): Grand Medallion ×0.9 and Pendant of Ruin ×0.75 (both replaced their dash cd roll). `tools/verify_items.py`: allowed-keys set completed (`armor`, regen fields, `eva`, `skillCd`) + new `eva_gear` equip/unequip check.
-- new player stat **armor piercing** (`player.armorPiercing`, flat int, starting value 0): on attack its value is deducted from the enemy's armor before the ×0.95/pt curve — `eAr = max(0, t.armor − max(0, piercing))`, so piercing can never raise enemy armor and overkill just floors at 0; every `damageEnemy` caller (incl. thorns procs) benefits, burn DoT is unaffected (subtracts hp directly); pause-card row (`n pts (enemy armor −n)`) + HUD line only while > 0; gear sources via `items.md` `N armor pierce` token (`apierce` field, in `BONUS_FIELDS` + `recalcEquipment` sum → `player.armorPiercing`): weapons echosaber 3 / skyfall 4 / sunsever 6 / runegreatblade 3 / worldbreaker 8, rings martyrband 3 / kingseal 5; power source: **Sundering Tip** (rare, +3 armor piercing, 2026-12-18); headless `test/test_armor_pierce_stat.py`
-- new player stat **luck** (`player.luck`, flat int, starting value 0): added to the floor inside `rollRarity(fl)` — `fl = max(1, fl + luck)` — shifting the whole rarity weight curve AND the tier gates (rare ≥2 / epic ≥4 / legendary ≥5 become reachable earlier) for every consumer: power-up draft, chests, trader stock; pause-card row (`+n (rarity floor +n, enemy gold +n×5%)`) + HUD line only while > 0; **gold: +5% per point** via a shared `luckGoldMul()` helper — multiplies enemy coin rolls (mimic + regular, enemy-death branch), chest gold and crate/urn burst gold; no gear sources yet (future `items.md` token); headless `test/test_luck_stat.py` (determinism: luck n at floor f === luck 0 at floor f+n across floors×seeds)
-- `c8dd7bb` luck stat: floor addition inside rollRarity, flat int starts 0, UI rows + test
-- `c238ad8` luck second effect: +5% enemy gold per luck point (death-branch coin rolls ×(1+0.05×luck), min 1 kept); test checks exact ×1.2 at luck 4
-- `441fc77` luck gold extended to containers: `luckGoldMul()` helper (+5%/pt) shared by chest gold, crate/urn bursts and enemy coin drops; test covers chest (26→31) and crate (19→23) at luck 4; luck bullet's stale card text corrected

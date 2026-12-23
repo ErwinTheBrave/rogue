@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<pre id="out">RUNNING</pre>
+<iframe id="f" src="../rogue.html" width="800" height="600"></iframe>
+<script>
+/* headless probe for test_lifesteal_stat.py — same assertions, runnable without python:
+   chrome-headless-shell --allow-file-access-from-files --virtual-time-budget=15000 --dump-dom _ls_probe.html */
+const f = document.getElementById('f');
+f.onload = () => { setTimeout(() => {
+  try {
+    const w = f.contentWindow;
+    const res = w.eval(`(() => {
+      const out = {};
+      const realRng = rng;
+      rng = () => 0.99;
+      ETYPES.lsdummy = {name:'LSDummy', armor:10, eva:0, kb:1, col:'#fff', xp:0};
+      DIFF.arm = 0;
+      const mkDummy = () => ({type:'lsdummy', x:player.x, z:player.z-1, h:1, state:'idle',
+                              hp:100000, kx:0, kz:0, flash:0, deadT:0, chaseT:0, slowT:0, burnT:0});
+
+      // 1. damageEnemy returns post-armor damage
+      let d = mkDummy();
+      out.returnedDamage = damageEnemy(d, 100, false, 0, -1);   // expect 60
+
+      // 2. damageEnemy returns 0 on dodge
+      ETYPES.lsdummy.eva = 1;
+      d = mkDummy();
+      out.dodgeReturn = damageEnemy(d, 100, false, 0, -1);      // expect 0
+
+      // 3. lifesteal heals post-armor dealt
+      ETYPES.lsdummy.eva = 0;
+      mode = 'play';
+      player.atkCd = 0; player.lifesteal = 0.5; player.hp = 50;
+      player.yaw = 0; player.wMd = null; player.aoe = 0; player.omni = false;
+      enemies.length = 0;
+      d = mkDummy(); enemies.push(d);
+      playerAttack();
+      out.hpAfterHit = player.hp;                               // expect 59
+      out.dummyHpLost = 100000 - d.hp;                          // expect 18
+
+      // 4. dodged swing heals nothing
+      ETYPES.lsdummy.eva = 1;
+      player.atkCd = 0; player.hp = 50;
+      d = mkDummy(); enemies.length = 0; enemies.push(d);
+      playerAttack();
+      out.hpAfterDodge = player.hp;                             // expect 50
+      out.dummyHpLostOnDodge = 100000 - d.hp;                   // expect 0
+
+      // 5. physical skill (whirl) heals lifesteal too
+      ETYPES.lsdummy.eva = 0;
+      player.hp = 50; player.skillLv = {};
+      d = mkDummy(); enemies.length = 0; enemies.push(d);
+      SKILLS.whirl.cast();                                      // 54 raw -> 32 dealt -> heal 16
+      out.hpAfterWhirl = player.hp;                             // expect 66
+      out.whirlHpLost = 100000 - d.hp;                          // expect 32
+
+      // 6. dodged whirl hit heals nothing
+      ETYPES.lsdummy.eva = 1;
+      player.hp = 50;
+      d = mkDummy(); enemies.length = 0; enemies.push(d);
+      SKILLS.whirl.cast();
+      out.hpAfterWhirlDodge = player.hp;                        // expect 50
+      out.whirlHpLostOnDodge = 100000 - d.hp;                   // expect 0
+
+      rng = realRng;
+      delete ETYPES.lsdummy;
+      enemies.length = 0;
+      return out;
+    })()`);
+    const ok = res.returnedDamage === 60 && res.dodgeReturn === 0 &&
+               res.hpAfterHit === 59 && res.dummyHpLost === 18 &&
+               res.hpAfterDodge === 50 && res.dummyHpLostOnDodge === 0 &&
+               res.hpAfterWhirl === 66 && res.whirlHpLost === 32 &&
+               res.hpAfterWhirlDodge === 50 && res.whirlHpLostOnDodge === 0;
+    document.getElementById('out').textContent = (ok ? 'PASS ' : 'FAIL ') + JSON.stringify(res);
+  } catch (e) {
+    document.getElementById('out').textContent = 'ERR ' + e.message;
+  }
+}, 1000); };
+</script>
+</body>
+</html>

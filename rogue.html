@@ -3653,7 +3653,7 @@ const SI={
   aoe:"<svg class='si' viewBox='0 0 12 12'><circle cx='6' cy='6' r='2.2' fill='#ffb066'/><path d='M6 0.4 V2.4 M6 9.6 V11.6 M0.4 6 H2.4 M9.6 6 H11.6 M2.2 2.2 L3.6 3.6 M8.4 8.4 L9.8 9.8 M9.8 2.2 L8.4 3.6 M3.6 8.4 L2.2 9.8' stroke='#ffb066' stroke-width='1.2'/></svg>" /* spiky burst, per the stats.md SI registry */
 };
 /* Stat hover descriptions — kept in sync with the description column in stats.md */
-const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',mpwr:'Multiplies damage and healing of magic skills',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',aoe:'Part of your hit damage splashes to enemies near the target',ls:'Heals you for part of the damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:()=> 'Each point cuts PHYSICAL damage taken 5% — total \u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'% right now',
+const STIPS={hp:'Health — at 0 you die',mana:'Powers your skills',dmg:'Weapon damage per hit',dmgMul:'Multiplies all outgoing weapon damage',crit:'Chance to land a critical hit',critDmg:'Critical hits deal extra damage',spd:'Movement speed',vis:'How far you can see',as:'Attacks per second',aspd:'Attack speed — higher is faster',dash:'Dash cooldown — lower is shorter',skcd:'Skill cooldowns — lower is shorter',mpwr:'Multiplies damage and healing of magic skills',eva:'Chance to fully dodge an attack',apierce:'Deducted from enemy armor before damage is calculated',luck:'Better loot rarity and more gold from enemies',aoe:'Part of your hit damage splashes to enemies near the target',ls:'Heals you for part of the physical damage you deal',hregen:'Health restored per second',mregen:'Mana restored per second',armor:()=> 'Each point cuts PHYSICAL damage taken 5% — total \u2212'+Math.round((1-Math.pow(0.95,player.armor))*100)+'% right now',
  marmor:()=> 'Each point cuts MAGIC damage taken 5% — total \u2212'+Math.round((1-Math.pow(0.95,player.marmor))*100)+'% right now',dr:'Flat damage removed per hit',thorns:'Reflects damage taken back at attackers',mercy:'Bonus mercy invulnerability after being hit',kb:'Knockback strength',chill:'Hits chill enemies',burn:'Hits ignite enemies',omni:'Attacks strike everything around you',rage:'Below 35% HP: +50% damage, +25% speed, +25% attack speed',stack:'+1% damage per kill this run',revive:'Cheat death once per floor'};
 function tip(k,s){return '<span class="stt" data-stk="'+k+'">'+s+'</span>';}
 /* global hover handler for .stt — positions #stTip above the label, flips below near the top edge */
@@ -3870,13 +3870,18 @@ function openChest(c){
       refreshSkillbar();
       msg=SKPARAMS[upId].name+' \u2192 LEVEL '+(player.skillLv[upId])+' (\u00d7'+skLvl(upId).toFixed(2)+' effect)';
     }
+    /* learned flag: the swap prompt must fire only when the bar was ALREADY full
+       before this take — re-checking length after the push would misfire on the
+       5th skill (bar becomes 5 with the push itself) */
+    let learned=false;
     if(skId&&player.skillOrder.length<5){
       player.skillOrder.push(skId);player.skillCd[skId]=0;player.skillLv[skId]=1;
       buildSkillBar();
+      learned=true;
       msg=(msg?msg+'  \u00b7  ':'')+SKPARAMS[skId].name+' learned \u2014 press '+(player.skillOrder.length)+' to cast';
     }
     if(!it){
-      if(skId&&player.skillOrder.length>=5){showSkillSwap(skId);return;} // bar full → ask which skill to replace
+      if(skId&&!learned){showSkillSwap(skId);return;} // bar was full before the take → ask which skill to replace
       if(msg)toast(msg,'gold');
       else toast('+'+goldAmt+' gold','gold');
       lockPointer();return;
@@ -4897,7 +4902,7 @@ function playerAttack(){
     const crit=rng()<0.10+player.critBonus;
     let dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*player.dmgMul*(rage?1.5:1);
     if(crit)dmg*=player.critDmg;
-    damageEnemy(e,dmg,crit,tgtux,tgtuz);
+    const dealt=damageEnemy(e,dmg,crit,tgtux,tgtuz); /* post-armor damage actually dealt — 0 on dodge */
     /* weapon bonus magic damage: separate 'magical' hit — no crit, enemy marmor mitigates,
        magic power amplifies (scales ONLY with magic power — dmgMul does NOT touch it),
        always lands (magical rule); never splashes (noSplash) */
@@ -4907,7 +4912,9 @@ function playerAttack(){
     }
     if(player.slowOnHit&&e.state!=='dead')e.slowT=2;
     if(player.burnOnHit&&e.state!=='dead')e.burnT=3;
-    if(player.lifesteal>0)player.hp=Math.min(player.maxhp,player.hp+dmg*player.lifesteal);
+    /* lifesteal: % of the PHYSICAL damage actually dealt (enemy armor already applied) —
+       a dodged swing (dealt 0) heals nothing; the weapon's magic bonus never heals */
+    lsHeal(dealt);
   }
   // breakable crates/urns — same swing arc, smashed in one hit
   for(let i=containers.length-1;i>=0;i--){
@@ -4939,6 +4946,10 @@ function skLvl(id){return player.skillLv[id]||1;}
    with magic power — player.dmgMul is a weapon stat and never touches them (2026-12-18) */
 const PHYS_SKILLS=new Set(['whirl','omnislash']);
 function skPow(id){return PHYS_SKILLS.has(id)?1:player.magicPower;}
+/* lifesteal for PHYSICAL damage sources (melee swings, whirl/omnislash): heal on the
+   damage ACTUALLY dealt (damageEnemy's post-armor return) — a dodged hit (0) heals
+   nothing; magic damage never routes through here, splash never heals */
+function lsHeal(dealt){if(player.lifesteal>0&&dealt>0)player.hp=Math.min(player.maxhp,player.hp+dealt*player.lifesteal);}
 const SKILLS={
   firanova:{glyph:'✹',col:'#ff9a4a',
     cast(){
@@ -4991,7 +5002,7 @@ const SKILLS={
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
         const dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*P.mult*player.dmgMul*skLvl('whirl');
-        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),0,'physical',0);
+        lsHeal(damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),0,'physical',0));
       }
       for(let i=0;i<18;i++){
         const a=rng()*Math.PI*2;
@@ -5155,7 +5166,7 @@ const SKILLS={
         const dx=e.x-player.x,dz=e.z-player.z,dd=Math.hypot(dx,dz);
         if(dd>R)continue;any=true;
         const dmg=(player.baseDmg+Math.floor(rng()*(player.dmgAdd+1)))*P.mult*player.dmgMul*skLvl('omnislash');
-        damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),0,'physical',0);
+        lsHeal(damageEnemy(e,dmg,false,dx/Math.max(dd,0.001),dz/Math.max(dd,0.001),0,'physical',0));
       }
       for(let i=0;i<26;i++){ // ring of blade glints
         const a=rng()*Math.PI*2;
@@ -5299,6 +5310,8 @@ function gainXp(n){
    'magical' (spells + wraith bolts), 'chaos' (reserved — no sources yet).
    ARMOR (both directions) only mitigates physical; MAGIC ARMOR (both directions) only
    mitigates magical; chaos ignores both. */
+/* returns the damage actually dealt (post enemy armor/marmor, min 1) — 0 when the hit
+   was dodged; callers that chain effects off a landed hit (lifesteal) gate on this */
 function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
   const t=ETYPES[e.type];
   const dt=dtype||'physical';
@@ -5309,7 +5322,7 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
   if(t.eva>0&&!skipEva&&rng()<t.eva){
     spawnDmg(e.x,e.h+0.25,e.z,'MISS','miss');
     sfx('dodge');
-    return;
+    return 0;
   }
   /* enemy armor: same curve as the player's — each point shaves 5% of incoming damage;
      flat armor piercing (int) is deducted from the enemy's armor first, floor 0.
@@ -5363,6 +5376,7 @@ function damageEnemy(e,dmg,crit,nx,nz,noSplash,dtype,skipEva){
       if(rng()<0.6)pickups.push({kind:'potion',x:e.x-0.25,z:e.z,ph:0});
     }
   }
+  return dmg; /* damage actually dealt — lifesteal heals on THIS, not the pre-armor roll */
 }
 function damagePlayer(dmg,src,dtype){ hurtPlayer([[dmg,dtype||'physical']],src); }
 /* returns true when the hit actually landed (damage applied) — callers that

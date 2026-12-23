@@ -48,7 +48,7 @@ No install, no server, no dependencies — it is a static file. Keyboard + mouse
 
 - **Endless procedurally generated floors** — 44×44 tile grids, room + corridor layout with a 15-tile straight-run cap, torches, secret chambers, chests, breakable crates and urns, and an exit rift. Runs are fully **deterministic from a seed** (`?seed=12345` pins one; the seed is shown in the pause menu and click-to-copy).
 - **Twenty enemy types** with distinct AI, armor, evasion and magic armor — goblins, imps, goblin archers, armored hobgoblins, goblin shamans, orcs, orc captains (with a non-stacking +10% damage aura), a chaos-wielding **demon**, poison-stacking **goblin assassins**, and a full **undead roster** — skeletons, skeleton archers, skeleton warriors, a summoning **necromancer**, **death knights** and evasive **phantoms** — which progressively **replace** their goblin/orc counterparts from floor 10 on, plus wraiths, **stone golems**, **steel golems** (the latter replacing stone golems from floor 18 in the roster and rolling in golem nests from floor 14), point-blank-loving **hell fiends** and chest-disguising **mimics**. Every enemy carries a **level** (its type's minimum floor) shown above its HP bar; deeper floors throw bigger, nastier mixes instead of stat-scaled enemies. A bestiary in the pause menu reveals entries as you meet them.
-- **Leveling and power-ups** — XP from kills opens a 3-card **draft** on every level up, drawn from a pool of 30 power-ups across six rarity tiers. Epic and legendary powers are one-copy.
+- **Leveling and power-ups** — XP from kills opens a 3-card **draft** on every level up, drawn from a pool of 35 power-ups across six rarity tiers. Epic and legendary powers are one-copy.
 - **102 items over 8 equipment slots** (helmet, armor, gloves, boots, off-hand, main hand, ring, amulet) in six rarities, including **two-handed weapons** that stow your shield — and a paper-doll character sheet with per-stat hover tooltips.
 - **13 skills** across five slots — learned from chest loot, each with its own rarity, mana cost, cooldown and up to level 5. Drag chips around in the pause menu to rebind slots.
 - **Damage types** — physical, magical and chaos. Armor mitigates physical only, flat block and thorns are physical-only, magical spells always land, and both sides have evasion.
@@ -64,14 +64,14 @@ No install, no server, no dependencies — it is a static file. Keyboard + mouse
 
 | Path | What it is |
 |---|---|
-| `rogue.html` | **The entire game.** ~330 KB, one inline `<script>`, no build step. |
+| `rogue.html` | **The entire game.** ~400 KB, one inline `<script>`, no build step. |
 | `items.md` | Source of truth for the item catalog, bonus pools and the damage/block formula. |
 | `enemies.md` | Source of truth for enemy base stats, XP formulas, gold drops and AI tuning. |
 | `powers.md` | Source of truth for the power-up draft pool. |
 | `skills.md` | Source of truth for skill data: rarity, cooldowns, mana costs, per-level numbers. |
 | `stats.md` | Catalog of every player stat: key, icon, baseline, mechanic and sources. |
 | `floors.md` | Explains the `genLevel` pipeline: seeding, rooms, corridors, secret chamber, placement. |
-| `history.md` | Per-change notes, newest first (unreleased work lives here). |
+| `interface.md` | HUD/overlay implementation, UI design decisions and the element catalog. |
 | `changelog.md` | Player-facing release notes, written only on a version bump. |
 | `info.md` | Project brief and working rules — read this first. |
 | `tools/` | Helper scripts: `sync_items.py`, `sync_enemies.py`, `sync_powers.py`, `sync_skills.py` push the markdown tables into `rogue.html`; `verify_items.py` is a headless sanity pass over the item/equipment system; `export_icons.py`, `export_stat_icons.py`, `shot_icons.py` re-render `assets/` from the in-code sprite/icon functions. |
@@ -93,7 +93,7 @@ python tools/sync_skills.py     # skills.md    -> SKPARAMS block
 python tools/export_icons.py    # sprites      -> assets/*.png (run after any sprite change)
 ```
 
-`stats.md` and `floors.md` are documentation only — update them by hand alongside the code.
+`stats.md`, `interface.md` and `floors.md` are documentation only — update them by hand alongside the code.
 
 ### Testing
 
@@ -113,9 +113,9 @@ python test/test_luck_stat.py      # ...one file per system
 
 - `rogue.html` is the only file the game reads. **No build step, no bundler, no external libraries.**
 - Commit after every round of changes with a message describing the change.
-- Unreleased changes go in `history.md`; `changelog.md` and `GAME_VERSION` are only touched when a version is bumped.
+- `changelog.md` and `GAME_VERSION` are only touched when a version is bumped.
 - A run gets a fresh player object from `makePlayer()` — add new stats there, never to a reset list.
 
 ---
 
-**Version 0.8** — see [changelog.md](changelog.md) for release notes and [history.md](history.md) for the full change history.
+**Version 0.10** — see [changelog.md](changelog.md) for release notes.

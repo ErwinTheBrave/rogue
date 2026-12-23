@@ -10,7 +10,6 @@ Single-file WebGL2 first-person roguelike — everything lives in `rogue.html` (
 - `interface.md` → HUD/overlay implementation, UI design decisions, element catalog (doc-only)
 - `skills.md` → skill data table + skill mechanics (`python tools/sync_skills.py` regenerates `SKPARAMS`)
 - `floors.md` → floor generation pipeline (doc-only, code is source of truth)
-- `history.md` → per-change notes, newest first (unreleased changes live here, not in changelog)
 - `changelog.md` → player-facing release notes, written only on explicit version-bump request
 
 ## Game version

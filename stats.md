@@ -9,6 +9,9 @@ via `items.md`, power-ups via `powers.md`).
 There is **no sync script yet** — stats are hand-edited in `rogue.html`
 (`player` literal, `resetPlayerStats()`, `recalcEquipment()`). When you change a
 stat's behavior or baseline, update this doc first, then the code.
+
+- **A run gets a brand-new object, not a reset list:** `makePlayer()` is the single source of the baseline (`let player=makePlayer()`; `resetPlayerStats()` = `player=makePlayer()` + clear `owned` + `resetInventory()` + `recalcEquipment(true)`), so a stat can never leak between runs by being missing from a reset list — **add new stats to `makePlayer()` only, never to a reset list**, and never hold a reference to the object (read `player.x` off the binding; nothing may capture it, since restart replaces it).
+- **Damage display:** green final range + base in parens with a separate DMG MULT row on the pause card (`renderPlayerCard`); the bottom-left HUD folds the multiplier into the range (2026-12-17).
 Icons are rendered from the live `SI` SVG registry in `rogue.html` via
 `python tools/export_stat_icons.py` → `assets/si_<key>.png` (same convention as
 `items.md`, which uses `export_icons.py`). Re-run the export after editing an
@@ -43,16 +46,27 @@ Keep the column and `STIPS` in sync.
 
 ## Defensive stats
 
-Incoming-hit order in `damagePlayer`: **evasion → easy-mode −40% (global) → armor → block**, min 1.
+Incoming-hit order in `hurtPlayer`: **evasion → difficulty modifiers (`DIFFS`: enemy dmg/speed/armor picked on the title screen) → armor → block**, min 1.
 
 | key | icon | short name | type | baseline | mechanic | sources | description (in-game hover) |
 |---|---|---|---|---|---|---|---|
-| `evasion` | <img title="Chance to dodge an attack (borrows spd icon)" src="assets/si_spd.png" width="16"> | EVASION  | ratio | 0 | dodge chance, rolled first, capped 0.9; a dodge takes no damage, no thorns, no i-frames | item token `eva` (`items.md` boots/rings); powers: Evasive Cloak +0.05, Umbral Shroud +0.10, Ghost Walk +0.15 | Chance to fully dodge an attack |
-| `armor` | <img title="Each point cuts PHYSICAL damage taken ×0.95" src="assets/si_armor.png" width="16"> | ARMOR  | int | 0 | `dmg × 0.95^armor` — each point removes 5% of remaining damage, **physical damage only** (magical/chaos ignore it; see damage types in info.md); **displayed as** bare `armor` points on card/bestiary (total `−dmg%` = `1−0.95^armor` in the hover tip); bottom-left HUD row is **always visible** as `n (−x%)` | item token `armor` | Each point cuts PHYSICAL damage taken 5% — total −X% right now (dynamic tip) |
-| `marmor` | <img title="Each point cuts MAGIC damage taken ×0.95 (blue shield icon)" src="assets/si_marmor.png" width="16"> | MAGIC ARMOR  | int | 0 | `dmg × 0.95^marmor` per **magical** part of a hit — same curve as armor, **magical damage only** (dr/armor-piercing/DIFF don't touch it); enemies carry their own `marmor`, independent of armor (Goblin 2 · Imp 4 · Brute 3 · Wraith 4 · Golem 5 · Mimic 4); **displayed as** bare `marmor` points on card/bestiary (total `−magic dmg%` in the hover tip); bottom-left HUD row is **always visible** as `n (−x%)`. Enemy values (code `ENEMY_TYPES`): Goblin 2 · Imp 4 · Brute 3 · Wraith 2 · Golem 15 · Mimic 10 | no source yet (not in `BONUS_FIELDS`) | Each point cuts MAGIC damage taken 5% — total −X% right now (dynamic tip) |
+| `evasion` | <img title="Chance to dodge an attack (borrows spd icon)" src="assets/si_spd.png" width="16"> | EVASION  | ratio | 0 | dodge chance, rolled at the top of `hurtPlayer` (after the i-frame check, before armor/block; `damagePlayer` delegates to it), capped 0.9; a dodge takes no damage, no thorns, **no i-frames** (multi-hit sources roll independently) — blue italic MISS float (`.dmgnum.miss`) + `dodge` sfx; UI: pause row only while > 0, HUD line always visible (`0%` at baseline, 2026-12-17 user request); test `test/test_evasion_stat.py` | item token `eva` (`items.md` boots/rings); powers: Evasive Cloak +0.05, Umbral Shroud +0.10, Ghost Walk +0.15 | Chance to fully dodge an attack |
+| `armor` | <img title="Each point cuts PHYSICAL damage taken ×0.95" src="assets/si_armor.png" width="16"> | ARMOR  | int | 0 | `dmg × 0.95^armor` — each point removes 5% of remaining damage, **physical damage only** (magical/chaos ignore it; see Damage types below); **displayed as** bare `armor` points on card/bestiary (total `−dmg%` = `1−0.95^armor` in the hover tip); bottom-left HUD row is **always visible** as `n (−x%)` | item token `armor` | Each point cuts PHYSICAL damage taken 5% — total −X% right now (dynamic tip) |
+| `marmor` | <img title="Each point cuts MAGIC damage taken ×0.95 (blue shield icon)" src="assets/si_marmor.png" width="16"> | MAGIC ARMOR  | int | 0 | `dmg × 0.95^marmor` per **magical** part of a hit — same curve as armor, **magical damage only** (dr/armor-piercing/DIFF don't touch it); enemies carry their own `marmor`, independent of armor (values in `enemies.md` → Armor); **displayed as** bare `marmor` points on card/bestiary (total `−magic dmg%` in the hover tip); bottom-left HUD row is **always visible** as `n (−x%)` | no source yet (not in `BONUS_FIELDS`) | Each point cuts MAGIC damage taken 5% — total −X% right now (dynamic tip) |
 | `dr` | <img title="Flat PHYSICAL damage subtracted after armor" src="assets/si_dr.png" width="16"> | BLOCK  | int | 0 | flat subtraction **after** armor, **physical damage only**: `max(1, round(dmg×0.95^armor − dr))`; magical/chaos ignore it | item token `dr`; power: Juggernaut +3 | Flat physical damage removed per hit |
 | `thorns` | <img title="% of PHYSICAL damage taken reflected" src="assets/si_thorns.png" width="16"> | THORNS  | ratio | 0 | reflects % of **physical** damage taken back to the attacker (magical/chaos hits — e.g. wraith bolts — don't spike back) | item token `thorns`; power: Retaliation Spines 0.30 | Reflects damage taken back at attackers |
 | `invulnBonus` | <img title="Extra i-frames after a hit" src="assets/si_mercy.png" width="16"> | MERCY  | int s | 0 | i-frames after a hit = `0.55 + invulnBonus` | item token `invuln`; power: Iron Will +0.1 | Bonus mercy invulnerability after being hit |
+
+## Damage types
+
+Every damage event is **physical / magical / chaos** (`damageEnemy(e,…,dtype)` and `hurtPlayer`/`damagePlayer(dmg,src,dtype)` take an optional type, default **physical**; fixed `25c080b` — the original `,'magical'` append landed in the `noSplash` arg slot, so spells dealt physical damage and suppressed splash). Per-enemy damage parts (`dmg`/`dmg2`/`dmg3` per type, chaos sources, poison) live in `enemies.md` → Damage types. Player-side rules:
+
+- **Armor AND flat block mitigate physical only** — the ×0.95^armor curve and the `dr` subtraction are both skipped for magical/chaos on both sides (player armor/dr; enemy `t.armor`+`DIFF.arm`); **chaos is raw damage — neither armor nor marmor touches it**; evasion and i-frames stay type-agnostic.
+- **Thorns reflect physical damage only** — a magical/chaos hit doesn't spike back.
+- **Magical skills always hit** (`skipEva`, copied by splash); the physical skills whirl/omnislash (`c02d0e9`), weapons and thorns can still be dodged. **Player evasion works against all incoming damage incl. magical** (wraith bolts).
+- **Weapon magic damage** (`mdmg`) is a separate magical hit (no crit, `noSplash`, `skipEva`) scaled by magicPower only — see `items.md` → Code mechanics.
+- **AOE splash** copies the struck hit's type, but **magical hits never splash at all** (2026-12-18, user: "aoe stat should not affect magic skills"): the gate is `player.aoe>0 && !noSplash && dt!=='magical'`, so aoe is a weapon stat — physical weapons, whirl/omnislash and thorns still splash.
+- **DoTs** (assassin poison, burn) subtract hp directly — never armored, no thorns, no i-frames; poison is mitigated by marmor (`enemies.md` → Poison).
 
 ## Offensive modifiers
 
